@@ -1,9 +1,9 @@
-﻿ <!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TTC Practice Exam & Study Portal</title>
+  <title>PrepScholar - TTC Practice Exam & Study Portal</title>
   <style>
     :root {
       --primary: #2563eb;
@@ -14,6 +14,8 @@
       --text-main: #1e293b;
       --text-muted: #64748b;
       --border-color: #cbd5e1;
+      --success: #16a34a;
+      --danger: #dc2626;
     }
 
     * {
@@ -30,7 +32,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
+      padding: 24px 16px 60px;
       color: var(--text-main);
     }
 
@@ -43,7 +45,7 @@
       box-shadow: 0 12px 32px rgba(37, 99, 235, 0.12);
       border: 1px solid #e2e8f0;
       overflow: hidden;
-      animation: fadeIn 0.4s ease-out;
+      animation: fadeIn 0.35s ease-out;
     }
 
     @keyframes fadeIn {
@@ -51,10 +53,8 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Light & Clean Header Banner */
     .brand-header {
       background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%);
-      color: var(--text-main);
       padding: 26px 24px 20px;
       text-align: center;
       border-bottom: 1px solid #e2e8f0;
@@ -85,7 +85,6 @@
       color: var(--text-muted);
     }
 
-    /* Guest Preview Banner Button inside Auth Card */
     .guest-preview-box {
       padding: 14px 24px 0;
     }
@@ -112,7 +111,6 @@
       border-color: #22c55e;
     }
 
-    /* Tab Switcher */
     .tab-bar {
       display: flex;
       background: #f1f5f9;
@@ -141,7 +139,6 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
     }
 
-    /* Form Area */
     .form-container {
       padding: 22px 24px 24px;
     }
@@ -156,7 +153,7 @@
     }
 
     .form-group {
-      margin-bottom: 16px;
+      margin-bottom: 15px;
     }
 
     .form-row {
@@ -166,10 +163,7 @@
     }
 
     @media (max-width: 480px) {
-      .form-row {
-        grid-template-columns: 1fr;
-        gap: 0;
-      }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
     }
 
     label {
@@ -186,18 +180,19 @@
       font-size: 12px;
     }
 
-    input, select {
+    input, select, textarea {
       width: 100%;
-      padding: 11px 14px;
+      padding: 10px 13px;
       border: 1.5px solid var(--border-color);
       border-radius: 8px;
       font-size: 14px;
       color: var(--text-main);
       background-color: #f8fafc;
+      font-family: inherit;
       transition: all 0.2s ease;
     }
 
-    input:focus, select:focus {
+    input:focus, select:focus, textarea:focus {
       outline: none;
       background-color: #ffffff;
       border-color: var(--primary);
@@ -209,12 +204,11 @@
       font-size: 11.5px;
       color: #dc2626;
       margin-top: 5px;
-      line-height: 1.4;
     }
 
     .submit-btn {
       width: 100%;
-      padding: 13px;
+      padding: 12px;
       background: var(--primary);
       color: #ffffff;
       border: none;
@@ -222,7 +216,7 @@
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      margin-top: 8px;
+      margin-top: 6px;
       box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
       transition: all 0.2s ease;
     }
@@ -237,7 +231,6 @@
       color: #64748b;
       box-shadow: none;
       cursor: not-allowed;
-      transform: none;
     }
 
     .switch-link {
@@ -250,12 +243,7 @@
     .switch-link a {
       color: var(--primary);
       font-weight: 600;
-      text-decoration: none;
       cursor: pointer;
-    }
-
-    .switch-link a:hover {
-      text-decoration: underline;
     }
 
     .status-box {
@@ -268,20 +256,19 @@
       display: none;
     }
 
-    /* Light & Clean Student Dashboard View */
-    .dashboard-wrapper {
+    /* Dashboard & Admin Containers */
+    .dashboard-wrapper, .admin-wrapper {
       display: none;
       background: #ffffff;
       width: 100%;
-      max-width: 760px;
+      max-width: 840px;
       border-radius: 16px;
       box-shadow: 0 12px 32px rgba(37, 99, 235, 0.12);
       border: 1px solid #e2e8f0;
       overflow: hidden;
-      animation: fadeIn 0.4s ease;
+      animation: fadeIn 0.35s ease;
     }
 
-    /* Guest Notice Bar inside Dashboard */
     .guest-top-banner {
       display: none;
       background: #fef9c3;
@@ -306,14 +293,9 @@
       cursor: pointer;
     }
 
-    .guest-top-banner button:hover {
-      background: #a16207;
-    }
-
     .dash-header {
       background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
-      color: #0f172a;
-      padding: 24px;
+      padding: 22px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -322,16 +304,8 @@
       border-bottom: 1px solid #e2e8f0;
     }
 
-    .dash-header h2 {
-      font-size: 20px;
-      color: #0f172a;
-    }
-
-    .dash-header p {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    .dash-header h2 { font-size: 20px; color: #0f172a; }
+    .dash-header p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
 
     .logout-btn {
       background: #fee2e2;
@@ -342,195 +316,232 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
     }
 
-    .logout-btn:hover {
-      background: #dc2626;
-      color: white;
-    }
+    .logout-btn:hover { background: #dc2626; color: white; }
 
-    .dash-body {
-      padding: 24px;
-    }
+    .dash-body { padding: 24px; }
 
     .profile-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 12px;
       background: #f8fafc;
-      padding: 16px;
+      padding: 14px 16px;
       border-radius: 12px;
       border: 1px solid #e2e8f0;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
     .profile-item span {
       display: block;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
 
-    .profile-item strong {
-      font-size: 14.5px;
-      color: #0f172a;
-    }
+    .profile-item strong { font-size: 14px; color: #0f172a; }
 
-    /* Guest Course Preview Selector */
     .guest-course-selector {
       display: none;
       background: #eff6ff;
       border: 1px solid #bfdbfe;
-      padding: 16px;
+      padding: 14px 16px;
       border-radius: 12px;
       margin-bottom: 20px;
     }
 
-    .guest-course-selector label {
-      color: #1e40af;
-      margin-bottom: 8px;
+    /* Dashboard Sub-Navigation */
+    .dash-nav {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
     }
 
-    .action-cards {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    @media (max-width: 540px) {
-      .action-cards {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .feature-card {
-      border: 1.5px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 20px;
-      text-align: center;
-      transition: all 0.2s ease;
-      background: #ffffff;
-    }
-
-    .feature-card:hover {
-      border-color: var(--primary);
-      background: #f8fafc;
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
-    }
-
-    .feature-card h3 {
-      font-size: 16px;
-      margin-bottom: 6px;
-      color: #0f172a;
-    }
-
-    .feature-card p {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-    }
-
-    .preview-list {
-      text-align: left;
-      background: #f1f5f9;
-      padding: 10px 14px;
+    .nav-pill {
+      padding: 8px 16px;
       border-radius: 8px;
-      margin-bottom: 14px;
-      font-size: 12.5px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
       color: #334155;
-      list-style-position: inside;
-    }
-
-    .preview-list li {
-      margin-bottom: 4px;
-    }
-
-    .card-btn {
-      padding: 9px 18px;
-      background: var(--primary);
-      color: white;
-      border: none;
-      border-radius: 6px;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .card-btn:hover {
-      background: var(--primary-hover);
+    .nav-pill.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
     }
 
-    .card-btn.locked {
-      background: #64748b;
+    .dash-panel { display: none; }
+    .dash-panel.active { display: block; animation: fadeIn 0.25s ease; }
+
+    /* Study Material Cards */
+    .material-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      flex-wrap: wrap;
+      gap: 10px;
     }
+
+    .material-info h4 { font-size: 15px; color: #0f172a; margin-bottom: 3px; }
+    .material-info span { font-size: 12px; color: var(--text-muted); }
+
+    .view-pdf-btn {
+      padding: 8px 14px;
+      background: var(--primary);
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Quiz Styling */
+    .quiz-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #eff6ff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid #bfdbfe;
+      margin-bottom: 18px;
+    }
+
+    .timer-badge {
+      background: #dc2626;
+      color: white;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .question-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #ffffff;
+    }
+
+    .question-box p { font-weight: 600; margin-bottom: 10px; color: #0f172a; }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      font-weight: 400;
+    }
+
+    .option-label:hover { background: #f1f5f9; }
+    .option-label input { width: auto; }
+
+    /* Result Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      margin-top: 10px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    th { background: #f1f5f9; font-weight: 600; color: #334155; }
+
+    /* Floating Secret Admin Trigger */
+    .admin-float-btn {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.85);
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .admin-float-btn:hover { background: #ffffff; color: var(--primary); }
   </style>
 </head>
 <body>
 
-  <!-- AUTHENTICATION CARD (LOGIN & SIGN UP) -->
+  <!-- 1. AUTHENTICATION CARD (LOGIN & SIGN UP) -->
   <div class="auth-wrapper" id="authWrapper">
     <div class="brand-header">
       <div class="brand-icon">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
           <path d="M6 12v5c3 3 9 3 12 0v-5"/>
         </svg>
       </div>
-      <h1>TTC Practice & Study Portal</h1>
-      <p>Technical Training Center Online Exam & Learning Hub</p>
+      <h1>PrepScholar TTC Portal</h1>
+      <p>Technical Training Center Online Exam & Study Hub</p>
     </div>
 
-    <!-- Guest Preview Button -->
     <div class="guest-preview-box">
       <button type="button" class="guest-btn" onclick="enterGuestMode()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-          <circle cx="12" cy="12" r="3"/>
-        </svg>
-        Explore Portal as Guest (Preview Courses & Features)
+        👁️ Explore Portal as Guest (Preview Courses & Features)
       </button>
     </div>
 
-    <!-- Switch Tabs -->
     <div class="tab-bar">
       <button type="button" class="tab-btn active" id="loginTabBtn" onclick="switchTab('login')">Sign In</button>
       <button type="button" class="tab-btn" id="signupTabBtn" onclick="switchTab('signup')">Create Account</button>
     </div>
 
     <div class="form-container">
-      <!-- 1. LOGIN FORM -->
+      <!-- LOGIN FORM -->
       <div class="form-section active" id="loginSection">
         <form id="studentLoginForm">
           <div class="form-group">
             <label for="loginEmail">Student Gmail</label>
             <input type="email" id="loginEmail" placeholder="Enter your registered Gmail" required>
           </div>
-
           <div class="form-group">
             <label for="loginPassword">Password</label>
             <input type="password" id="loginPassword" placeholder="Enter your portal password" required>
           </div>
-
           <button type="submit" class="submit-btn" id="loginBtn" disabled>Sign In to Portal</button>
         </form>
-
-        <div class="switch-link">
-          Don't have an account yet? <a onclick="switchTab('signup')">Sign Up Here</a>
-        </div>
+        <div class="switch-link">Don't have an account yet? <a onclick="switchTab('signup')">Sign Up Here</a></div>
       </div>
 
-      <!-- 2. SIGN UP FORM -->
+      <!-- SIGN UP FORM -->
       <div class="form-section" id="signupSection">
         <form id="studentSignupForm">
-          <!-- Name -->
           <div class="form-group">
             <label for="fullName">Name</label>
             <input type="text" id="fullName" placeholder="Name" required>
           </div>
 
-          <!-- Trade / Course -->
           <div class="form-group">
             <label for="tradeCourse">Trade / Course</label>
             <input list="courseOptions" id="tradeCourse" placeholder="Select or type your trade course" required>
@@ -543,28 +554,23 @@
             </datalist>
           </div>
 
-          <!-- Roll Number & Batch -->
           <div class="form-row">
             <div class="form-group">
               <label for="rollNumber">Roll Number</label>
               <input type="text" id="rollNumber" placeholder="Class roll number" required>
             </div>
-
             <div class="form-group">
               <label for="batchName">Batch <span class="optional">(Optional)</span></label>
               <input type="text" id="batchName" placeholder="e.g. Batch-01">
             </div>
           </div>
 
-          <!-- Technical Training Center (Exact Order Provided by User) -->
           <div class="form-group">
             <label for="ttcDistrict">Technical Training Center</label>
             <input list="ttcOptions" id="ttcDistrict" placeholder="Select or type your Technical Training Center" required>
             <datalist id="ttcOptions">
-              <!-- Top 2 Priority Centers -->
               <option value="Keraniganj Technical Training Center (KTTC), Dhaka">
               <option value="Manikganj Technical Training Center (MTTC), Manikganj">
-              <!-- Remaining Dhaka Division -->
               <option value="Bangladesh-Korea Technical Training Center (BKTTC), Dhaka">
               <option value="Bangladesh-German Technical Training Center (BGTTC), Dhaka">
               <option value="Sheikh Fazilatunnesa Mujib Mohila Technical Training Center (SFMMTTC), Dhaka">
@@ -579,7 +585,6 @@
               <option value="Madaripur Technical Training Center (MTTC), Madaripur">
               <option value="Shariatpur Technical Training Center (STTC), Shariatpur">
               <option value="Gopalganj Technical Training Center (GTTC), Gopalganj">
-              <!-- Chattogram Division -->
               <option value="Bangladesh-Korea Technical Training Center (BKTTC), Chattogram">
               <option value="Chattogram Mohila Technical Training Center (CMTTC), Chattogram">
               <option value="Cumilla Technical Training Center (CTTC), Cumilla">
@@ -590,7 +595,6 @@
               <option value="Rangamati Technical Training Center (RTTC), Rangamati">
               <option value="Bandarban Technical Training Center (BTTC), Bandarban">
               <option value="Khagrachari Technical Training Center (KTTC), Khagrachari">
-              <!-- Rajshahi Division -->
               <option value="Rajshahi Technical Training Center (RTTC), Rajshahi">
               <option value="Rajshahi Mohila Technical Training Center (RMTTC), Rajshahi">
               <option value="Bogura Technical Training Center (BTTC), Bogura">
@@ -601,7 +605,6 @@
               <option value="Naogaon Technical Training Center (NTTC), Naogaon">
               <option value="Joypurhat Technical Training Center (JTTC), Joypurhat">
               <option value="Institute of Marine Technology (IMT), Sirajganj">
-              <!-- Khulna Division -->
               <option value="Khulna Technical Training Center (KTTC), Khulna">
               <option value="Khulna Mohila Technical Training Center (KMTTC), Khulna">
               <option value="Jashore Technical Training Center (JTTC), Jashore">
@@ -613,19 +616,16 @@
               <option value="Narail Technical Training Center (NTTC), Narail">
               <option value="Chuadanga Technical Training Center (CTTC), Chuadanga">
               <option value="Institute of Marine Technology (IMT), Bagerhat">
-              <!-- Barishal Division -->
               <option value="Barishal Technical Training Center (BTTC), Barishal">
               <option value="Barishal Mohila Technical Training Center (BMTTC), Barishal">
               <option value="Patuakhali Technical Training Center (PTTC), Patuakhali">
               <option value="Bhola Technical Training Center (BTTC), Bhola">
               <option value="Barguna Technical Training Center (BTTC), Barguna">
               <option value="Pirojpur Technical Training Center (PTTC), Pirojpur">
-              <!-- Sylhet Division -->
               <option value="Sylhet Technical Training Center (STTC), Sylhet">
               <option value="Sylhet Mohila Technical Training Center (SMTTC), Sylhet">
               <option value="Moulvibazar Technical Training Center (MTTC), Moulvibazar">
               <option value="Sunamganj Technical Training Center (STTC), Sunamganj">
-              <!-- Rangpur Division -->
               <option value="Rangpur Technical Training Center (RTTC), Rangpur">
               <option value="Dinajpur Technical Training Center (DTTC), Dinajpur">
               <option value="Thakurgaon Technical Training Center (TTTC), Thakurgaon">
@@ -634,7 +634,6 @@
               <option value="Gaibandha Technical Training Center (GTTC), Gaibandha">
               <option value="Kurigram Technical Training Center (KTTC), Kurigram">
               <option value="Nilphamari Technical Training Center (NTTC), Nilphamari">
-              <!-- Mymensingh Division -->
               <option value="Mymensingh Technical Training Center (MTTC), Mymensingh">
               <option value="Jamalpur Technical Training Center (JTTC), Jamalpur">
               <option value="Netrokona Technical Training Center (NTTC), Netrokona">
@@ -642,13 +641,11 @@
             </datalist>
           </div>
 
-          <!-- Student Gmail -->
           <div class="form-group">
             <label for="studentEmail">Student Gmail</label>
             <input type="email" id="studentEmail" placeholder="example@gmail.com" required>
           </div>
 
-          <!-- Password (Create Account) -->
           <div class="form-group">
             <label for="studentPassword">Password <span class="optional">(Create Account)</span></label>
             <input type="password" id="studentPassword" placeholder="Create a new password (min 6 characters)" required minlength="6">
@@ -657,22 +654,17 @@
 
           <button type="submit" class="submit-btn" id="signupBtn">Create Account</button>
         </form>
-
-        <div class="switch-link">
-          Already have an account? <a onclick="switchTab('login')">Sign In</a>
-        </div>
+        <div class="switch-link">Already have an account? <a onclick="switchTab('login')">Sign In</a></div>
       </div>
 
-      <!-- Status Alert Box -->
       <div class="status-box" id="statusMessage"></div>
     </div>
   </div>
 
-  <!-- STUDENT & GUEST DASHBOARD -->
+  <!-- 2. STUDENT & GUEST DASHBOARD -->
   <div class="dashboard-wrapper" id="dashboardWrapper">
-    <!-- Guest Mode Warning Bar -->
     <div class="guest-top-banner" id="guestBanner">
-      <span><strong>Guest Preview Mode:</strong> You are viewing a read-only preview. Sign in to take exams or track progress.</span>
+      <span><strong>Guest Preview Mode:</strong> Read-only preview. Sign in to open PDFs, take exams, or save scores.</span>
       <button type="button" onclick="exitGuestMode('signup')">Create Account / Sign In</button>
     </div>
 
@@ -685,10 +677,10 @@
     </div>
 
     <div class="dash-body">
-      <!-- Guest Course Filter Preview (Only visible in Guest Mode) -->
+      <!-- Guest Course Filter -->
       <div class="guest-course-selector" id="guestCourseBox">
-        <label for="previewCourseSelect">Preview Available Courses & Modules:</label>
-        <select id="previewCourseSelect" onchange="updateGuestCoursePreview()">
+        <label for="previewCourseSelect">Select a Course to Preview Materials & Quizzes:</label>
+        <select id="previewCourseSelect" onchange="loadCourseContent(this.value)">
           <option value="Computer Operation Level-1">Computer Operation Level-1</option>
           <option value="Computer Operation Level-2">Computer Operation Level-2</option>
           <option value="Computer Operation Level-3">Computer Operation Level-3</option>
@@ -697,108 +689,207 @@
         </select>
       </div>
 
-      <!-- Registered Student Profile Info (Hidden in Guest Mode) -->
+      <!-- Student Profile Info -->
       <div class="profile-grid" id="studentProfileGrid">
-        <div class="profile-item">
-          <span>Trade / Course</span>
-          <strong id="dashCourse">-</strong>
-        </div>
-        <div class="profile-item">
-          <span>Roll Number</span>
-          <strong id="dashRoll">-</strong>
-        </div>
-        <div class="profile-item">
-          <span>Batch</span>
-          <strong id="dashBatch">-</strong>
-        </div>
-        <div class="profile-item">
-          <span>Registered Gmail</span>
-          <strong id="dashEmail">-</strong>
+        <div class="profile-item"><span>Trade / Course</span><strong id="dashCourse">-</strong></div>
+        <div class="profile-item"><span>Roll Number</span><strong id="dashRoll">-</strong></div>
+        <div class="profile-item"><span>Batch</span><strong id="dashBatch">-</strong></div>
+        <div class="profile-item"><span>Registered Gmail</span><strong id="dashEmail">-</strong></div>
+      </div>
+
+      <!-- Dashboard Navigation Tabs -->
+      <div class="dash-nav">
+        <button type="button" class="nav-pill active" id="navNotes" onclick="switchDashTab('notes')">📚 Study Materials (PDF)</button>
+        <button type="button" class="nav-pill" id="navQuiz" onclick="switchDashTab('quiz')">📝 Practice Exam / Quiz</button>
+        <button type="button" class="nav-pill" id="navResults" onclick="switchDashTab('results')">🏆 My Exam Results</button>
+      </div>
+
+      <!-- Panel 1: Study Materials -->
+      <div class="dash-panel active" id="panelNotes">
+        <div id="materialsContainer">
+          <p style="color:#64748b;">Loading study materials for your course...</p>
         </div>
       </div>
 
-      <div class="action-cards">
-        <div class="feature-card">
-          <h3>Study Materials & PDFs</h3>
-          <p id="notesDesc">Access trade-wise lecture sheets, PDF notes, and practical guides.</p>
-          <ul class="preview-list" id="notesPreviewList">
-            <li>Module 1: Basic Computer & OS Guide (PDF)</li>
-            <li>Module 2: Office Application Practical Sheet</li>
-            <li>Module 3: NSDA Assessment Preparation Notes</li>
-          </ul>
-          <button type="button" class="card-btn" id="openNotesBtn" onclick="handleFeatureClick('Study Materials')">Open Notes</button>
+      <!-- Panel 2: Practice Exam / Quiz -->
+      <div class="dash-panel" id="panelQuiz">
+        <div id="quizIntroBox">
+          <div class="quiz-header-bar">
+            <div>
+              <h3 id="quizCourseTitle" style="font-size:16px;">Course MCQ Assessment</h3>
+              <p id="quizQuestionCount" style="font-size:13px; color:#475569;">Checking available questions...</p>
+            </div>
+            <button type="button" class="view-pdf-btn" id="startExamBtn" onclick="startQuiz()">Start Practice Exam</button>
+          </div>
         </div>
 
-        <div class="feature-card">
-          <h3>Practice Exam & Quiz</h3>
-          <p id="quizDesc">Take timed MCQ tests and save your exam scores automatically.</p>
-          <ul class="preview-list" id="quizPreviewList">
-            <li>Set A: 30 MCQs (30 Minutes Timed Test)</li>
-            <li>Set B: 50 MCQs Final Model Test</li>
-            <li>Instant Answer Sheet & Progress Tracking</li>
-          </ul>
-          <button type="button" class="card-btn" id="startQuizBtn" onclick="handleFeatureClick('Practice Exam')">Start Quiz</button>
+        <div id="activeQuizBox" style="display:none;">
+          <div class="quiz-header-bar">
+            <strong>Time Remaining:</strong>
+            <span class="timer-badge" id="examTimer">10:00</span>
+          </div>
+          <form id="quizForm">
+            <div id="questionsList"></div>
+            <button type="submit" class="submit-btn">Submit Exam & Save Score</button>
+          </form>
+        </div>
+
+        <div id="quizResultBox" style="display:none; padding:20px; background:#f0fdf4; border:1px solid #86efac; border-radius:12px; text-align:center;">
+          <h3 style="color:#15803d; margin-bottom:8px;">Exam Completed!</h3>
+          <p id="finalScoreText" style="font-size:18px; font-weight:700; margin-bottom:12px;"></p>
+          <button type="button" class="view-pdf-btn" onclick="resetQuizView()">Back to Exam Menu</button>
+        </div>
+      </div>
+
+      <!-- Panel 3: My Exam History -->
+      <div class="dash-panel" id="panelResults">
+        <div id="studentResultsContainer">
+          <p style="color:#64748b;">Loading your saved exam results...</p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Tab Switcher, Validation & Guest Mode Script -->
+  <!-- 3. SECRET ADMIN PANEL -->
+  <div class="admin-wrapper" id="adminWrapper">
+    <div class="dash-header">
+      <div>
+        <h2>Admin Control Panel</h2>
+        <p>Manage Course Materials, MCQ Question Bank & View Student Results</p>
+      </div>
+      <button type="button" class="logout-btn" onclick="closeAdminPanel()">Close Admin</button>
+    </div>
+
+    <div class="dash-body">
+      <div class="dash-nav">
+        <button type="button" class="nav-pill active" id="admTabMaterial" onclick="switchAdminTab('material')">+ Add PDF Material</button>
+        <button type="button" class="nav-pill" id="admTabQuestion" onclick="switchAdminTab('question')">+ Add MCQ Question</button>
+        <button type="button" class="nav-pill" id="admTabScores" onclick="switchAdminTab('scores')">📊 All Student Results</button>
+      </div>
+
+      <!-- Admin Tab 1: Add PDF Study Material -->
+      <div class="dash-panel active" id="admPanelMaterial">
+        <form id="addMaterialForm">
+          <div class="form-group">
+            <label>Select Target Course (Only students of this course will see it)</label>
+            <input list="courseOptions" id="matCourse" placeholder="e.g. Computer Operation Level-2" required>
+          </div>
+          <div class="form-group">
+            <label>Note / Sheet Title</label>
+            <input type="text" id="matTitle" placeholder="e.g. Module 1: MS Word Practical Sheet" required>
+          </div>
+          <div class="form-group">
+            <label>Google Drive PDF Link</label>
+            <input type="url" id="matLink" placeholder="Paste Google Drive shareable link here" required>
+          </div>
+          <button type="submit" class="submit-btn">Save Study Material</button>
+        </form>
+      </div>
+
+      <!-- Admin Tab 2: Add MCQ Question -->
+      <div class="dash-panel" id="admPanelQuestion">
+        <form id="addQuestionForm">
+          <div class="form-group">
+            <label>Select Target Course</label>
+            <input list="courseOptions" id="qCourse" placeholder="e.g. Computer Operation Level-2" required>
+          </div>
+          <div class="form-group">
+            <label>Question Text</label>
+            <textarea id="qText" rows="2" placeholder="Write the MCQ question here..." required></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Option A</label><input type="text" id="optA" required></div>
+            <div class="form-group"><label>Option B</label><input type="text" id="optB" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Option C</label><input type="text" id="optC" required></div>
+            <div class="form-group"><label>Option D</label><input type="text" id="optD" required></div>
+          </div>
+          <div class="form-group">
+            <label>Correct Answer</label>
+            <select id="qCorrect" required>
+              <option value="A">Option A</option>
+              <option value="B">Option B</option>
+              <option value="C">Option C</option>
+              <option value="D">Option D</option>
+            </select>
+          </div>
+          <button type="submit" class="submit-btn">Save MCQ to Question Bank</button>
+        </form>
+      </div>
+
+      <!-- Admin Tab 3: All Student Results -->
+      <div class="dash-panel" id="admPanelScores">
+        <div id="allResultsTable">Loading student scores...</div>
+      </div>
+
+      <div class="status-box" id="adminStatusMsg"></div>
+    </div>
+  </div>
+
+  <!-- Secret Admin Button at Bottom Right -->
+  <button type="button" class="admin-float-btn" onclick="openAdminPrompt()">⚙️ Admin</button>
+
+  <!-- UI & Navigation Script -->
   <script>
     let isGuest = false;
+    let currentStudentProfile = null;
+    let currentCourseQuestions = [];
+    let timerInterval = null;
 
     function switchTab(tab) {
-      const loginTab = document.getElementById('loginTabBtn');
-      const signupTab = document.getElementById('signupTabBtn');
-      const loginSec = document.getElementById('loginSection');
-      const signupSec = document.getElementById('signupSection');
-      const statusMsg = document.getElementById('statusMessage');
+      document.getElementById('statusMessage').style.display = 'none';
+      document.getElementById('loginTabBtn').classList.toggle('active', tab === 'login');
+      document.getElementById('signupTabBtn').classList.toggle('active', tab === 'signup');
+      document.getElementById('loginSection').classList.toggle('active', tab === 'login');
+      document.getElementById('signupSection').classList.toggle('active', tab === 'signup');
+    }
 
-      statusMsg.style.display = 'none';
+    function switchDashTab(tab) {
+      ['notes', 'quiz', 'results'].forEach(t => {
+        document.getElementById('nav' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+        document.getElementById('panel' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+      });
+    }
 
-      if (tab === 'login') {
-        loginTab.classList.add('active');
-        signupTab.classList.remove('active');
-        loginSec.classList.add('active');
-        signupSec.classList.remove('active');
-      } else {
-        signupTab.classList.add('active');
-        loginTab.classList.remove('active');
-        signupSec.classList.add('active');
-        loginSec.classList.remove('active');
+    function switchAdminTab(tab) {
+      ['material', 'question', 'scores'].forEach(t => {
+        document.getElementById('admTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+        document.getElementById('admPanel' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+      });
+      if (tab === 'scores' && window.loadAllResultsForAdmin) {
+        window.loadAllResultsForAdmin();
       }
     }
 
     function enterGuestMode() {
       isGuest = true;
+      currentStudentProfile = null;
       document.getElementById('authWrapper').style.display = 'none';
+      document.getElementById('adminWrapper').style.display = 'none';
       document.getElementById('dashboardWrapper').style.display = 'block';
       document.getElementById('guestBanner').style.display = 'flex';
       document.getElementById('guestCourseBox').style.display = 'block';
       document.getElementById('studentProfileGrid').style.display = 'none';
-
       document.getElementById('dashWelcome').innerText = "Welcome, Guest Visitor!";
       document.getElementById('dashTTC').innerText = "Portal Preview Mode (Read-Only)";
       document.getElementById('logoutBtn').innerText = "Exit Preview";
+      document.getElementById('studentResultsContainer').innerHTML = "<p style='color:#dc2626;'>Please Sign In to view your saved exam history.</p>";
 
-      const notesBtn = document.getElementById('openNotesBtn');
-      const quizBtn = document.getElementById('startQuizBtn');
-      notesBtn.innerText = "🔒 Sign In to View PDFs";
-      quizBtn.innerText = "🔒 Sign In to Take Quiz";
-      notesBtn.classList.add('locked');
-      quizBtn.classList.add('locked');
-
-      updateGuestCoursePreview();
+      const defaultCourse = document.getElementById('previewCourseSelect').value;
+      if (window.loadCourseContent) window.loadCourseContent(defaultCourse);
     }
 
     function exitGuestMode(targetTab = 'login') {
       isGuest = false;
+      clearInterval(timerInterval);
       document.getElementById('dashboardWrapper').style.display = 'none';
       document.getElementById('authWrapper').style.display = 'block';
       switchTab(targetTab);
     }
 
     function handleLogoutClick() {
+      clearInterval(timerInterval);
       if (isGuest) {
         exitGuestMode('login');
       } else if (window.firebaseSignOutUser) {
@@ -806,42 +897,45 @@
       }
     }
 
-    function updateGuestCoursePreview() {
-      const selectedCourse = document.getElementById('previewCourseSelect').value;
-      document.getElementById('notesDesc').innerText = `Previewing study materials available for ${selectedCourse}:`;
-      document.getElementById('quizDesc').innerText = `Previewing MCQ quizzes & model tests for ${selectedCourse}:`;
-    }
-
-    function handleFeatureClick(featureName) {
-      if (isGuest) {
-        const goRegister = confirm(`You are currently in Guest Preview Mode.\n\nTo access ${featureName}, take exams, or save your progress, please Sign In or Create a Student Account.\n\nClick OK to go to the Registration / Sign In page.`);
-        if (goRegister) {
-          exitGuestMode('signup');
-        }
-      } else {
-        alert(`${featureName} module will be connected next!`);
+    function openAdminPrompt() {
+      const pass = prompt("Enter Admin Password:");
+      if (pass === "admin717") {
+        document.getElementById('authWrapper').style.display = 'none';
+        document.getElementById('dashboardWrapper').style.display = 'none';
+        document.getElementById('adminWrapper').style.display = 'block';
+      } else if (pass !== null) {
+        alert("Incorrect Admin Password!");
       }
     }
 
+    function closeAdminPanel() {
+      document.getElementById('adminWrapper').style.display = 'none';
+      if (currentStudentProfile) {
+        document.getElementById('dashboardWrapper').style.display = 'block';
+      } else if (isGuest) {
+        document.getElementById('dashboardWrapper').style.display = 'block';
+      } else {
+        document.getElementById('authWrapper').style.display = 'block';
+      }
+    }
+
+    // Sign-in button validation
     const loginEmailInput = document.getElementById('loginEmail');
     const loginPasswordInput = document.getElementById('loginPassword');
     const loginSubmitBtn = document.getElementById('loginBtn');
 
     function checkLoginInputs() {
-      const hasEmail = loginEmailInput.value.trim().length > 0;
-      const hasPassword = loginPasswordInput.value.trim().length > 0;
-      loginSubmitBtn.disabled = !(hasEmail && hasPassword);
+      loginSubmitBtn.disabled = !(loginEmailInput.value.trim().length > 0 && loginPasswordInput.value.trim().length > 0);
     }
-
     loginEmailInput.addEventListener('input', checkLoginInputs);
     loginPasswordInput.addEventListener('input', checkLoginInputs);
   </script>
 
-  <!-- Firebase Authentication & Firestore Logic (Full Valid URLs) -->
+  <!-- Firebase Logic -->
   <script type="module">
     import { initializeApp } from "https://gstatic.com";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://gstatic.com";
-    import { getFirestore, doc, setDoc, getDoc } from "https://gstatic.com";
+    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, query, where } from "https://gstatic.com";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBFqcV_3i47Nb5tOgjLtqQ2KO0EciKWtvk",
@@ -856,18 +950,165 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const authWrapper = document.getElementById('authWrapper');
-    const dashboardWrapper = document.getElementById('dashboardWrapper');
-    const statusMsg = document.getElementById('statusMessage');
-
-    function showStatus(message, isError = true) {
-      statusMsg.style.display = 'block';
-      statusMsg.style.backgroundColor = isError ? '#fee2e2' : '#dcfce7';
-      statusMsg.style.color = isError ? '#991b1b' : '#166534';
-      statusMsg.style.border = isError ? '1px solid #fecaca' : '1px solid #bbf7d0';
-      statusMsg.innerText = message;
+    function showStatus(msg, isError = true, boxId = 'statusMessage') {
+      const box = document.getElementById(boxId);
+      box.style.display = 'block';
+      box.style.backgroundColor = isError ? '#fee2e2' : '#dcfce7';
+      box.style.color = isError ? '#991b1b' : '#166534';
+      box.innerText = msg;
     }
 
+    // Load Course-Filtered Study Materials & Questions
+    window.loadCourseContent = async (courseName) => {
+      const matContainer = document.getElementById('materialsContainer');
+      matContainer.innerHTML = "<p style='color:#64748b;'>Loading materials...</p>";
+
+      // 1. Fetch Study Materials for this specific course
+      const matQuery = query(collection(db, "study_materials"), where("course", "==", courseName));
+      const matSnap = await getDocs(matQuery);
+
+      if (matSnap.empty) {
+        matContainer.innerHTML = `<p style="color:#64748b;">No study materials added for <strong>${courseName}</strong> yet.</p>`;
+      } else {
+        let html = "";
+        matSnap.forEach(docItem => {
+          const m = docItem.data();
+          const btnHtml = isGuest
+            ? `<button class="view-pdf-btn" style="background:#64748b;" onclick="alert('Please Sign In to open PDF notes!')">🔒 Sign In to View</button>`
+            : `<a href="${m.link}" target="_blank" class="view-pdf-btn">Open PDF</a>`;
+          html += `
+            <div class="material-item">
+              <div class="material-info">
+                <h4>${m.title}</h4>
+                <span>Course: ${m.course}</span>
+              </div>
+              ${btnHtml}
+            </div>`;
+        });
+        matContainer.innerHTML = html;
+      }
+
+      // 2. Fetch Quiz Questions for this specific course
+      const qQuery = query(collection(db, "questions"), where("course", "==", courseName));
+      const qSnap = await getDocs(qQuery);
+      currentCourseQuestions = [];
+      qSnap.forEach(d => currentCourseQuestions.push(d.data()));
+
+      document.getElementById('quizCourseTitle').innerText = `${courseName} - Practice Exam`;
+      document.getElementById('quizQuestionCount').innerText = `Available Questions: ${currentCourseQuestions.length} MCQs`;
+      window.resetQuizView();
+    };
+
+    // Quiz Engine
+    window.startQuiz = () => {
+      if (isGuest) {
+        alert("Guest Preview Mode: Please Sign In or Create an Account to take the exam and save your score.");
+        exitGuestMode('signup');
+        return;
+      }
+      if (currentCourseQuestions.length === 0) {
+        alert("No questions have been added for your course yet. Please check back later.");
+        return;
+      }
+
+      document.getElementById('quizIntroBox').style.display = 'none';
+      document.getElementById('quizResultBox').style.display = 'none';
+      document.getElementById('activeQuizBox').style.display = 'block';
+
+      const qList = document.getElementById('questionsList');
+      qList.innerHTML = "";
+
+      currentCourseQuestions.forEach((q, idx) => {
+        qList.innerHTML += `
+          <div class="question-box">
+            <p>${idx + 1}. ${q.question}</p>
+            <label class="option-label"><input type="radio" name="q_${idx}" value="A" required> A) ${q.optA}</label>
+            <label class="option-label"><input type="radio" name="q_${idx}" value="B"> B) ${q.optB}</label>
+            <label class="option-label"><input type="radio" name="q_${idx}" value="C"> C) ${q.optC}</label>
+            <label class="option-label"><input type="radio" name="q_${idx}" value="D"> D) ${q.optD}</label>
+          </div>`;
+      });
+
+      // Start Timer (1 minute per question)
+      let secondsLeft = currentCourseQuestions.length * 60;
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        secondsLeft--;
+        const mins = Math.floor(secondsLeft / 60);
+        const secs = secondsLeft % 60;
+        document.getElementById('examTimer').innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        if (secondsLeft <= 0) {
+          clearInterval(timerInterval);
+          document.getElementById('quizForm').requestSubmit();
+        }
+      }, 1000);
+    };
+
+    window.resetQuizView = () => {
+      clearInterval(timerInterval);
+      document.getElementById('activeQuizBox').style.display = 'none';
+      document.getElementById('quizResultBox').style.display = 'none';
+      document.getElementById('quizIntroBox').style.display = 'block';
+    };
+
+    // Submit Quiz & Save Score to Firebase
+    document.getElementById('quizForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearInterval(timerInterval);
+
+      let score = 0;
+      currentCourseQuestions.forEach((q, idx) => {
+        const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
+        if (selected && selected.value === q.correct) {
+          score++;
+        }
+      });
+
+      const total = currentCourseQuestions.length;
+      const percentage = Math.round((score / total) * 100);
+
+      // Save result to Firestore
+      if (currentStudentProfile) {
+        await addDoc(collection(db, "exam_results"), {
+          uid: currentStudentProfile.uid,
+          name: currentStudentProfile.name,
+          rollNumber: currentStudentProfile.rollNumber,
+          districtTTC: currentStudentProfile.districtTTC,
+          course: currentStudentProfile.tradeCourse,
+          score: score,
+          total: total,
+          percentage: percentage,
+          submittedAt: new Date().toLocaleString()
+        });
+        loadStudentResults(currentStudentProfile.uid);
+      }
+
+      document.getElementById('activeQuizBox').style.display = 'none';
+      document.getElementById('quizResultBox').style.display = 'block';
+      document.getElementById('finalScoreText').innerText = `You scored ${score} out of ${total} (${percentage}%)`;
+    });
+
+    // Load Student's Own Saved Results
+    async function loadStudentResults(uid) {
+      const container = document.getElementById('studentResultsContainer');
+      const rQuery = query(collection(db, "exam_results"), where("uid", "==", uid));
+      const rSnap = await getDocs(rQuery);
+
+      if (rSnap.empty) {
+        container.innerHTML = "<p style='color:#64748b;'>You haven't taken any practice exams yet.</p>";
+        return;
+      }
+
+      let rows = "";
+      rSnap.forEach(d => {
+        const r = d.data();
+        rows += `<tr><td>${r.course}</td><td><strong>${r.score} / ${r.total}</strong> (${r.percentage}%)</td><td>${r.submittedAt}</td></tr>`;
+      });
+
+      container.innerHTML = `<table><thead><tr><th>Course</th><th>Score</th><th>Date & Time</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    // Load Dashboard on Auth
     async function loadDashboard(user) {
       isGuest = false;
       document.getElementById('guestBanner').style.display = 'none';
@@ -875,56 +1116,41 @@
       document.getElementById('studentProfileGrid').style.display = 'grid';
       document.getElementById('logoutBtn').innerText = "Sign Out";
 
-      const notesBtn = document.getElementById('openNotesBtn');
-      const quizBtn = document.getElementById('startQuizBtn');
-      notesBtn.innerText = "Open Notes";
-      quizBtn.innerText = "Start Quiz";
-      notesBtn.classList.remove('locked');
-      quizBtn.classList.remove('locked');
+      const docSnap = await getDoc(doc(db, "students", user.uid));
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        currentStudentProfile = { uid: user.uid, ...data };
+        document.getElementById('dashWelcome').innerText = "Welcome, " + data.name + "!";
+        document.getElementById('dashTTC').innerText = data.districtTTC;
+        document.getElementById('dashCourse').innerText = data.tradeCourse;
+        document.getElementById('dashRoll').innerText = data.rollNumber;
+        document.getElementById('dashBatch').innerText = data.batch;
+        document.getElementById('dashEmail').innerText = data.email;
 
-      try {
-        const docRef = doc(db, "students", user.uid);
-        const docSnap = await getDoc(docRef);
-
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          document.getElementById('dashWelcome').innerText = "Welcome, " + data.name + "!";
-          document.getElementById('dashTTC').innerText = data.districtTTC;
-          document.getElementById('dashCourse').innerText = data.tradeCourse;
-          document.getElementById('dashRoll').innerText = data.rollNumber;
-          document.getElementById('dashBatch').innerText = data.batch;
-          document.getElementById('dashEmail').innerText = data.email;
-          document.getElementById('notesDesc').innerText = `Study materials & PDF notes for ${data.tradeCourse}:`;
-          document.getElementById('quizDesc').innerText = `Timed MCQ practice exams for ${data.tradeCourse}:`;
-        } else {
-          document.getElementById('dashWelcome').innerText = "Welcome, Student!";
-          document.getElementById('dashEmail').innerText = user.email;
-        }
-
-        authWrapper.style.display = 'none';
-        dashboardWrapper.style.display = 'block';
-      } catch (err) {
-        console.error("Error loading profile:", err);
+        await window.loadCourseContent(data.tradeCourse);
+        await loadStudentResults(user.uid);
       }
+
+      document.getElementById('authWrapper').style.display = 'none';
+      document.getElementById('dashboardWrapper').style.display = 'block';
     }
 
     onAuthStateChanged(auth, (user) => {
       if (user) {
         loadDashboard(user);
       } else if (!isGuest) {
-        dashboardWrapper.style.display = 'none';
-        authWrapper.style.display = 'block';
+        currentStudentProfile = null;
+        document.getElementById('dashboardWrapper').style.display = 'none';
+        document.getElementById('authWrapper').style.display = 'block';
       }
     });
 
-    const signupForm = document.getElementById('studentSignupForm');
-    const signupBtn = document.getElementById('signupBtn');
-
-    signupForm.addEventListener('submit', async (e) => {
+    // Sign Up Handler
+    document.getElementById('studentSignupForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      signupBtn.disabled = true;
-      signupBtn.innerText = "Creating Account...";
-      statusMsg.style.display = 'none';
+      const btn = document.getElementById('signupBtn');
+      btn.disabled = true;
+      btn.innerText = "Creating Account...";
 
       const name = document.getElementById('fullName').value.trim();
       const tradeCourse = document.getElementById('tradeCourse').value.trim();
@@ -935,68 +1161,92 @@
       const password = document.getElementById('studentPassword').value;
 
       try {
-        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        const user = userCredential.user;
-
-        await setDoc(doc(db, "students", user.uid), {
-          name: name,
-          tradeCourse: tradeCourse,
-          rollNumber: rollNumber,
-          batch: batch,
-          districtTTC: districtTTC,
-          email: email,
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await setDoc(doc(db, "students", cred.user.uid), {
+          name, tradeCourse, rollNumber, batch, districtTTC, email,
           createdAt: new Date().toISOString()
         });
-
-        signupForm.reset();
-        await loadDashboard(user);
-      } catch (error) {
-        if (error.code === 'auth/email-already-in-use') {
-          showStatus("This Gmail is already registered! Please switch to 'Sign In'.");
-        } else if (error.code === 'auth/weak-password') {
-          showStatus("Password must be at least 6 characters long.");
-        } else {
-          showStatus("Registration failed: " + error.message);
-        }
+        e.target.reset();
+        await loadDashboard(cred.user);
+      } catch (err) {
+        showStatus(err.message, true);
       } finally {
-        signupBtn.disabled = false;
-        signupBtn.innerText = "Create Account";
+        btn.disabled = false;
+        btn.innerText = "Create Account";
       }
     });
 
-    const loginForm = document.getElementById('studentLoginForm');
-    const loginBtn = document.getElementById('loginBtn');
-
-    loginForm.addEventListener('submit', async (e) => {
+    // Login Handler
+    document.getElementById('studentLoginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      loginBtn.disabled = true;
-      loginBtn.innerText = "Signing In...";
-      statusMsg.style.display = 'none';
-
-      const email = document.getElementById('loginEmail').value.trim();
-      const password = document.getElementById('loginPassword').value;
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.innerText = "Signing In...";
 
       try {
-        const userCredential = await signInWithEmailAndPassword(auth, email, password);
-        loginForm.reset();
-        loginBtn.disabled = true;
-        await loadDashboard(userCredential.user);
-      } catch (error) {
-        if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
-          showStatus("Invalid Gmail or Password. Please try again or create a new account.");
-        } else {
-          showStatus("Login error: " + error.message);
-        }
-        loginBtn.disabled = false;
+        const cred = await signInWithEmailAndPassword(
+          auth,
+          document.getElementById('loginEmail').value.trim(),
+          document.getElementById('loginPassword').value
+        );
+        e.target.reset();
+        await loadDashboard(cred.user);
+      } catch (err) {
+        showStatus("Invalid Gmail or Password.", true);
+        btn.disabled = false;
       } finally {
-        loginBtn.innerText = "Sign In to Portal";
+        btn.innerText = "Sign In to Portal";
       }
     });
 
     window.firebaseSignOutUser = async () => {
       await signOut(auth);
       switchTab('login');
-      loginBtn.disabled = true;
+    };
+
+    // ADMIN: Add Study Material
+    document.getElementById('addMaterialForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "study_materials"), {
+        course: document.getElementById('matCourse').value.trim(),
+        title: document.getElementById('matTitle').value.trim(),
+        link: document.getElementById('matLink').value.trim(),
+        addedAt: new Date().toISOString()
+      });
+      e.target.reset();
+      showStatus("Study Material added successfully!", false, 'adminStatusMsg');
+    });
+
+    // ADMIN: Add MCQ Question
+    document.getElementById('addQuestionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "questions"), {
+        course: document.getElementById('qCourse').value.trim(),
+        question: document.getElementById('qText').value.trim(),
+        optA: document.getElementById('optA').value.trim(),
+        optB: document.getElementById('optB').value.trim(),
+        optC: document.getElementById('optC').value.trim(),
+        optD: document.getElementById('optD').value.trim(),
+        correct: document.getElementById('qCorrect').value
+      });
+      e.target.reset();
+      showStatus("MCQ Question added to Question Bank!", false, 'adminStatusMsg');
+    });
+
+    // ADMIN: View All Student Results
+    window.loadAllResultsForAdmin = async () => {
+      const box = document.getElementById('allResultsTable');
+      const snap = await getDocs(collection(db, "exam_results"));
+      if (snap.empty) {
+        box.innerHTML = "<p>No student exam results recorded yet.</p>";
+        return;
+      }
+      let rows = "";
+      snap.forEach(d => {
+        const r = d.data();
+        rows += `<tr><td>${r.name}</td><td>${r.rollNumber}</td><td>${r.course}</td><td>${r.districtTTC}</td><td><strong>${r.score}/${r.total} (${r.percentage}%)</strong></td></tr>`;
+      });
+      box.innerHTML = `<table><thead><tr><th>Name</th><th>Roll</th><th>Course</th><th>TTC Center</th><th>Score</th></tr></thead><tbody>${rows}</tbody></table>`;
     };
   </script>
 
