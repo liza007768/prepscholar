@@ -1,0 +1,1005 @@
+﻿ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TTC Practice Exam & Study Portal</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --bg-gradient: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #dbeafe 100%);
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      color: var(--text-main);
+    }
+
+    /* Main Auth Container */
+    .auth-wrapper {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 500px;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(37, 99, 235, 0.12);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Light & Clean Header Banner */
+    .brand-header {
+      background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%);
+      color: var(--text-main);
+      padding: 26px 24px 20px;
+      text-align: center;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      background: #dbeafe;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      color: var(--primary);
+    }
+
+    .brand-header h1 {
+      font-size: 21px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .brand-header p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Guest Preview Banner Button inside Auth Card */
+    .guest-preview-box {
+      padding: 14px 24px 0;
+    }
+
+    .guest-btn {
+      width: 100%;
+      padding: 10px 14px;
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1.5px dashed #86efac;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .guest-btn:hover {
+      background: #dcfce7;
+      border-color: #22c55e;
+    }
+
+    /* Tab Switcher */
+    .tab-bar {
+      display: flex;
+      background: #f1f5f9;
+      padding: 5px;
+      margin: 16px 24px 0;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Form Area */
+    .form-container {
+      padding: 22px 24px 24px;
+    }
+
+    .form-section {
+      display: none;
+    }
+
+    .form-section.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    label span.optional {
+      font-weight: 400;
+      color: #94a3b8;
+      font-size: 12px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text-main);
+      background-color: #f8fafc;
+      transition: all 0.2s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .hint-text {
+      display: block;
+      font-size: 11.5px;
+      color: #dc2626;
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+      transition: all 0.2s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .switch-link {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .switch-link a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .switch-link a:hover {
+      text-decoration: underline;
+    }
+
+    .status-box {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: center;
+      display: none;
+    }
+
+    /* Light & Clean Student Dashboard View */
+    .dashboard-wrapper {
+      display: none;
+      background: #ffffff;
+      width: 100%;
+      max-width: 760px;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(37, 99, 235, 0.12);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      animation: fadeIn 0.4s ease;
+    }
+
+    /* Guest Notice Bar inside Dashboard */
+    .guest-top-banner {
+      display: none;
+      background: #fef9c3;
+      color: #854d0e;
+      padding: 12px 24px;
+      font-size: 13.5px;
+      border-bottom: 1px solid #fde047;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .guest-top-banner button {
+      background: #ca8a04;
+      color: white;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .guest-top-banner button:hover {
+      background: #a16207;
+    }
+
+    .dash-header {
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+      color: #0f172a;
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .dash-header h2 {
+      font-size: 20px;
+      color: #0f172a;
+    }
+
+    .dash-header p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .logout-btn {
+      background: #fee2e2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .logout-btn:hover {
+      background: #dc2626;
+      color: white;
+    }
+
+    .dash-body {
+      padding: 24px;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      background: #f8fafc;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 24px;
+    }
+
+    .profile-item span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .profile-item strong {
+      font-size: 14.5px;
+      color: #0f172a;
+    }
+
+    /* Guest Course Preview Selector */
+    .guest-course-selector {
+      display: none;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .guest-course-selector label {
+      color: #1e40af;
+      margin-bottom: 8px;
+    }
+
+    .action-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 540px) {
+      .action-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .feature-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.2s ease;
+      background: #ffffff;
+    }
+
+    .feature-card:hover {
+      border-color: var(--primary);
+      background: #f8fafc;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
+    }
+
+    .feature-card h3 {
+      font-size: 16px;
+      margin-bottom: 6px;
+      color: #0f172a;
+    }
+
+    .feature-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .preview-list {
+      text-align: left;
+      background: #f1f5f9;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      color: #334155;
+      list-style-position: inside;
+    }
+
+    .preview-list li {
+      margin-bottom: 4px;
+    }
+
+    .card-btn {
+      padding: 9px 18px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .card-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .card-btn.locked {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTHENTICATION CARD (LOGIN & SIGN UP) -->
+  <div class="auth-wrapper" id="authWrapper">
+    <div class="brand-header">
+      <div class="brand-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+      </div>
+      <h1>TTC Practice & Study Portal</h1>
+      <p>Technical Training Center Online Exam & Learning Hub</p>
+    </div>
+
+    <!-- Guest Preview Button -->
+    <div class="guest-preview-box">
+      <button type="button" class="guest-btn" onclick="enterGuestMode()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        Explore Portal as Guest (Preview Courses & Features)
+      </button>
+    </div>
+
+    <!-- Switch Tabs -->
+    <div class="tab-bar">
+      <button type="button" class="tab-btn active" id="loginTabBtn" onclick="switchTab('login')">Sign In</button>
+      <button type="button" class="tab-btn" id="signupTabBtn" onclick="switchTab('signup')">Create Account</button>
+    </div>
+
+    <div class="form-container">
+      <!-- 1. LOGIN FORM -->
+      <div class="form-section active" id="loginSection">
+        <form id="studentLoginForm">
+          <div class="form-group">
+            <label for="loginEmail">Student Gmail</label>
+            <input type="email" id="loginEmail" placeholder="Enter your registered Gmail" required>
+          </div>
+
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter your portal password" required>
+          </div>
+
+          <button type="submit" class="submit-btn" id="loginBtn" disabled>Sign In to Portal</button>
+        </form>
+
+        <div class="switch-link">
+          Don't have an account yet? <a onclick="switchTab('signup')">Sign Up Here</a>
+        </div>
+      </div>
+
+      <!-- 2. SIGN UP FORM -->
+      <div class="form-section" id="signupSection">
+        <form id="studentSignupForm">
+          <!-- Name -->
+          <div class="form-group">
+            <label for="fullName">Name</label>
+            <input type="text" id="fullName" placeholder="Name" required>
+          </div>
+
+          <!-- Trade / Course -->
+          <div class="form-group">
+            <label for="tradeCourse">Trade / Course</label>
+            <input list="courseOptions" id="tradeCourse" placeholder="Select or type your trade course" required>
+            <datalist id="courseOptions">
+              <option value="Computer Operation Level-1">
+              <option value="Computer Operation Level-2">
+              <option value="Computer Operation Level-3">
+              <option value="Computer Operation Level-4">
+              <option value="Computer Operation Level-5">
+            </datalist>
+          </div>
+
+          <!-- Roll Number & Batch -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rollNumber">Roll Number</label>
+              <input type="text" id="rollNumber" placeholder="Class roll number" required>
+            </div>
+
+            <div class="form-group">
+              <label for="batchName">Batch <span class="optional">(Optional)</span></label>
+              <input type="text" id="batchName" placeholder="e.g. Batch-01">
+            </div>
+          </div>
+
+          <!-- Technical Training Center (Exact Order Provided by User) -->
+          <div class="form-group">
+            <label for="ttcDistrict">Technical Training Center</label>
+            <input list="ttcOptions" id="ttcDistrict" placeholder="Select or type your Technical Training Center" required>
+            <datalist id="ttcOptions">
+              <!-- Top 2 Priority Centers -->
+              <option value="Keraniganj Technical Training Center (KTTC), Dhaka">
+              <option value="Manikganj Technical Training Center (MTTC), Manikganj">
+              <!-- Remaining Dhaka Division -->
+              <option value="Bangladesh-Korea Technical Training Center (BKTTC), Dhaka">
+              <option value="Bangladesh-German Technical Training Center (BGTTC), Dhaka">
+              <option value="Sheikh Fazilatunnesa Mujib Mohila Technical Training Center (SFMMTTC), Dhaka">
+              <option value="Bangladesh Institute of Marine Technology (BIMT), Narayanganj">
+              <option value="Narayanganj Technical Training Center (NTTC), Narayanganj">
+              <option value="Narsingdi Technical Training Center (NTTC), Narsingdi">
+              <option value="Faridpur Technical Training Center (FTTC), Faridpur">
+              <option value="Institute of Marine Technology (IMT), Faridpur">
+              <option value="Institute of Marine Technology (IMT), Munshiganj">
+              <option value="Tangail Technical Training Center (TTTC), Tangail">
+              <option value="Kishoreganj Technical Training Center (KTTC), Kishoreganj">
+              <option value="Madaripur Technical Training Center (MTTC), Madaripur">
+              <option value="Shariatpur Technical Training Center (STTC), Shariatpur">
+              <option value="Gopalganj Technical Training Center (GTTC), Gopalganj">
+              <!-- Chattogram Division -->
+              <option value="Bangladesh-Korea Technical Training Center (BKTTC), Chattogram">
+              <option value="Chattogram Mohila Technical Training Center (CMTTC), Chattogram">
+              <option value="Cumilla Technical Training Center (CTTC), Cumilla">
+              <option value="Noakhali Technical Training Center (NTTC), Noakhali">
+              <option value="Lakshmipur Technical Training Center (LTTC), Lakshmipur">
+              <option value="Brahmanbaria Technical Training Center (BTTC), Brahmanbaria">
+              <option value="Institute of Marine Technology (IMT), Chandpur">
+              <option value="Rangamati Technical Training Center (RTTC), Rangamati">
+              <option value="Bandarban Technical Training Center (BTTC), Bandarban">
+              <option value="Khagrachari Technical Training Center (KTTC), Khagrachari">
+              <!-- Rajshahi Division -->
+              <option value="Rajshahi Technical Training Center (RTTC), Rajshahi">
+              <option value="Rajshahi Mohila Technical Training Center (RMTTC), Rajshahi">
+              <option value="Bogura Technical Training Center (BTTC), Bogura">
+              <option value="Pabna Technical Training Center (PTTC), Pabna">
+              <option value="Natore Technical Training Center (NTTC), Natore">
+              <option value="Singra Technical Training Center (STTC), Natore">
+              <option value="Chapainawabganj Technical Training Center (CTTC), Chapainawabganj">
+              <option value="Naogaon Technical Training Center (NTTC), Naogaon">
+              <option value="Joypurhat Technical Training Center (JTTC), Joypurhat">
+              <option value="Institute of Marine Technology (IMT), Sirajganj">
+              <!-- Khulna Division -->
+              <option value="Khulna Technical Training Center (KTTC), Khulna">
+              <option value="Khulna Mohila Technical Training Center (KMTTC), Khulna">
+              <option value="Jashore Technical Training Center (JTTC), Jashore">
+              <option value="Kushtia Technical Training Center (KTTC), Kushtia">
+              <option value="Jhenaidah Technical Training Center (JTTC), Jhenaidah">
+              <option value="Meherpur Technical Training Center (MTTC), Meherpur">
+              <option value="Satkhira Technical Training Center (STTC), Satkhira">
+              <option value="Magura Technical Training Center (MTTC), Magura">
+              <option value="Narail Technical Training Center (NTTC), Narail">
+              <option value="Chuadanga Technical Training Center (CTTC), Chuadanga">
+              <option value="Institute of Marine Technology (IMT), Bagerhat">
+              <!-- Barishal Division -->
+              <option value="Barishal Technical Training Center (BTTC), Barishal">
+              <option value="Barishal Mohila Technical Training Center (BMTTC), Barishal">
+              <option value="Patuakhali Technical Training Center (PTTC), Patuakhali">
+              <option value="Bhola Technical Training Center (BTTC), Bhola">
+              <option value="Barguna Technical Training Center (BTTC), Barguna">
+              <option value="Pirojpur Technical Training Center (PTTC), Pirojpur">
+              <!-- Sylhet Division -->
+              <option value="Sylhet Technical Training Center (STTC), Sylhet">
+              <option value="Sylhet Mohila Technical Training Center (SMTTC), Sylhet">
+              <option value="Moulvibazar Technical Training Center (MTTC), Moulvibazar">
+              <option value="Sunamganj Technical Training Center (STTC), Sunamganj">
+              <!-- Rangpur Division -->
+              <option value="Rangpur Technical Training Center (RTTC), Rangpur">
+              <option value="Dinajpur Technical Training Center (DTTC), Dinajpur">
+              <option value="Thakurgaon Technical Training Center (TTTC), Thakurgaon">
+              <option value="Lalmonirhat Technical Training Center (LTTC), Lalmonirhat">
+              <option value="Panchagarh Technical Training Center (PTTC), Panchagarh">
+              <option value="Gaibandha Technical Training Center (GTTC), Gaibandha">
+              <option value="Kurigram Technical Training Center (KTTC), Kurigram">
+              <option value="Nilphamari Technical Training Center (NTTC), Nilphamari">
+              <!-- Mymensingh Division -->
+              <option value="Mymensingh Technical Training Center (MTTC), Mymensingh">
+              <option value="Jamalpur Technical Training Center (JTTC), Jamalpur">
+              <option value="Netrokona Technical Training Center (NTTC), Netrokona">
+              <option value="Sherpur Technical Training Center (STTC), Sherpur">
+            </datalist>
+          </div>
+
+          <!-- Student Gmail -->
+          <div class="form-group">
+            <label for="studentEmail">Student Gmail</label>
+            <input type="email" id="studentEmail" placeholder="example@gmail.com" required>
+          </div>
+
+          <!-- Password (Create Account) -->
+          <div class="form-group">
+            <label for="studentPassword">Password <span class="optional">(Create Account)</span></label>
+            <input type="password" id="studentPassword" placeholder="Create a new password (min 6 characters)" required minlength="6">
+            <span class="hint-text">* Create a new password for this website (do not use your Gmail password).</span>
+          </div>
+
+          <button type="submit" class="submit-btn" id="signupBtn">Create Account</button>
+        </form>
+
+        <div class="switch-link">
+          Already have an account? <a onclick="switchTab('login')">Sign In</a>
+        </div>
+      </div>
+
+      <!-- Status Alert Box -->
+      <div class="status-box" id="statusMessage"></div>
+    </div>
+  </div>
+
+  <!-- STUDENT & GUEST DASHBOARD -->
+  <div class="dashboard-wrapper" id="dashboardWrapper">
+    <!-- Guest Mode Warning Bar -->
+    <div class="guest-top-banner" id="guestBanner">
+      <span><strong>Guest Preview Mode:</strong> You are viewing a read-only preview. Sign in to take exams or track progress.</span>
+      <button type="button" onclick="exitGuestMode('signup')">Create Account / Sign In</button>
+    </div>
+
+    <div class="dash-header">
+      <div>
+        <h2 id="dashWelcome">Welcome, Student!</h2>
+        <p id="dashTTC">Technical Training Center</p>
+      </div>
+      <button type="button" class="logout-btn" id="logoutBtn" onclick="handleLogoutClick()">Sign Out</button>
+    </div>
+
+    <div class="dash-body">
+      <!-- Guest Course Filter Preview (Only visible in Guest Mode) -->
+      <div class="guest-course-selector" id="guestCourseBox">
+        <label for="previewCourseSelect">Preview Available Courses & Modules:</label>
+        <select id="previewCourseSelect" onchange="updateGuestCoursePreview()">
+          <option value="Computer Operation Level-1">Computer Operation Level-1</option>
+          <option value="Computer Operation Level-2">Computer Operation Level-2</option>
+          <option value="Computer Operation Level-3">Computer Operation Level-3</option>
+          <option value="Computer Operation Level-4">Computer Operation Level-4</option>
+          <option value="Computer Operation Level-5">Computer Operation Level-5</option>
+        </select>
+      </div>
+
+      <!-- Registered Student Profile Info (Hidden in Guest Mode) -->
+      <div class="profile-grid" id="studentProfileGrid">
+        <div class="profile-item">
+          <span>Trade / Course</span>
+          <strong id="dashCourse">-</strong>
+        </div>
+        <div class="profile-item">
+          <span>Roll Number</span>
+          <strong id="dashRoll">-</strong>
+        </div>
+        <div class="profile-item">
+          <span>Batch</span>
+          <strong id="dashBatch">-</strong>
+        </div>
+        <div class="profile-item">
+          <span>Registered Gmail</span>
+          <strong id="dashEmail">-</strong>
+        </div>
+      </div>
+
+      <div class="action-cards">
+        <div class="feature-card">
+          <h3>Study Materials & PDFs</h3>
+          <p id="notesDesc">Access trade-wise lecture sheets, PDF notes, and practical guides.</p>
+          <ul class="preview-list" id="notesPreviewList">
+            <li>Module 1: Basic Computer & OS Guide (PDF)</li>
+            <li>Module 2: Office Application Practical Sheet</li>
+            <li>Module 3: NSDA Assessment Preparation Notes</li>
+          </ul>
+          <button type="button" class="card-btn" id="openNotesBtn" onclick="handleFeatureClick('Study Materials')">Open Notes</button>
+        </div>
+
+        <div class="feature-card">
+          <h3>Practice Exam & Quiz</h3>
+          <p id="quizDesc">Take timed MCQ tests and save your exam scores automatically.</p>
+          <ul class="preview-list" id="quizPreviewList">
+            <li>Set A: 30 MCQs (30 Minutes Timed Test)</li>
+            <li>Set B: 50 MCQs Final Model Test</li>
+            <li>Instant Answer Sheet & Progress Tracking</li>
+          </ul>
+          <button type="button" class="card-btn" id="startQuizBtn" onclick="handleFeatureClick('Practice Exam')">Start Quiz</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Switcher, Validation & Guest Mode Script -->
+  <script>
+    let isGuest = false;
+
+    function switchTab(tab) {
+      const loginTab = document.getElementById('loginTabBtn');
+      const signupTab = document.getElementById('signupTabBtn');
+      const loginSec = document.getElementById('loginSection');
+      const signupSec = document.getElementById('signupSection');
+      const statusMsg = document.getElementById('statusMessage');
+
+      statusMsg.style.display = 'none';
+
+      if (tab === 'login') {
+        loginTab.classList.add('active');
+        signupTab.classList.remove('active');
+        loginSec.classList.add('active');
+        signupSec.classList.remove('active');
+      } else {
+        signupTab.classList.add('active');
+        loginTab.classList.remove('active');
+        signupSec.classList.add('active');
+        loginSec.classList.remove('active');
+      }
+    }
+
+    function enterGuestMode() {
+      isGuest = true;
+      document.getElementById('authWrapper').style.display = 'none';
+      document.getElementById('dashboardWrapper').style.display = 'block';
+      document.getElementById('guestBanner').style.display = 'flex';
+      document.getElementById('guestCourseBox').style.display = 'block';
+      document.getElementById('studentProfileGrid').style.display = 'none';
+
+      document.getElementById('dashWelcome').innerText = "Welcome, Guest Visitor!";
+      document.getElementById('dashTTC').innerText = "Portal Preview Mode (Read-Only)";
+      document.getElementById('logoutBtn').innerText = "Exit Preview";
+
+      const notesBtn = document.getElementById('openNotesBtn');
+      const quizBtn = document.getElementById('startQuizBtn');
+      notesBtn.innerText = "🔒 Sign In to View PDFs";
+      quizBtn.innerText = "🔒 Sign In to Take Quiz";
+      notesBtn.classList.add('locked');
+      quizBtn.classList.add('locked');
+
+      updateGuestCoursePreview();
+    }
+
+    function exitGuestMode(targetTab = 'login') {
+      isGuest = false;
+      document.getElementById('dashboardWrapper').style.display = 'none';
+      document.getElementById('authWrapper').style.display = 'block';
+      switchTab(targetTab);
+    }
+
+    function handleLogoutClick() {
+      if (isGuest) {
+        exitGuestMode('login');
+      } else if (window.firebaseSignOutUser) {
+        window.firebaseSignOutUser();
+      }
+    }
+
+    function updateGuestCoursePreview() {
+      const selectedCourse = document.getElementById('previewCourseSelect').value;
+      document.getElementById('notesDesc').innerText = `Previewing study materials available for ${selectedCourse}:`;
+      document.getElementById('quizDesc').innerText = `Previewing MCQ quizzes & model tests for ${selectedCourse}:`;
+    }
+
+    function handleFeatureClick(featureName) {
+      if (isGuest) {
+        const goRegister = confirm(`You are currently in Guest Preview Mode.\n\nTo access ${featureName}, take exams, or save your progress, please Sign In or Create a Student Account.\n\nClick OK to go to the Registration / Sign In page.`);
+        if (goRegister) {
+          exitGuestMode('signup');
+        }
+      } else {
+        alert(`${featureName} module will be connected next!`);
+      }
+    }
+
+    const loginEmailInput = document.getElementById('loginEmail');
+    const loginPasswordInput = document.getElementById('loginPassword');
+    const loginSubmitBtn = document.getElementById('loginBtn');
+
+    function checkLoginInputs() {
+      const hasEmail = loginEmailInput.value.trim().length > 0;
+      const hasPassword = loginPasswordInput.value.trim().length > 0;
+      loginSubmitBtn.disabled = !(hasEmail && hasPassword);
+    }
+
+    loginEmailInput.addEventListener('input', checkLoginInputs);
+    loginPasswordInput.addEventListener('input', checkLoginInputs);
+  </script>
+
+  <!-- Firebase Authentication & Firestore Logic (Full Valid URLs) -->
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://gstatic.com";
+    import { getFirestore, doc, setDoc, getDoc } from "https://gstatic.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBFqcV_3i47Nb5tOgjLtqQ2KO0EciKWtvk",
+      authDomain: "firebaseapp.com",
+      projectId: "ttc-practice-exam",
+      storageBucket: "ttc-practice-exam.firebasestorage.app",
+      messagingSenderId: "240075413827",
+      appId: "1:240075413827:web:df4b2934323b187628b7f6"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const authWrapper = document.getElementById('authWrapper');
+    const dashboardWrapper = document.getElementById('dashboardWrapper');
+    const statusMsg = document.getElementById('statusMessage');
+
+    function showStatus(message, isError = true) {
+      statusMsg.style.display = 'block';
+      statusMsg.style.backgroundColor = isError ? '#fee2e2' : '#dcfce7';
+      statusMsg.style.color = isError ? '#991b1b' : '#166534';
+      statusMsg.style.border = isError ? '1px solid #fecaca' : '1px solid #bbf7d0';
+      statusMsg.innerText = message;
+    }
+
+    async function loadDashboard(user) {
+      isGuest = false;
+      document.getElementById('guestBanner').style.display = 'none';
+      document.getElementById('guestCourseBox').style.display = 'none';
+      document.getElementById('studentProfileGrid').style.display = 'grid';
+      document.getElementById('logoutBtn').innerText = "Sign Out";
+
+      const notesBtn = document.getElementById('openNotesBtn');
+      const quizBtn = document.getElementById('startQuizBtn');
+      notesBtn.innerText = "Open Notes";
+      quizBtn.innerText = "Start Quiz";
+      notesBtn.classList.remove('locked');
+      quizBtn.classList.remove('locked');
+
+      try {
+        const docRef = doc(db, "students", user.uid);
+        const docSnap = await getDoc(docRef);
+
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          document.getElementById('dashWelcome').innerText = "Welcome, " + data.name + "!";
+          document.getElementById('dashTTC').innerText = data.districtTTC;
+          document.getElementById('dashCourse').innerText = data.tradeCourse;
+          document.getElementById('dashRoll').innerText = data.rollNumber;
+          document.getElementById('dashBatch').innerText = data.batch;
+          document.getElementById('dashEmail').innerText = data.email;
+          document.getElementById('notesDesc').innerText = `Study materials & PDF notes for ${data.tradeCourse}:`;
+          document.getElementById('quizDesc').innerText = `Timed MCQ practice exams for ${data.tradeCourse}:`;
+        } else {
+          document.getElementById('dashWelcome').innerText = "Welcome, Student!";
+          document.getElementById('dashEmail').innerText = user.email;
+        }
+
+        authWrapper.style.display = 'none';
+        dashboardWrapper.style.display = 'block';
+      } catch (err) {
+        console.error("Error loading profile:", err);
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loadDashboard(user);
+      } else if (!isGuest) {
+        dashboardWrapper.style.display = 'none';
+        authWrapper.style.display = 'block';
+      }
+    });
+
+    const signupForm = document.getElementById('studentSignupForm');
+    const signupBtn = document.getElementById('signupBtn');
+
+    signupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      signupBtn.disabled = true;
+      signupBtn.innerText = "Creating Account...";
+      statusMsg.style.display = 'none';
+
+      const name = document.getElementById('fullName').value.trim();
+      const tradeCourse = document.getElementById('tradeCourse').value.trim();
+      const rollNumber = document.getElementById('rollNumber').value.trim();
+      const batch = document.getElementById('batchName').value.trim() || "N/A";
+      const districtTTC = document.getElementById('ttcDistrict').value.trim();
+      const email = document.getElementById('studentEmail').value.trim();
+      const password = document.getElementById('studentPassword').value;
+
+      try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+
+        await setDoc(doc(db, "students", user.uid), {
+          name: name,
+          tradeCourse: tradeCourse,
+          rollNumber: rollNumber,
+          batch: batch,
+          districtTTC: districtTTC,
+          email: email,
+          createdAt: new Date().toISOString()
+        });
+
+        signupForm.reset();
+        await loadDashboard(user);
+      } catch (error) {
+        if (error.code === 'auth/email-already-in-use') {
+          showStatus("This Gmail is already registered! Please switch to 'Sign In'.");
+        } else if (error.code === 'auth/weak-password') {
+          showStatus("Password must be at least 6 characters long.");
+        } else {
+          showStatus("Registration failed: " + error.message);
+        }
+      } finally {
+        signupBtn.disabled = false;
+        signupBtn.innerText = "Create Account";
+      }
+    });
+
+    const loginForm = document.getElementById('studentLoginForm');
+    const loginBtn = document.getElementById('loginBtn');
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginBtn.disabled = true;
+      loginBtn.innerText = "Signing In...";
+      statusMsg.style.display = 'none';
+
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        loginForm.reset();
+        loginBtn.disabled = true;
+        await loadDashboard(userCredential.user);
+      } catch (error) {
+        if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+          showStatus("Invalid Gmail or Password. Please try again or create a new account.");
+        } else {
+          showStatus("Login error: " + error.message);
+        }
+        loginBtn.disabled = false;
+      } finally {
+        loginBtn.innerText = "Sign In to Portal";
+      }
+    });
+
+    window.firebaseSignOutUser = async () => {
+      await signOut(auth);
+      switchTab('login');
+      loginBtn.disabled = true;
+    };
+  </script>
+
+</body>
+</html>
+
