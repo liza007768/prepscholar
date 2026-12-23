@@ -8,390 +8,135 @@
     :root {
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
-      --primary-soft: #eff6ff;
       --bg-gradient: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #dbeafe 100%);
       --card-bg: #ffffff;
       --text-main: #1e293b;
       --text-muted: #64748b;
       --border-color: #cbd5e1;
-      --success: #16a34a;
-      --danger: #dc2626;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg-gradient); min-height: 100vh; color: var(--text-main); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-    body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg-gradient);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px 60px;
-      color: var(--text-main);
-    }
-
-    .auth-wrapper {
-      background: var(--card-bg);
-      width: 100%;
-      max-width: 500px;
-      border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(37, 99, 235, 0.12);
-      border: 1px solid #e2e8f0;
-      overflow: hidden;
-      animation: fadeIn 0.35s ease-out;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .brand-header {
-      background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%);
-      padding: 26px 24px 20px;
-      text-align: center;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
-    .brand-icon {
-      width: 48px;
-      height: 48px;
-      background: #dbeafe;
-      border: 1px solid #bfdbfe;
-      border-radius: 12px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 12px;
-      color: var(--primary);
-    }
-
+    /* 1. AUTH CARD */
+    .auth-outer { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+    .auth-wrapper { background: var(--card-bg); width: 100%; max-width: 500px; border-radius: 16px; box-shadow: 0 12px 32px rgba(37, 99, 235, 0.12); border: 1px solid #e2e8f0; overflow: hidden; animation: fadeIn 0.35s ease-out; }
+    .brand-header { background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%); padding: 26px 24px 20px; text-align: center; border-bottom: 1px solid #e2e8f0; }
+    .brand-icon { width: 48px; height: 48px; background: #dbeafe; border: 1px solid #bfdbfe; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; color: var(--primary); }
     .brand-header h1 { font-size: 21px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
     .brand-header p { font-size: 13px; color: var(--text-muted); }
-
     .guest-preview-box { padding: 14px 24px 0; }
-
-    .guest-btn {
-      width: 100%;
-      padding: 10px 14px;
-      background: #f0fdf4;
-      color: #15803d;
-      border: 1.5px dashed #86efac;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
+    .guest-btn { width: 100%; padding: 10px 14px; background: #f0fdf4; color: #15803d; border: 1.5px dashed #86efac; border-radius: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
     .guest-btn:hover { background: #dcfce7; border-color: #22c55e; }
-
-    .tab-bar {
-      display: flex;
-      background: #f1f5f9;
-      padding: 5px;
-      margin: 16px 24px 0;
-      border-radius: 10px;
-      border: 1px solid #e2e8f0;
-    }
-
-    .tab-btn {
-      flex: 1;
-      padding: 10px;
-      border: none;
-      background: transparent;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-muted);
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: #ffffff;
-      color: var(--primary);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-    }
-
+    .tab-bar { display: flex; background: #f1f5f9; padding: 5px; margin: 16px 24px 0; border-radius: 10px; border: 1px solid #e2e8f0; }
+    .tab-btn { flex: 1; padding: 10px; border: none; background: transparent; font-size: 14px; font-weight: 600; color: var(--text-muted); border-radius: 8px; cursor: pointer; }
+    .tab-btn.active { background: #ffffff; color: var(--primary); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06); }
     .form-container { padding: 22px 24px 24px; }
     .form-section { display: none; }
     .form-section.active { display: block; animation: fadeIn 0.3s ease; }
     .form-group { margin-bottom: 15px; }
-
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; gap: 0; } }
-
     label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
     label span.optional { font-weight: 400; color: #94a3b8; font-size: 12px; }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 13px;
-      border: 1.5px solid var(--border-color);
-      border-radius: 8px;
-      font-size: 14px;
-      color: var(--text-main);
-      background-color: #f8fafc;
-      font-family: inherit;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      background-color: #ffffff;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-
+    input, select, textarea { width: 100%; padding: 10px 13px; border: 1.5px solid var(--border-color); border-radius: 8px; font-size: 14px; color: var(--text-main); background-color: #f8fafc; font-family: inherit; }
+    input:focus, select:focus, textarea:focus { outline: none; background-color: #ffffff; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
     .hint-text { display: block; font-size: 11.5px; color: #dc2626; margin-top: 5px; }
-
-    .submit-btn {
-      width: 100%;
-      padding: 12px;
-      background: var(--primary);
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 6px;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
-    }
-
+    .submit-btn { width: 100%; padding: 12px; background: var(--primary); color: #ffffff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 6px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
     .submit-btn:hover:not(:disabled) { background: var(--primary-hover); }
     .submit-btn:disabled { background: #cbd5e1; color: #64748b; box-shadow: none; cursor: not-allowed; }
-
     .switch-link { text-align: center; margin-top: 16px; font-size: 13px; color: var(--text-muted); }
     .switch-link a { color: var(--primary); font-weight: 600; cursor: pointer; }
+    .status-box { margin-top: 16px; padding: 12px; border-radius: 8px; font-size: 13.5px; font-weight: 500; text-align: center; display: none; }
 
-    .status-box {
-      margin-top: 16px;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 13.5px;
-      font-weight: 500;
-      text-align: center;
-      display: none;
-    }
+    /* 2. SPLIT DASHBOARD */
+    .dashboard-layout { display: none; min-height: 100vh; background: #f8fafc; flex-direction: row; }
+    .left-sidebar { width: 300px; min-width: 300px; background: #ffffff; border-right: 2px solid #e2e8f0; padding: 20px 16px; display: flex; flex-direction: column; justify-content: space-between; min-height: 100vh; box-shadow: 2px 0 12px rgba(0, 0, 0, 0.03); }
+    .profile-accordion { margin-bottom: 18px; border: 1.5px solid #bfdbfe; border-radius: 12px; background: #eff6ff; overflow: hidden; }
+    .profile-toggle-btn { width: 100%; padding: 12px 14px; background: transparent; border: none; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; color: #1e40af; cursor: pointer; }
+    .profile-toggle-btn:hover { background: #dbeafe; }
+    .profile-dropdown-content { display: none; padding: 12px 14px 14px; background: #ffffff; border-top: 1px solid #bfdbfe; animation: fadeIn 0.2s ease; }
+    .profile-dropdown-content.open { display: block; }
+    .profile-detail-list { list-style: none; font-size: 12.5px; color: #334155; }
+    .profile-detail-list li { padding: 6px 0; border-bottom: 1px dashed #e2e8f0; line-height: 1.4; word-break: break-word; }
+    .profile-detail-list li:last-child { border-bottom: none; }
+    .profile-detail-list strong { color: #0f172a; }
 
-    /* Dashboard & Admin Containers */
-    .dashboard-wrapper, .admin-wrapper {
-      display: none;
-      background: #ffffff;
-      width: 100%;
-      max-width: 880px;
-      border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(37, 99, 235, 0.12);
-      border: 1px solid #e2e8f0;
-      overflow: hidden;
-      animation: fadeIn 0.35s ease;
-    }
+    .side-menu { display: flex; flex-direction: column; gap: 8px; }
+    .side-nav-btn { width: 100%; text-align: left; padding: 11px 14px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: #334155; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.2s ease; }
+    .side-nav-btn:hover { background: #f1f5f9; color: var(--primary); }
+    .side-nav-btn.active { background: var(--primary); color: #ffffff; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25); }
 
-    .guest-top-banner {
-      display: none;
-      background: #fef9c3;
-      color: #854d0e;
-      padding: 12px 24px;
-      font-size: 13.5px;
-      border-bottom: 1px solid #fde047;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .sidebar-footer { margin-top: auto; padding-top: 16px; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px; }
+    .admin-side-btn { display: none; width: 100%; padding: 10px; background: #0f172a; color: #ffffff; border: none; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .admin-side-btn:hover { background: #1e293b; }
+    .logout-side-btn { width: 100%; padding: 11px; background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .logout-side-btn:hover { background: #dc2626; color: #ffffff; }
 
-    .guest-top-banner button {
-      background: #ca8a04;
-      color: white;
-      border: none;
-      padding: 6px 14px;
-      border-radius: 6px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .right-content-area { flex: 1; padding: 28px 32px; overflow-y: auto; display: flex; flex-direction: column; }
+    .welcome-study-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; animation: fadeIn 0.4s ease; }
+    .welcome-study-icon { width: 72px; height: 72px; background: #dbeafe; color: var(--primary); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 34px; margin-bottom: 18px; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12); }
+    .welcome-study-screen h1 { font-size: 28px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+    .welcome-study-screen p { font-size: 15px; color: var(--text-muted); max-width: 440px; line-height: 1.5; }
 
-    .dash-header {
-      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
-      padding: 22px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
-    .dash-header h2 { font-size: 20px; color: #0f172a; }
-    .dash-header p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
-
-    .header-actions { display: flex; gap: 10px; align-items: center; }
-
-    .admin-open-btn {
-      display: none;
-      background: #0f172a;
-      color: #ffffff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .admin-open-btn:hover { background: #1e293b; }
-
-    .logout-btn {
-      background: #fee2e2;
-      color: #dc2626;
-      border: 1px solid #fecaca;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .logout-btn:hover { background: #dc2626; color: white; }
-
-    .dash-body { padding: 24px; }
-
-    .profile-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      background: #f8fafc;
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 1px solid #e2e8f0;
-      margin-bottom: 20px;
-    }
-
-    .profile-item span { display: block; font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
-    .profile-item strong { font-size: 14px; color: #0f172a; }
-
-    .guest-course-selector {
-      display: none;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      padding: 14px 16px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-    }
-
-    .dash-nav {
-      display: flex;
-      gap: 8px;
-      border-bottom: 2px solid #e2e8f0;
-      padding-bottom: 12px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-    }
-
-    .nav-pill {
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #334155;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .nav-pill.active { background: var(--primary); color: white; border-color: var(--primary); }
-
+    .guest-top-banner { display: none; background: #fef9c3; color: #854d0e; padding: 12px 18px; border-radius: 10px; font-size: 13.5px; border: 1px solid #fde047; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .guest-top-banner button { background: #ca8a04; color: white; border: none; padding: 6px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .guest-course-selector { display: none; background: #eff6ff; border: 1px solid #bfdbfe; padding: 14px 16px; border-radius: 12px; margin-bottom: 20px; }
+    .content-header { margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
+    .content-header h2 { font-size: 22px; color: #0f172a; }
+    .content-header p { font-size: 13.5px; color: var(--text-muted); margin-top: 3px; }
     .dash-panel { display: none; }
     .dash-panel.active { display: block; animation: fadeIn 0.25s ease; }
 
-    .material-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 16px;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      margin-bottom: 10px;
-      background: #f8fafc;
-      flex-wrap: wrap;
-      gap: 10px;
+    .list-card { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border: 1.5px solid #e2e8f0; border-radius: 12px; margin-bottom: 12px; background: #ffffff; flex-wrap: wrap; gap: 12px; transition: all 0.2s ease; }
+    .list-card:hover { border-color: var(--primary); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08); }
+    .list-card h4 { font-size: 16px; color: #0f172a; margin-bottom: 4px; }
+    .list-card span { font-size: 13px; color: var(--text-muted); }
+    .action-btn { padding: 9px 18px; background: var(--primary); color: white; text-decoration: none; border-radius: 8px; font-size: 13.5px; font-weight: 600; border: none; cursor: pointer; }
+    .action-btn:hover { background: var(--primary-hover); }
+
+    @media (max-width: 768px) {
+      .dashboard-layout { flex-direction: column; }
+      .left-sidebar { width: 100%; min-width: 100%; min-height: auto; border-right: none; border-bottom: 2px solid #e2e8f0; }
+      .right-content-area { padding: 20px 16px; }
     }
 
-    .material-info h4 { font-size: 15px; color: #0f172a; margin-bottom: 3px; }
-    .material-info span { font-size: 12px; color: var(--text-muted); }
+    /* 3. FULL-SCREEN EXAM PAGE */
+    .exam-fullscreen-page { display: none; min-height: 100vh; background: #f1f5f9; padding-bottom: 50px; }
+    .exam-topbar { position: sticky; top: 0; z-index: 100; background: #ffffff; border-bottom: 2px solid #e2e8f0; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+    .back-arrow-btn { display: inline-flex; align-items: center; gap: 8px; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .back-arrow-btn:hover { background: #e2e8f0; }
+    .exam-title-center h3 { font-size: 17px; color: #0f172a; }
+    .exam-title-center span { font-size: 12.5px; color: var(--text-muted); }
+    .custom-timer-box { display: flex; align-items: center; gap: 8px; background: #eff6ff; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 10px; }
+    .custom-timer-box label { margin: 0; font-size: 12.5px; color: #1e40af; white-space: nowrap; }
+    .custom-timer-box input { width: 68px; padding: 5px 8px; font-size: 13.5px; font-weight: 700; text-align: center; background: #ffffff; }
+    .timer-set-btn { padding: 6px 12px; background: var(--primary); color: white; border: none; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .live-clock { background: #dc2626; color: #ffffff; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 14px; }
 
-    .view-pdf-btn {
-      padding: 8px 14px;
-      background: var(--primary);
-      color: white;
-      text-decoration: none;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      border: none;
-      cursor: pointer;
-    }
+    .exam-body-container { max-width: 820px; margin: 24px auto; padding: 0 16px; }
+    .mcq-card { background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .mcq-card p.q-title { font-size: 15.5px; font-weight: 600; color: #0f172a; margin-bottom: 12px; }
+    .mcq-option { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; cursor: pointer; font-size: 14px; }
+    .mcq-option:hover { background: #f8fafc; border-color: #94a3b8; }
+    .mcq-option input { width: auto; }
+    .mcq-option.opt-correct { background: #dcfce7 !important; border-color: #16a34a !important; color: #14532d !important; font-weight: 600; }
+    .mcq-option.opt-wrong { background: #fee2e2 !important; border-color: #dc2626 !important; color: #7f1d1d !important; font-weight: 600; }
+    .answer-feedback { margin-top: 10px; padding: 8px 12px; border-radius: 6px; font-size: 13.5px; font-weight: 600; }
+    .feedback-wrong { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .feedback-correct { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
 
-    .quiz-header-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #eff6ff;
-      padding: 12px 16px;
-      border-radius: 10px;
-      border: 1px solid #bfdbfe;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .exam-summary-divider { display: none; margin-top: 28px; border-top: 3px solid #cbd5e1; text-align: center; background: #ffffff; padding: 28px 20px; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+    .exam-summary-divider h2 { font-size: 24px; color: #15803d; margin-bottom: 8px; }
+    .exam-summary-divider p { font-size: 17px; font-weight: 600; color: #0f172a; margin-bottom: 16px; }
 
-    .timer-badge {
-      background: #dc2626;
-      color: white;
-      padding: 5px 12px;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    .question-box {
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 14px;
-      background: #ffffff;
-    }
-
-    .question-box p { font-weight: 600; margin-bottom: 10px; color: #0f172a; }
-
-    .option-label {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      margin-bottom: 6px;
-      cursor: pointer;
-    }
-
-    .option-label:hover { background: #f1f5f9; }
-    .option-label input { width: auto; }
-
-    .wrong-card {
-      border-left: 4px solid #dc2626;
-      background: #fef2f2;
-      padding: 14px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-    }
-
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 10px; }
+    /* 4. ADMIN PANEL */
+    .admin-outer { display: none; min-height: 100vh; padding: 24px 16px; justify-content: center; align-items: flex-start; }
+    .admin-wrapper { background: #ffffff; width: 100%; max-width: 860px; border-radius: 16px; box-shadow: 0 12px 32px rgba(37, 99, 235, 0.12); border: 1px solid #e2e8f0; overflow: hidden; }
+    .admin-header { background: #eff6ff; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #bfdbfe; }
+    .admin-tabs { display: flex; gap: 8px; padding: 16px 24px 12px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
+    .wrong-card { border-left: 4px solid #dc2626; background: #fef2f2; padding: 14px; border-radius: 8px; margin-bottom: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 10px; background: #fff; }
     th, td { padding: 10px 12px; border: 1px solid #e2e8f0; text-align: left; }
     th { background: #f1f5f9; font-weight: 600; color: #334155; }
     .rank-1 { background: #fef9c3; font-weight: 700; }
@@ -399,195 +144,218 @@
 </head>
 <body>
 
-  <!-- 1. AUTHENTICATION CARD -->
-  <div class="auth-wrapper" id="authWrapper">
-    <div class="brand-header">
-      <div class="brand-icon">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-        </svg>
-      </div>
-      <h1>PrepScholar TTC Portal</h1>
-      <p>Technical Training Center Online Exam & Study Hub</p>
-    </div>
-
-    <div class="guest-preview-box">
-      <button type="button" class="guest-btn" onclick="enterGuestMode()">
-        Explore Portal as Guest (Preview Courses & Features)
-      </button>
-    </div>
-
-    <div class="tab-bar">
-      <button type="button" class="tab-btn active" id="loginTabBtn" onclick="switchTab('login')">Sign In</button>
-      <button type="button" class="tab-btn" id="signupTabBtn" onclick="switchTab('signup')">Create Account</button>
-    </div>
-
-    <div class="form-container">
-      <!-- LOGIN FORM -->
-      <div class="form-section active" id="loginSection">
-        <form id="studentLoginForm">
-          <div class="form-group">
-            <label for="loginEmail">Student / Admin Gmail</label>
-            <input type="email" id="loginEmail" placeholder="Enter your registered Gmail" required>
-          </div>
-          <div class="form-group">
-            <label for="loginPassword">Password</label>
-            <input type="password" id="loginPassword" placeholder="Enter your portal password" required>
-          </div>
-          <button type="submit" class="submit-btn" id="loginBtn" disabled>Sign In to Portal</button>
-        </form>
-        <div class="switch-link">Don't have an account yet? <a onclick="switchTab('signup')">Sign Up Here</a></div>
+  <!-- 1. AUTHENTICATION PAGE -->
+  <div class="auth-outer" id="authOuter">
+    <div class="auth-wrapper">
+      <div class="brand-header">
+        <div class="brand-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <h1>PrepScholar TTC Portal</h1>
+        <p>Technical Training Center Online Exam & Study Hub</p>
       </div>
 
-      <!-- SIGN UP FORM -->
-      <div class="form-section" id="signupSection">
-        <form id="studentSignupForm">
-          <div class="form-group">
-            <label for="fullName">Name</label>
-            <input type="text" id="fullName" placeholder="Name" required>
-          </div>
+      <div class="guest-preview-box">
+        <button type="button" class="guest-btn" onclick="enterGuestMode()">
+           Explore Portal as Guest (Preview Courses & Features)
+        </button>
+      </div>
 
-          <div class="form-group">
-            <label for="tradeCourse">Trade / Course</label>
-            <input list="courseOptions" id="tradeCourse" placeholder="Select or type your trade course" required>
-            <datalist id="courseOptions">
-              <option value="Computer Operation Level-1">
-              <option value="Computer Operation Level-2">
-              <option value="Computer Operation Level-3">
-              <option value="Computer Operation Level-4">
-              <option value="Computer Operation Level-5">
-            </datalist>
-          </div>
+      <div class="tab-bar">
+        <button type="button" class="tab-btn active" id="loginTabBtn" onclick="switchTab('login')">Sign In</button>
+        <button type="button" class="tab-btn" id="signupTabBtn" onclick="switchTab('signup')">Create Account</button>
+      </div>
 
-          <div class="form-row">
+      <div class="form-container">
+        <div class="form-section active" id="loginSection">
+          <form id="studentLoginForm">
             <div class="form-group">
-              <label for="rollNumber">Roll Number</label>
-              <input type="text" id="rollNumber" placeholder="Class roll number" required>
+              <label for="loginEmail">Student / Admin Gmail</label>
+              <input type="email" id="loginEmail" placeholder="Enter your registered Gmail" required>
             </div>
             <div class="form-group">
-              <label for="batchName">Batch <span class="optional">(Optional)</span></label>
-              <input type="text" id="batchName" placeholder="e.g. Batch-01">
+              <label for="loginPassword">Password</label>
+              <input type="password" id="loginPassword" placeholder="Enter your portal password" required>
             </div>
-          </div>
+            <button type="submit" class="submit-btn" id="loginBtn" disabled>Sign In to Portal</button>
+          </form>
+          <div class="switch-link">Don't have an account yet? <a onclick="switchTab('signup')">Sign Up Here</a></div>
+        </div>
 
-          <div class="form-group">
-            <label for="ttcDistrict">Technical Training Center</label>
-            <input list="ttcOptions" id="ttcDistrict" placeholder="Select or type your Technical Training Center" required>
-            <datalist id="ttcOptions">
-              <option value="Keraniganj Technical Training Center (KTTC), Dhaka">
-              <option value="Manikganj Technical Training Center (MTTC), Manikganj">
-              <option value="Bangladesh-Korea Technical Training Center (BKTTC), Dhaka">
-              <option value="Bangladesh-German Technical Training Center (BGTTC), Dhaka">
-              <option value="Sheikh Fazilatunnesa Mujib Mohila Technical Training Center (SFMMTTC), Dhaka">
-              <option value="Bangladesh Institute of Marine Technology (BIMT), Narayanganj">
-              <option value="Narayanganj Technical Training Center (NTTC), Narayanganj">
-              <option value="Narsingdi Technical Training Center (NTTC), Narsingdi">
-              <option value="Faridpur Technical Training Center (FTTC), Faridpur">
-              <option value="Institute of Marine Technology (IMT), Faridpur">
-              <option value="Institute of Marine Technology (IMT), Munshiganj">
-              <option value="Tangail Technical Training Center (TTTC), Tangail">
-              <option value="Kishoreganj Technical Training Center (KTTC), Kishoreganj">
-              <option value="Madaripur Technical Training Center (MTTC), Madaripur">
-              <option value="Shariatpur Technical Training Center (STTC), Shariatpur">
-              <option value="Gopalganj Technical Training Center (GTTC), Gopalganj">
-              <option value="Bangladesh-Korea Technical Training Center (BKTTC), Chattogram">
-              <option value="Chattogram Mohila Technical Training Center (CMTTC), Chattogram">
-              <option value="Cumilla Technical Training Center (CTTC), Cumilla">
-              <option value="Noakhali Technical Training Center (NTTC), Noakhali">
-              <option value="Lakshmipur Technical Training Center (LTTC), Lakshmipur">
-              <option value="Brahmanbaria Technical Training Center (BTTC), Brahmanbaria">
-              <option value="Institute of Marine Technology (IMT), Chandpur">
-              <option value="Rangamati Technical Training Center (RTTC), Rangamati">
-              <option value="Bandarban Technical Training Center (BTTC), Bandarban">
-              <option value="Khagrachari Technical Training Center (KTTC), Khagrachari">
-              <option value="Rajshahi Technical Training Center (RTTC), Rajshahi">
-              <option value="Rajshahi Mohila Technical Training Center (RMTTC), Rajshahi">
-              <option value="Bogura Technical Training Center (BTTC), Bogura">
-              <option value="Pabna Technical Training Center (PTTC), Pabna">
-              <option value="Natore Technical Training Center (NTTC), Natore">
-              <option value="Singra Technical Training Center (STTC), Natore">
-              <option value="Chapainawabganj Technical Training Center (CTTC), Chapainawabganj">
-              <option value="Naogaon Technical Training Center (NTTC), Naogaon">
-              <option value="Joypurhat Technical Training Center (JTTC), Joypurhat">
-              <option value="Institute of Marine Technology (IMT), Sirajganj">
-              <option value="Khulna Technical Training Center (KTTC), Khulna">
-              <option value="Khulna Mohila Technical Training Center (KMTTC), Khulna">
-              <option value="Jashore Technical Training Center (JTTC), Jashore">
-              <option value="Kushtia Technical Training Center (KTTC), Kushtia">
-              <option value="Jhenaidah Technical Training Center (JTTC), Jhenaidah">
-              <option value="Meherpur Technical Training Center (MTTC), Meherpur">
-              <option value="Satkhira Technical Training Center (STTC), Satkhira">
-              <option value="Magura Technical Training Center (MTTC), Magura">
-              <option value="Narail Technical Training Center (NTTC), Narail">
-              <option value="Chuadanga Technical Training Center (CTTC), Chuadanga">
-              <option value="Institute of Marine Technology (IMT), Bagerhat">
-              <option value="Barishal Technical Training Center (BTTC), Barishal">
-              <option value="Barishal Mohila Technical Training Center (BMTTC), Barishal">
-              <option value="Patuakhali Technical Training Center (PTTC), Patuakhali">
-              <option value="Bhola Technical Training Center (BTTC), Bhola">
-              <option value="Barguna Technical Training Center (BTTC), Barguna">
-              <option value="Pirojpur Technical Training Center (PTTC), Pirojpur">
-              <option value="Sylhet Technical Training Center (STTC), Sylhet">
-              <option value="Sylhet Mohila Technical Training Center (SMTTC), Sylhet">
-              <option value="Moulvibazar Technical Training Center (MTTC), Moulvibazar">
-              <option value="Sunamganj Technical Training Center (STTC), Sunamganj">
-              <option value="Rangpur Technical Training Center (RTTC), Rangpur">
-              <option value="Dinajpur Technical Training Center (DTTC), Dinajpur">
-              <option value="Thakurgaon Technical Training Center (TTTC), Thakurgaon">
-              <option value="Lalmonirhat Technical Training Center (LTTC), Lalmonirhat">
-              <option value="Panchagarh Technical Training Center (PTTC), Panchagarh">
-              <option value="Gaibandha Technical Training Center (GTTC), Gaibandha">
-              <option value="Kurigram Technical Training Center (KTTC), Kurigram">
-              <option value="Nilphamari Technical Training Center (NTTC), Nilphamari">
-              <option value="Mymensingh Technical Training Center (MTTC), Mymensingh">
-              <option value="Jamalpur Technical Training Center (JTTC), Jamalpur">
-              <option value="Netrokona Technical Training Center (NTTC), Netrokona">
-              <option value="Sherpur Technical Training Center (STTC), Sherpur">
-            </datalist>
-          </div>
+        <div class="form-section" id="signupSection">
+          <form id="studentSignupForm">
+            <div class="form-group">
+              <label for="fullName">Name</label>
+              <input type="text" id="fullName" placeholder="Name" required>
+            </div>
 
-          <div class="form-group">
-            <label for="studentEmail">Student Gmail</label>
-            <input type="email" id="studentEmail" placeholder="Email" required>
-          </div>
+            <div class="form-group">
+              <label for="tradeCourse">Trade / Course</label>
+              <input list="courseOptions" id="tradeCourse" placeholder="Select or type your trade course" required>
+              <datalist id="courseOptions">
+                <option value="Computer Operation Level-1">
+                <option value="Computer Operation Level-2">
+                <option value="Computer Operation Level-3">
+                <option value="Computer Operation Level-4">
+                <option value="Computer Operation Level-5">
+              </datalist>
+            </div>
 
-          <div class="form-group">
-            <label for="studentPassword">Password <span class="optional">(Create Account)</span></label>
-            <input type="password" id="studentPassword" placeholder="Create a new password (min 6 characters)" required minlength="6">
-            <span class="hint-text">* Create a new password for this website (do not use your Gmail password).</span>
-          </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="rollNumber">Roll Number</label>
+                <input type="text" id="rollNumber" placeholder="Class roll number" required>
+              </div>
+              <div class="form-group">
+                <label for="batchName">Batch <span class="optional">(Optional)</span></label>
+                <input type="text" id="batchName" placeholder="e.g. Batch-01">
+              </div>
+            </div>
 
-          <button type="submit" class="submit-btn" id="signupBtn">Create Account</button>
-        </form>
-        <div class="switch-link">Already have an account? <a onclick="switchTab('login')">Sign In</a></div>
+            <div class="form-group">
+              <label for="ttcDistrict">Technical Training Center</label>
+              <input list="ttcOptions" id="ttcDistrict" placeholder="Select or type your Technical Training Center" required>
+              <datalist id="ttcOptions">
+                <option value="Keraniganj Technical Training Center (KTTC), Dhaka">
+                <option value="Manikganj Technical Training Center (MTTC), Manikganj">
+                <option value="Bangladesh-Korea Technical Training Center (BKTTC), Dhaka">
+                <option value="Bangladesh-German Technical Training Center (BGTTC), Dhaka">
+                <option value="Sheikh Fazilatunnesa Mujib Mohila Technical Training Center (SFMMTTC), Dhaka">
+                <option value="Bangladesh Institute of Marine Technology (BIMT), Narayanganj">
+                <option value="Narayanganj Technical Training Center (NTTC), Narayanganj">
+                <option value="Narsingdi Technical Training Center (NTTC), Narsingdi">
+                <option value="Faridpur Technical Training Center (FTTC), Faridpur">
+                <option value="Institute of Marine Technology (IMT), Faridpur">
+                <option value="Institute of Marine Technology (IMT), Munshiganj">
+                <option value="Tangail Technical Training Center (TTTC), Tangail">
+                <option value="Kishoreganj Technical Training Center (KTTC), Kishoreganj">
+                <option value="Madaripur Technical Training Center (MTTC), Madaripur">
+                <option value="Shariatpur Technical Training Center (STTC), Shariatpur">
+                <option value="Gopalganj Technical Training Center (GTTC), Gopalganj">
+                <option value="Bangladesh-Korea Technical Training Center (BKTTC), Chattogram">
+                <option value="Chattogram Mohila Technical Training Center (CMTTC), Chattogram">
+                <option value="Cumilla Technical Training Center (CTTC), Cumilla">
+                <option value="Noakhali Technical Training Center (NTTC), Noakhali">
+                <option value="Lakshmipur Technical Training Center (LTTC), Lakshmipur">
+                <option value="Brahmanbaria Technical Training Center (BTTC), Brahmanbaria">
+                <option value="Institute of Marine Technology (IMT), Chandpur">
+                <option value="Rangamati Technical Training Center (RTTC), Rangamati">
+                <option value="Bandarban Technical Training Center (BTTC), Bandarban">
+                <option value="Khagrachari Technical Training Center (KTTC), Khagrachari">
+                <option value="Rajshahi Technical Training Center (RTTC), Rajshahi">
+                <option value="Rajshahi Mohila Technical Training Center (RMTTC), Rajshahi">
+                <option value="Bogura Technical Training Center (BTTC), Bogura">
+                <option value="Pabna Technical Training Center (PTTC), Pabna">
+                <option value="Natore Technical Training Center (NTTC), Natore">
+                <option value="Singra Technical Training Center (STTC), Natore">
+                <option value="Chapainawabganj Technical Training Center (CTTC), Chapainawabganj">
+                <option value="Naogaon Technical Training Center (NTTC), Naogaon">
+                <option value="Joypurhat Technical Training Center (JTTC), Joypurhat">
+                <option value="Institute of Marine Technology (IMT), Sirajganj">
+                <option value="Khulna Technical Training Center (KTTC), Khulna">
+                <option value="Khulna Mohila Technical Training Center (KMTTC), Khulna">
+                <option value="Jashore Technical Training Center (JTTC), Jashore">
+                <option value="Kushtia Technical Training Center (KTTC), Kushtia">
+                <option value="Jhenaidah Technical Training Center (JTTC), Jhenaidah">
+                <option value="Meherpur Technical Training Center (MTTC), Meherpur">
+                <option value="Satkhira Technical Training Center (STTC), Satkhira">
+                <option value="Magura Technical Training Center (MTTC), Magura">
+                <option value="Narail Technical Training Center (NTTC), Narail">
+                <option value="Chuadanga Technical Training Center (CTTC), Chuadanga">
+                <option value="Institute of Marine Technology (IMT), Bagerhat">
+                <option value="Barishal Technical Training Center (BTTC), Barishal">
+                <option value="Barishal Mohila Technical Training Center (BMTTC), Barishal">
+                <option value="Patuakhali Technical Training Center (PTTC), Patuakhali">
+                <option value="Bhola Technical Training Center (BTTC), Bhola">
+                <option value="Barguna Technical Training Center (BTTC), Barguna">
+                <option value="Pirojpur Technical Training Center (PTTC), Pirojpur">
+                <option value="Sylhet Technical Training Center (STTC), Sylhet">
+                <option value="Sylhet Mohila Technical Training Center (SMTTC), Sylhet">
+                <option value="Moulvibazar Technical Training Center (MTTC), Moulvibazar">
+                <option value="Sunamganj Technical Training Center (STTC), Sunamganj">
+                <option value="Rangpur Technical Training Center (RTTC), Rangpur">
+                <option value="Dinajpur Technical Training Center (DTTC), Dinajpur">
+                <option value="Thakurgaon Technical Training Center (TTTC), Thakurgaon">
+                <option value="Lalmonirhat Technical Training Center (LTTC), Lalmonirhat">
+                <option value="Panchagarh Technical Training Center (PTTC), Panchagarh">
+                <option value="Gaibandha Technical Training Center (GTTC), Gaibandha">
+                <option value="Kurigram Technical Training Center (KTTC), Kurigram">
+                <option value="Nilphamari Technical Training Center (NTTC), Nilphamari">
+                <option value="Mymensingh Technical Training Center (MTTC), Mymensingh">
+                <option value="Jamalpur Technical Training Center (JTTC), Jamalpur">
+                <option value="Netrokona Technical Training Center (NTTC), Netrokona">
+                <option value="Sherpur Technical Training Center (STTC), Sherpur">
+              </datalist>
+            </div>
+
+            <div class="form-group">
+              <label for="studentEmail">Student Gmail</label>
+              <input type="email" id="studentEmail" placeholder="example@gmail.com" required>
+            </div>
+
+            <div class="form-group">
+              <label for="studentPassword">Password <span class="optional">(Create Account)</span></label>
+              <input type="password" id="studentPassword" placeholder="Create a new password (min 6 characters)" required minlength="6">
+              <span class="hint-text">* Create a new password for this website (do not use your Gmail password).</span>
+            </div>
+
+            <button type="submit" class="submit-btn" id="signupBtn">Create Account</button>
+          </form>
+          <div class="switch-link">Already have an account? <a onclick="switchTab('login')">Sign In</a></div>
+        </div>
+
+        <div class="status-box" id="statusMessage"></div>
       </div>
-
-      <div class="status-box" id="statusMessage"></div>
     </div>
   </div>
 
-  <!-- 2. STUDENT DASHBOARD -->
-  <div class="dashboard-wrapper" id="dashboardWrapper">
-    <div class="guest-top-banner" id="guestBanner">
-      <span><strong>Guest Preview Mode:</strong> Read-only preview. Sign in to open PDFs, take exams, or view Leaderboard.</span>
-      <button type="button" onclick="exitGuestMode('signup')">Create Account / Sign In</button>
-    </div>
-
-    <div class="dash-header">
+  <!-- 2. SPLIT DASHBOARD -->
+  <div class="dashboard-layout" id="dashboardLayout">
+    <aside class="left-sidebar">
       <div>
-        <h2 id="dashWelcome">Welcome, Student!</h2>
-        <p id="dashTTC">Technical Training Center</p>
-      </div>
-      <div class="header-actions">
-        <button type="button" class="admin-open-btn" id="openAdminBtn" onclick="openAdminDashboard()">⚙️ Admin Panel</button>
-        <button type="button" class="logout-btn" id="logoutBtn" onclick="handleLogoutClick()">Sign Out</button>
-      </div>
-    </div>
+        <div class="profile-accordion">
+          <button type="button" class="profile-toggle-btn" onclick="toggleStudentProfile()">
+            <span>👤 Student Profile</span>
+            <span id="profileArrow">▼</span>
+          </button>
+          <div class="profile-dropdown-content" id="profileDropdownBox">
+            <ul class="profile-detail-list">
+              <li><strong>Name:</strong> <span id="sideName">-</span></li>
+              <li><strong>Roll:</strong> <span id="sideRoll">-</span></li>
+              <li><strong>Batch:</strong> <span id="sideBatch">-</span></li>
+              <li><strong>Trade:</strong> <span id="sideCourse">-</span></li>
+              <li><strong>Gmail:</strong> <span id="sideEmail">-</span></li>
+              <li><strong>TTC:</strong> <span id="sideTTC">-</span></li>
+            </ul>
+          </div>
+        </div>
 
-    <div class="dash-body">
+        <nav class="side-menu">
+          <button type="button" class="side-nav-btn" id="navNotes" onclick="switchDashTab('notes')">📚 Study Materials</button>
+          <button type="button" class="side-nav-btn" id="navQuiz" onclick="switchDashTab('quiz')">📝 Practice Exam</button>
+          <button type="button" class="side-nav-btn" id="navWrong" onclick="switchDashTab('wrong')">❌ Revise Your Wrong Answers</button>
+          <button type="button" class="side-nav-btn" id="navResults" onclick="switchDashTab('results')">📊 My Score</button>
+          <button type="button" class="side-nav-btn" id="navLeaderboard" onclick="switchDashTab('leaderboard')">🏅 Leaderboard</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="admin-side-btn" id="openAdminBtn" onclick="openAdminDashboard()">⚙️ Admin Panel</button>
+        <button type="button" class="logout-side-btn" id="logoutBtn" onclick="handleLogoutClick()">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="right-content-area">
+      <div class="guest-top-banner" id="guestBanner">
+        <span><strong>Guest Preview Mode:</strong> Read-only preview. Sign in to open PDFs or take exams.</span>
+        <button type="button" onclick="exitGuestMode('signup')">Create Account / Sign In</button>
+      </div>
+
       <div class="guest-course-selector" id="guestCourseBox">
-        <label for="previewCourseSelect">Select a Course to Preview Materials & Quizzes:</label>
+        <label for="previewCourseSelect">Select a Course to Preview Materials & Chapters:</label>
         <select id="previewCourseSelect" onchange="loadCourseContent(this.value)">
           <option value="Computer Operation Level-1">Computer Operation Level-1</option>
           <option value="Computer Operation Level-2">Computer Operation Level-2</option>
@@ -597,147 +365,171 @@
         </select>
       </div>
 
-      <div class="profile-grid" id="studentProfileGrid">
-        <div class="profile-item"><span>Trade / Course</span><strong id="dashCourse">-</strong></div>
-        <div class="profile-item"><span>Roll Number</span><strong id="dashRoll">-</strong></div>
-        <div class="profile-item"><span>Batch</span><strong id="dashBatch">-</strong></div>
-        <div class="profile-item"><span>Registered Gmail</span><strong id="dashEmail">-</strong></div>
+      <div class="welcome-study-screen" id="welcomeStudyScreen">
+        <div class="welcome-study-icon">📖</div>
+        <h1>Enjoy Your Self-Study Time!</h1>
+        <p>Select <strong>Study Materials</strong>, <strong>Practice Exam</strong>, or any option from the left menu to begin your preparation.</p>
       </div>
 
-      <!-- Dashboard Navigation -->
-      <div class="dash-nav">
-        <button type="button" class="nav-pill active" id="navNotes" onclick="switchDashTab('notes')">📚 Study Materials</button>
-        <button type="button" class="nav-pill" id="navQuiz" onclick="switchDashTab('quiz')">📝 Practice Exam</button>
-        <button type="button" class="nav-pill" id="navLeaderboard" onclick="switchDashTab('leaderboard')">🏅 Leaderboard</button>
-        <button type="button" class="nav-pill" id="navWrong" onclick="switchDashTab('wrong')">❌ Wrong Answers</button>
-        <button type="button" class="nav-pill" id="navResults" onclick="switchDashTab('results')">📊 My Scores</button>
-      </div>
-
-      <!-- Tab 1: Study Materials -->
-      <div class="dash-panel active" id="panelNotes">
+      <div class="dash-panel" id="panelNotes">
+        <div class="content-header">
+          <h2>Study Materials & PDF Notes</h2>
+          <p id="notesSubHeader">Lecture sheets and guides for your trade</p>
+        </div>
         <div id="materialsContainer"><p style="color:#64748b;">Loading study materials...</p></div>
       </div>
 
-      <!-- Tab 2: Practice Exam -->
       <div class="dash-panel" id="panelQuiz">
-        <div id="quizIntroBox">
-          <div class="quiz-header-bar">
-            <div>
-              <h3 id="quizCourseTitle" style="font-size:16px;">Course MCQ Assessment</h3>
-              <p id="quizQuestionCount" style="font-size:13px; color:#475569;">Checking available questions...</p>
-            </div>
-            <button type="button" class="view-pdf-btn" id="startExamBtn" onclick="startQuiz()">Start Practice Exam</button>
-          </div>
+        <div class="content-header">
+          <h2>Practice Exam & Chapters</h2>
+          <p>Select a chapter below or take the All Mixed Chapters test</p>
         </div>
-
-        <div id="activeQuizBox" style="display:none;">
-          <div class="quiz-header-bar">
-            <strong>Time Remaining:</strong>
-            <span class="timer-badge" id="examTimer">10:00</span>
-          </div>
-          <form id="quizForm">
-            <div id="questionsList"></div>
-            <button type="submit" class="submit-btn">Submit Exam & Save Score</button>
-          </form>
-        </div>
-
-        <div id="quizResultBox" style="display:none; padding:20px; background:#f0fdf4; border:1px solid #86efac; border-radius:12px; text-align:center;">
-          <h3 style="color:#15803d; margin-bottom:8px;">Exam Completed!</h3>
-          <p id="finalScoreText" style="font-size:18px; font-weight:700; margin-bottom:12px;"></p>
-          <button type="button" class="view-pdf-btn" onclick="resetQuizView()">Back to Exam Menu</button>
-        </div>
+        <div id="chaptersContainer"><p style="color:#64748b;">Loading chapters...</p></div>
       </div>
 
-      <!-- Tab 3: Course Leaderboard -->
-      <div class="dash-panel" id="panelLeaderboard">
-        <h3 style="font-size:16px; margin-bottom:10px;">Top Scorers in Your Course</h3>
-        <div id="leaderboardContainer"><p style="color:#64748b;">Loading leaderboard...</p></div>
-      </div>
-
-      <!-- Tab 4: Wrong Answers Review -->
       <div class="dash-panel" id="panelWrong">
-        <h3 style="font-size:16px; margin-bottom:10px;">Questions You Answered Incorrectly (Review & Learn)</h3>
+        <div class="content-header">
+          <h2>Revise Your Wrong Answers</h2>
+          <p>Review questions you missed in previous exams</p>
+        </div>
         <div id="wrongAnswersContainer"><p style="color:#64748b;">Loading wrong answers...</p></div>
       </div>
 
-      <!-- Tab 5: My Exam History -->
       <div class="dash-panel" id="panelResults">
-        <div id="studentResultsContainer"><p style="color:#64748b;">Loading your saved exam results...</p></div>
+        <div class="content-header">
+          <h2>My Exam Scores</h2>
+          <p>Your complete practice exam history</p>
+        </div>
+        <div id="studentResultsContainer"><p style="color:#64748b;">Loading your scores...</p></div>
+      </div>
+
+      <div class="dash-panel" id="panelLeaderboard">
+        <div class="content-header">
+          <h2>Course Leaderboard</h2>
+          <p>Top performers in your trade</p>
+        </div>
+        <div id="leaderboardContainer"><p style="color:#64748b;">Loading leaderboard...</p></div>
+      </div>
+    </main>
+  </div>
+  <!-- 3. FULL-SCREEN EXAM VIEW -->
+  <div class="exam-fullscreen-page" id="examFullscreenPage">
+    <div class="exam-topbar">
+      <button type="button" class="back-arrow-btn" onclick="exitFullScreenExam()">← Back</button>
+
+      <div class="exam-title-center">
+        <h3 id="examHeaderTitle">Chapter Practice Exam</h3>
+        <span id="examHeaderSub">Select your preferred time and answer all MCQs</span>
+      </div>
+
+      <div class="custom-timer-box">
+        <label for="customMinutesInput">Set Your Time (min):</label>
+        <input type="number" id="customMinutesInput" min="1" max="180" value="10">
+        <button type="button" class="timer-set-btn" id="applyTimeBtn" onclick="applyCustomTimer()">Set</button>
+        <span class="live-clock" id="liveExamTimer">10:00</span>
+      </div>
+    </div>
+
+    <div class="exam-body-container">
+      <form id="fullExamForm">
+        <div id="fullQuestionsList"></div>
+        <button type="submit" class="submit-btn" id="submitFullExamBtn">Submit Exam</button>
+      </form>
+
+      <div class="exam-summary-divider" id="examSummaryDivider">
+        <h2>Exam Completed!</h2>
+        <p id="examSummaryScoreText">You scored 0 out of 0 (0%) in 0s</p>
+        <button type="button" class="action-btn" onclick="exitFullScreenExam()">← Return to Chapters</button>
       </div>
     </div>
   </div>
 
-  <!-- 3. ADMIN CONTROL PANEL -->
-  <div class="admin-wrapper" id="adminWrapper">
-    <div class="dash-header">
-      <div>
-        <h2>Admin Control Panel</h2>
-        <p>Verified Admin Access — Manage Materials, Questions & Student Records</p>
-      </div>
-      <button type="button" class="logout-btn" onclick="closeAdminDashboard()">Back to Dashboard</button>
-    </div>
-
-    <div class="dash-body">
-      <div class="dash-nav">
-        <button type="button" class="nav-pill active" id="admTabMaterial" onclick="switchAdminTab('material')">+ Add PDF Material</button>
-        <button type="button" class="nav-pill" id="admTabQuestion" onclick="switchAdminTab('question')">+ Add MCQ Question</button>
-        <button type="button" class="nav-pill" id="admTabScores" onclick="switchAdminTab('scores')">📊 All Student Results</button>
+  <!-- 4. ADMIN CONTROL PANEL -->
+  <div class="admin-outer" id="adminOuter">
+    <div class="admin-wrapper" style="display:block;">
+      <div class="admin-header">
+        <div>
+          <h2>Admin Control Panel</h2>
+          <p style="font-size:13px; color:#475569;">Add Study Materials, Chapter-wise MCQs & View Results</p>
+        </div>
+        <button type="button" class="logout-side-btn" style="width:auto;" onclick="closeAdminDashboard()">← Back to Dashboard</button>
       </div>
 
-      <div class="dash-panel active" id="admPanelMaterial">
-        <form id="addMaterialForm">
-          <div class="form-group">
-            <label>Target Course</label>
-            <input list="courseOptions" id="matCourse" placeholder="e.g. Computer Operation Level-2" required>
-          </div>
-          <div class="form-group">
-            <label>Note / Sheet Title</label>
-            <input type="text" id="matTitle" placeholder="e.g. Module 1: MS Word Practical Sheet" required>
-          </div>
-          <div class="form-group">
-            <label>Google Drive PDF Link</label>
-            <input type="url" id="matLink" placeholder="Paste Google Drive shareable link here" required>
-          </div>
-          <button type="submit" class="submit-btn" id="saveMatBtn">Save Study Material</button>
-        </form>
+      <div class="admin-tabs">
+        <button type="button" class="side-nav-btn active" style="width:auto;" id="admTabMaterial" onclick="switchAdminTab('material')">+ Add PDF Material</button>
+        <button type="button" class="side-nav-btn" style="width:auto;" id="admTabQuestion" onclick="switchAdminTab('question')">+ Add MCQ Question</button>
+        <button type="button" class="side-nav-btn" style="width:auto;" id="admTabScores" onclick="switchAdminTab('scores')">📊 All Student Results</button>
       </div>
 
-      <div class="dash-panel" id="admPanelQuestion">
-        <form id="addQuestionForm">
-          <div class="form-group">
-            <label>Target Course</label>
-            <input list="courseOptions" id="qCourse" placeholder="e.g. Computer Operation Level-2" required>
-          </div>
-          <div class="form-group">
-            <label>Question Text</label>
-            <textarea id="qText" rows="2" placeholder="Write the MCQ question here..." required></textarea>
-          </div>
-          <div class="form-row">
-            <div class="form-group"><label>Option A</label><input type="text" id="optA" required></div>
-            <div class="form-group"><label>Option B</label><input type="text" id="optB" required></div>
-          </div>
-          <div class="form-row">
-            <div class="form-group"><label>Option C</label><input type="text" id="optC" required></div>
-            <div class="form-group"><label>Option D</label><input type="text" id="optD" required></div>
-          </div>
-          <div class="form-group">
-            <label>Correct Answer</label>
-            <select id="qCorrect" required>
-              <option value="A">Option A</option>
-              <option value="B">Option B</option>
-              <option value="C">Option C</option>
-              <option value="D">Option D</option>
-            </select>
-          </div>
-          <button type="submit" class="submit-btn" id="saveQBtn">Save MCQ to Question Bank</button>
-        </form>
-      </div>
+      <div class="dash-body" style="padding:24px;">
+        <div class="dash-panel active" id="admPanelMaterial">
+          <form id="addMaterialForm">
+            <div class="form-group">
+              <label>Target Course</label>
+              <input list="courseOptions" id="matCourse" placeholder="e.g. Computer Operation Level-2" required>
+            </div>
+            <div class="form-group">
+              <label>Note / Sheet Title</label>
+              <input type="text" id="matTitle" placeholder="e.g. Competency Standard PDF" required>
+            </div>
+            <div class="form-group">
+              <label>Google Drive PDF Link</label>
+              <input type="url" id="matLink" placeholder="Paste Google Drive shareable link" required>
+            </div>
+            <button type="submit" class="submit-btn" id="saveMatBtn">Save Study Material</button>
+          </form>
+        </div>
 
-      <div class="dash-panel" id="admPanelScores">
-        <div id="allResultsTable">Loading student scores...</div>
-      </div>
+        <div class="dash-panel" id="admPanelQuestion">
+          <form id="addQuestionForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Target Course</label>
+                <input list="courseOptions" id="qCourse" placeholder="e.g. Computer Operation Level-2" required>
+              </div>
+              <div class="form-group">
+                <label>Chapter Name</label>
+                <input list="chapterSuggestions" id="qChapter" placeholder="e.g. First Chapter" required>
+                <datalist id="chapterSuggestions">
+                  <option value="First Chapter">
+                  <option value="Second Chapter">
+                  <option value="Third Chapter">
+                  <option value="Fourth Chapter">
+                  <option value="Fifth Chapter">
+                </datalist>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Question Text</label>
+              <textarea id="qText" rows="2" placeholder="Write the MCQ question here..." required></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Option A</label><input type="text" id="optA" required></div>
+              <div class="form-group"><label>Option B</label><input type="text" id="optB" required></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Option C</label><input type="text" id="optC" required></div>
+              <div class="form-group"><label>Option D</label><input type="text" id="optD" required></div>
+            </div>
+            <div class="form-group">
+              <label>Correct Answer</label>
+              <select id="qCorrect" required>
+                <option value="A">Option A</option>
+                <option value="B">Option B</option>
+                <option value="C">Option C</option>
+                <option value="D">Option D</option>
+              </select>
+            </div>
+            <button type="submit" class="submit-btn" id="saveQBtn">Save MCQ to Question Bank</button>
+          </form>
+        </div>
 
-      <div class="status-box" id="adminStatusMsg"></div>
+        <div class="dash-panel" id="admPanelScores">
+          <div id="allResultsTable">Loading student scores...</div>
+        </div>
+
+        <div class="status-box" id="adminStatusMsg"></div>
+      </div>
     </div>
   </div>
 
@@ -746,9 +538,12 @@
     let isGuest = false;
     let isAdminUser = false;
     let currentStudentProfile = null;
-    let currentCourseQuestions = [];
+    let allCourseQuestions = [];
+    let activeExamQuestions = [];
+    let activeChapterName = "";
     let timerInterval = null;
-    let quizStartTime = 0;
+    let examStartTime = 0;
+    let examSubmitted = false;
 
     function switchTab(tab) {
       document.getElementById('statusMessage').style.display = 'none';
@@ -758,18 +553,39 @@
       document.getElementById('signupSection').classList.toggle('active', tab === 'signup');
     }
 
+    function toggleStudentProfile() {
+      const box = document.getElementById('profileDropdownBox');
+      const arrow = document.getElementById('profileArrow');
+      const isOpen = box.classList.toggle('open');
+      arrow.innerText = isOpen ? '▲' : '▼';
+    }
+
+    function resetDashboardToWelcome() {
+      document.getElementById('profileDropdownBox').classList.remove('open');
+      document.getElementById('profileArrow').innerText = '▼';
+      document.getElementById('welcomeStudyScreen').style.display = 'flex';
+      ['notes', 'quiz', 'wrong', 'results', 'leaderboard'].forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById('nav' + cap).classList.remove('active');
+        document.getElementById('panel' + cap).classList.remove('active');
+      });
+    }
+
     function switchDashTab(tab) {
-      ['notes', 'quiz', 'leaderboard', 'wrong', 'results'].forEach(t => {
-        document.getElementById('nav' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
-        document.getElementById('panel' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+      document.getElementById('welcomeStudyScreen').style.display = 'none';
+      ['notes', 'quiz', 'wrong', 'results', 'leaderboard'].forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById('nav' + cap).classList.toggle('active', t === tab);
+        document.getElementById('panel' + cap).classList.toggle('active', t === tab);
       });
     }
 
     function switchAdminTab(tab) {
       document.getElementById('adminStatusMsg').style.display = 'none';
       ['material', 'question', 'scores'].forEach(t => {
-        document.getElementById('admTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
-        document.getElementById('admPanel' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById('admTab' + cap).classList.toggle('active', t === tab);
+        document.getElementById('admPanel' + cap).classList.toggle('active', t === tab);
       });
       if (tab === 'scores' && window.loadAllResultsForAdmin) {
         window.loadAllResultsForAdmin();
@@ -781,15 +597,21 @@
       isAdminUser = false;
       currentStudentProfile = null;
       document.getElementById('openAdminBtn').style.display = 'none';
-      document.getElementById('authWrapper').style.display = 'none';
-      document.getElementById('adminWrapper').style.display = 'none';
-      document.getElementById('dashboardWrapper').style.display = 'block';
+      document.getElementById('authOuter').style.display = 'none';
+      document.getElementById('adminOuter').style.display = 'none';
+      document.getElementById('dashboardLayout').style.display = 'flex';
       document.getElementById('guestBanner').style.display = 'flex';
       document.getElementById('guestCourseBox').style.display = 'block';
-      document.getElementById('studentProfileGrid').style.display = 'none';
-      document.getElementById('dashWelcome').innerText = "Welcome, Guest Visitor!";
-      document.getElementById('dashTTC').innerText = "Portal Preview Mode (Read-Only)";
+
+      document.getElementById('sideName').innerText = "Guest Visitor";
+      document.getElementById('sideRoll').innerText = "Preview";
+      document.getElementById('sideBatch').innerText = "-";
+      document.getElementById('sideCourse').innerText = "All Courses";
+      document.getElementById('sideEmail').innerText = "Not Signed In";
+      document.getElementById('sideTTC').innerText = "Read-Only Mode";
       document.getElementById('logoutBtn').innerText = "Exit Preview";
+
+      resetDashboardToWelcome();
 
       const lockedMsg = "<p style='color:#dc2626;'>Please Sign In to access this section.</p>";
       document.getElementById('studentResultsContainer').innerHTML = lockedMsg;
@@ -803,8 +625,8 @@
     function exitGuestMode(targetTab = 'login') {
       isGuest = false;
       clearInterval(timerInterval);
-      document.getElementById('dashboardWrapper').style.display = 'none';
-      document.getElementById('authWrapper').style.display = 'block';
+      document.getElementById('dashboardLayout').style.display = 'none';
+      document.getElementById('authOuter').style.display = 'flex';
       switchTab(targetTab);
     }
 
@@ -819,13 +641,56 @@
 
     function openAdminDashboard() {
       if (!isAdminUser) return;
-      document.getElementById('dashboardWrapper').style.display = 'none';
-      document.getElementById('adminWrapper').style.display = 'block';
+      document.getElementById('dashboardLayout').style.display = 'none';
+      document.getElementById('adminOuter').style.display = 'flex';
     }
 
-    function closeAdminDashboard() {
-      document.getElementById('adminWrapper').style.display = 'none';
-      document.getElementById('dashboardWrapper').style.display = 'block';
+    async function closeAdminDashboard() {
+      document.getElementById('adminOuter').style.display = 'none';
+      document.getElementById('dashboardLayout').style.display = 'flex';
+      if (currentStudentProfile && window.loadCourseContent) {
+        await window.loadCourseContent(currentStudentProfile.tradeCourse);
+      }
+    }
+
+    function startCountdown(minutes) {
+      clearInterval(timerInterval);
+      let secondsLeft = Math.max(1, Math.floor(minutes)) * 60;
+      examStartTime = Date.now();
+
+      function updateDisplay() {
+        const mins = Math.floor(secondsLeft / 60);
+        const secs = secondsLeft % 60;
+        document.getElementById('liveExamTimer').innerText = mins + ":" + (secs < 10 ? "0" : "") + secs;
+      }
+      updateDisplay();
+
+      timerInterval = setInterval(() => {
+        secondsLeft--;
+        updateDisplay();
+        if (secondsLeft <= 0) {
+          clearInterval(timerInterval);
+          if (!examSubmitted) {
+            document.getElementById('fullExamForm').requestSubmit();
+          }
+        }
+      }, 1000);
+    }
+
+    function applyCustomTimer() {
+      if (examSubmitted) return;
+      const mins = parseInt(document.getElementById('customMinutesInput').value, 10);
+      if (!mins || mins < 1) {
+        alert("Please enter at least 1 minute.");
+        return;
+      }
+      startCountdown(mins);
+    }
+
+    function exitFullScreenExam() {
+      clearInterval(timerInterval);
+      document.getElementById('examFullscreenPage').style.display = 'none';
+      document.getElementById('dashboardLayout').style.display = 'flex';
     }
 
     const loginEmailInput = document.getElementById('loginEmail');
@@ -839,7 +704,7 @@
     loginPasswordInput.addEventListener('input', checkLoginInputs);
   </script>
 
-  <!-- Firebase Logic (Protected Dynamic Import so links never break) -->
+  <!-- Firebase Logic -->
   <script type="module">
     const host = "www." + "gstatic.com";
     const base = "https://" + host + "/firebasejs/10.8.0/";
@@ -872,42 +737,204 @@
 
     window.loadCourseContent = async (courseName) => {
       const matContainer = document.getElementById('materialsContainer');
+      const chapContainer = document.getElementById('chaptersContainer');
+      document.getElementById('notesSubHeader').innerText = "Study materials & PDF notes for " + courseName;
       matContainer.innerHTML = "<p style='color:#64748b;'>Loading materials...</p>";
+      chapContainer.innerHTML = "<p style='color:#64748b;'>Loading chapters...</p>";
 
       try {
         const matQuery = query(collection(db, "study_materials"), where("course", "==", courseName));
         const matSnap = await getDocs(matQuery);
 
         if (matSnap.empty) {
-          matContainer.innerHTML = `<p style="color:#64748b;">No study materials added for <strong>${courseName}</strong> yet.</p>`;
+          matContainer.innerHTML = '<p style="color:#64748b;">No study materials added for <strong>' + courseName + '</strong> yet.</p>';
         } else {
           let html = "";
           matSnap.forEach(docItem => {
             const m = docItem.data();
             const btnHtml = isGuest
-              ? `<button class="view-pdf-btn" style="background:#64748b;" onclick="alert('Please Sign In to open PDF notes!')">🔒 Sign In to View</button>`
-              : `<a href="${m.link}" target="_blank" class="view-pdf-btn">Open PDF</a>`;
-            html += `<div class="material-item"><div class="material-info"><h4>${m.title}</h4><span>Course: ${m.course}</span></div>${btnHtml}</div>`;
+              ? '<button class="action-btn" style="background:#64748b;" onclick="alert(\'Please Sign In to open PDF notes!\')">🔒 Sign In to View</button>'
+              : '<a href="' + m.link + '" target="_blank" class="action-btn">Open PDF</a>';
+            html += '<div class="list-card"><div><h4>' + m.title + '</h4><span>Course: ' + m.course + '</span></div>' + btnHtml + '</div>';
           });
           matContainer.innerHTML = html;
         }
 
         const qQuery = query(collection(db, "questions"), where("course", "==", courseName));
         const qSnap = await getDocs(qQuery);
-        currentCourseQuestions = [];
-        qSnap.forEach(d => currentCourseQuestions.push({ id: d.id, ...d.data() }));
+        allCourseQuestions = [];
+        const chapterMap = {};
 
-        document.getElementById('quizCourseTitle').innerText = `${courseName} - Practice Exam`;
-        document.getElementById('quizQuestionCount').innerText = `Available Questions: ${currentCourseQuestions.length} MCQs`;
-        window.resetQuizView();
+        qSnap.forEach(d => {
+          const data = { id: d.id, ...d.data() };
+          allCourseQuestions.push(data);
+          const chName = data.chapter ? data.chapter.trim() : "General Chapter";
+          if (!chapterMap[chName]) chapterMap[chName] = [];
+          chapterMap[chName].push(data);
+        });
+
+        if (allCourseQuestions.length === 0) {
+          chapContainer.innerHTML = '<p style="color:#64748b;">No practice chapters or questions added for <strong>' + courseName + '</strong> yet.</p>';
+        } else {
+          let chapHtml = "";
+          Object.keys(chapterMap).forEach(ch => {
+            const count = chapterMap[ch].length;
+            const safeCh = ch.replace(/'/g, "\\'");
+            chapHtml += '<div class="list-card"><div><h4>📖 ' + ch + '</h4><span>Total Questions: ' + count + ' MCQs</span></div><button type="button" class="action-btn" onclick="openFullScreenExam(\'' + safeCh + '\')">Start Chapter Exam</button></div>';
+          });
+
+          chapHtml += '<div class="list-card" style="border-color:#93c5fd; background:#eff6ff;"><div><h4>🔀 All Mixed Chapters (Full Model Test)</h4><span>Combined Practice from All Chapters (' + allCourseQuestions.length + ' MCQs)</span></div><button type="button" class="action-btn" onclick="openFullScreenExam(\'ALL_MIXED\')">Start Mixed Exam</button></div>';
+          chapContainer.innerHTML = chapHtml;
+        }
 
         if (!isGuest) {
           await loadLeaderboard(courseName);
         }
       } catch (err) {
-        matContainer.innerHTML = `<p style="color:#dc2626;">Error: ${err.message}</p>`;
+        matContainer.innerHTML = '<p style="color:#dc2626;">Error: ' + err.message + '</p>';
       }
     };
+
+    window.openFullScreenExam = (chapterFilter) => {
+      if (isGuest) {
+        alert("Guest Preview Mode: Please Sign In or Create an Account to take practice exams.");
+        exitGuestMode('signup');
+        return;
+      }
+
+      examSubmitted = false;
+      activeChapterName = chapterFilter === "ALL_MIXED" ? "All Mixed Chapters" : chapterFilter;
+
+      if (chapterFilter === "ALL_MIXED") {
+        activeExamQuestions = [...allCourseQuestions].sort(() => Math.random() - 0.5);
+      } else {
+        activeExamQuestions = allCourseQuestions.filter(q => (q.chapter ? q.chapter.trim() : "General Chapter") === chapterFilter);
+      }
+
+      document.getElementById('dashboardLayout').style.display = 'none';
+      document.getElementById('examFullscreenPage').style.display = 'block';
+      document.getElementById('examHeaderTitle').innerText = activeChapterName + " (" + currentStudentProfile.tradeCourse + ")";
+      document.getElementById('examHeaderSub').innerText = "Total Questions: " + activeExamQuestions.length + " MCQs";
+      document.getElementById('examSummaryDivider').style.display = 'none';
+
+      const submitBtn = document.getElementById('submitFullExamBtn');
+      submitBtn.style.display = 'block';
+      submitBtn.disabled = false;
+      submitBtn.innerText = "Submit Exam";
+
+      document.getElementById('customMinutesInput').disabled = false;
+      document.getElementById('applyTimeBtn').disabled = false;
+
+      const qList = document.getElementById('fullQuestionsList');
+      qList.innerHTML = "";
+
+      activeExamQuestions.forEach((q, idx) => {
+        qList.innerHTML +=
+          '<div class="mcq-card" id="mcqCard_' + idx + '">' +
+            '<p class="q-title">' + (idx + 1) + '. ' + q.question + '</p>' +
+            '<label class="mcq-option" id="lbl_' + idx + '_A"><input type="radio" name="q_' + idx + '" value="A"> A) ' + q.optA + '</label>' +
+            '<label class="mcq-option" id="lbl_' + idx + '_B"><input type="radio" name="q_' + idx + '" value="B"> B) ' + q.optB + '</label>' +
+            '<label class="mcq-option" id="lbl_' + idx + '_C"><input type="radio" name="q_' + idx + '" value="C"> C) ' + q.optC + '</label>' +
+            '<label class="mcq-option" id="lbl_' + idx + '_D"><input type="radio" name="q_' + idx + '" value="D"> D) ' + q.optD + '</label>' +
+            '<div id="feedback_' + idx + '"></div>' +
+          '</div>';
+      });
+
+      const defaultMins = Math.max(1, activeExamQuestions.length);
+      document.getElementById('customMinutesInput').value = defaultMins;
+      startCountdown(defaultMins);
+      window.scrollTo(0, 0);
+    };
+
+    document.getElementById('fullExamForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (examSubmitted) return;
+      examSubmitted = true;
+      clearInterval(timerInterval);
+
+      const elapsedSeconds = Math.max(1, Math.round((Date.now() - examStartTime) / 1000));
+      let score = 0;
+
+      document.getElementById('customMinutesInput').disabled = true;
+      document.getElementById('applyTimeBtn').disabled = true;
+      document.getElementById('submitFullExamBtn').style.display = 'none';
+
+      for (let idx = 0; idx < activeExamQuestions.length; idx++) {
+        const q = activeExamQuestions[idx];
+        const selected = document.querySelector('input[name="q_' + idx + '"]:checked');
+        const chosenVal = selected ? selected.value : "None";
+        const optMap = { A: q.optA, B: q.optB, C: q.optC, D: q.optD };
+
+        document.querySelectorAll('input[name="q_' + idx + '"]').forEach(inp => inp.disabled = true);
+
+        const correctLabel = document.getElementById('lbl_' + idx + '_' + q.correct);
+        const feedbackDiv = document.getElementById('feedback_' + idx);
+
+        if (chosenVal === q.correct) {
+          score++;
+          if (correctLabel) correctLabel.classList.add('opt-correct');
+          feedbackDiv.innerHTML = '<div class="answer-feedback feedback-correct">✔ Your answer is correct!</div>';
+        } else {
+          if (chosenVal !== "None") {
+            const wrongLabel = document.getElementById('lbl_' + idx + '_' + chosenVal);
+            if (wrongLabel) wrongLabel.classList.add('opt-wrong');
+          }
+          if (correctLabel) correctLabel.classList.add('opt-correct');
+          feedbackDiv.innerHTML = '<div class="answer-feedback feedback-wrong">✖ Your answer is incorrect. The correct answer is: ' + q.correct + ') ' + optMap[q.correct] + '</div>';
+
+          if (currentStudentProfile) {
+            await setDoc(doc(db, "students", currentStudentProfile.uid, "wrong", q.id), {
+              question: q.question,
+              chapter: activeChapterName,
+              yourAnswer: chosenVal === "None" ? "Not Answered" : chosenVal + ") " + optMap[chosenVal],
+              correctAnswer: q.correct + ") " + optMap[q.correct]
+            });
+          }
+        }
+      }
+
+      const total = activeExamQuestions.length;
+      const percentage = Math.round((score / total) * 100);
+
+      const summaryBox = document.getElementById('examSummaryDivider');
+      summaryBox.style.display = 'block';
+      document.getElementById('examSummaryScoreText').innerText = "Score: " + score + " out of " + total + " (" + percentage + "%)  |  Time Taken: " + elapsedSeconds + " seconds";
+
+      if (currentStudentProfile) {
+        await addDoc(collection(db, "exam_results"), {
+          uid: currentStudentProfile.uid,
+          name: currentStudentProfile.name,
+          rollNumber: currentStudentProfile.rollNumber,
+          districtTTC: currentStudentProfile.districtTTC,
+          course: currentStudentProfile.tradeCourse,
+          chapter: activeChapterName,
+          score: score,
+          total: total,
+          percentage: percentage,
+          seconds: elapsedSeconds,
+          submittedAt: new Date().toLocaleString()
+        });
+
+        const boardId = currentStudentProfile.tradeCourse.replace(/[^a-zA-Z0-9]/g, "_");
+        try {
+          await setDoc(doc(db, "leaderboard", boardId, "scores", currentStudentProfile.uid), {
+            name: currentStudentProfile.name,
+            score: score,
+            total: total,
+            percentage: percentage,
+            seconds: elapsedSeconds
+          });
+        } catch (lbErr) {
+          console.warn("Leaderboard note:", lbErr.message);
+        }
+
+        await loadStudentResults(currentStudentProfile.uid);
+        await loadWrongAnswers(currentStudentProfile.uid);
+        await loadLeaderboard(currentStudentProfile.tradeCourse);
+      }
+
+      summaryBox.scrollIntoView({ behavior: 'smooth' });
+    });
 
     async function loadLeaderboard(courseName) {
       const box = document.getElementById('leaderboardContainer');
@@ -925,11 +952,11 @@
         let rows = "";
         list.forEach((item, index) => {
           const rowClass = index === 0 ? "rank-1" : "";
-          rows += `<tr class="${rowClass}"><td>#${index + 1}</td><td>${item.name}</td><td><strong>${item.score}/${item.total}</strong> (${item.percentage}%)</td><td>${item.seconds}s</td></tr>`;
+          rows += '<tr class="' + rowClass + '"><td>#' + (index + 1) + '</td><td>' + item.name + '</td><td><strong>' + item.score + '/' + item.total + '</strong> (' + item.percentage + '%)</td><td>' + item.seconds + 's</td></tr>';
         });
-        box.innerHTML = `<table><thead><tr><th>Rank</th><th>Student Name</th><th>Score</th><th>Time Taken</th></tr></thead><tbody>${rows}</tbody></table>`;
+        box.innerHTML = '<table><thead><tr><th>Rank</th><th>Student Name</th><th>Score</th><th>Time Taken</th></tr></thead><tbody>' + rows + '</tbody></table>';
       } catch (err) {
-        box.innerHTML = `<p style="color:#dc2626;">Could not load leaderboard: ${err.message}</p>`;
+        box.innerHTML = '<p style="color:#dc2626;">Could not load leaderboard: ' + err.message + '</p>';
       }
     }
 
@@ -944,127 +971,13 @@
         let html = "";
         snap.forEach(d => {
           const w = d.data();
-          html += `<div class="wrong-card"><strong>Q: ${w.question}</strong><br><span style="color:#dc2626; font-size:13px;">Your Answer: ${w.yourAnswer}</span> | <span style="color:#16a34a; font-size:13px; font-weight:600;">Correct Answer: ${w.correctAnswer}</span></div>`;
+          html += '<div class="wrong-card"><span style="font-size:11.5px; color:#64748b;">Chapter: ' + (w.chapter || 'General') + '</span><br><strong>Q: ' + w.question + '</strong><br><span style="color:#dc2626; font-size:13px;">Your Answer: ' + w.yourAnswer + '</span> | <span style="color:#16a34a; font-size:13px; font-weight:600;">Correct Answer: ' + w.correctAnswer + '</span></div>';
         });
         box.innerHTML = html;
       } catch (err) {
-        box.innerHTML = `<p style="color:#dc2626;">Error loading wrong answers: ${err.message}</p>`;
+        box.innerHTML = '<p style="color:#dc2626;">Error loading wrong answers: ' + err.message + '</p>';
       }
     }
-
-    window.startQuiz = () => {
-      if (isGuest) {
-        alert("Guest Preview Mode: Please Sign In to take the exam.");
-        exitGuestMode('signup');
-        return;
-      }
-      if (currentCourseQuestions.length === 0) {
-        alert("No questions added for your course yet.");
-        return;
-      }
-
-      document.getElementById('quizIntroBox').style.display = 'none';
-      document.getElementById('quizResultBox').style.display = 'none';
-      document.getElementById('activeQuizBox').style.display = 'block';
-
-      const qList = document.getElementById('questionsList');
-      qList.innerHTML = "";
-
-      currentCourseQuestions.forEach((q, idx) => {
-        qList.innerHTML += `
-          <div class="question-box">
-            <p>${idx + 1}. ${q.question}</p>
-            <label class="option-label"><input type="radio" name="q_${idx}" value="A" required> A) ${q.optA}</label>
-            <label class="option-label"><input type="radio" name="q_${idx}" value="B"> B) ${q.optB}</label>
-            <label class="option-label"><input type="radio" name="q_${idx}" value="C"> C) ${q.optC}</label>
-            <label class="option-label"><input type="radio" name="q_${idx}" value="D"> D) ${q.optD}</label>
-          </div>`;
-      });
-
-      quizStartTime = Date.now();
-      let secondsLeft = currentCourseQuestions.length * 60;
-      clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        secondsLeft--;
-        const mins = Math.floor(secondsLeft / 60);
-        const secs = secondsLeft % 60;
-        document.getElementById('examTimer').innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-        if (secondsLeft <= 0) {
-          clearInterval(timerInterval);
-          document.getElementById('quizForm').requestSubmit();
-        }
-      }, 1000);
-    };
-
-    window.resetQuizView = () => {
-      clearInterval(timerInterval);
-      document.getElementById('activeQuizBox').style.display = 'none';
-      document.getElementById('quizResultBox').style.display = 'none';
-      document.getElementById('quizIntroBox').style.display = 'block';
-    };
-
-    document.getElementById('quizForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      clearInterval(timerInterval);
-
-      const elapsedSeconds = Math.max(1, Math.round((Date.now() - quizStartTime) / 1000));
-      let score = 0;
-
-      for (let idx = 0; idx < currentCourseQuestions.length; idx++) {
-        const q = currentCourseQuestions[idx];
-        const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
-        const chosenVal = selected ? selected.value : "None";
-
-        if (chosenVal === q.correct) {
-          score++;
-        } else if (currentStudentProfile) {
-          const optMap = { A: q.optA, B: q.optB, C: q.optC, D: q.optD };
-          await setDoc(doc(db, "students", currentStudentProfile.uid, "wrong", q.id), {
-            question: q.question,
-            yourAnswer: chosenVal === "None" ? "Not Answered" : `${chosenVal}) ${optMap[chosenVal]}`,
-            correctAnswer: `${q.correct}) ${optMap[q.correct]}`
-          });
-        }
-      }
-
-      const total = currentCourseQuestions.length;
-      const percentage = Math.round((score / total) * 100);
-
-      if (currentStudentProfile) {
-        await addDoc(collection(db, "exam_results"), {
-          uid: currentStudentProfile.uid,
-          name: currentStudentProfile.name,
-          rollNumber: currentStudentProfile.rollNumber,
-          districtTTC: currentStudentProfile.districtTTC,
-          course: currentStudentProfile.tradeCourse,
-          score: score,
-          total: total,
-          percentage: percentage,
-          submittedAt: new Date().toLocaleString()
-        });
-
-        const boardId = currentStudentProfile.tradeCourse.replace(/[^a-zA-Z0-9]/g, "_");
-        try {
-          await setDoc(doc(db, "leaderboard", boardId, "scores", currentStudentProfile.uid), {
-            name: currentStudentProfile.name,
-            score: score,
-            total: total,
-            percentage: percentage,
-            seconds: elapsedSeconds
-          });
-        } catch (lbErr) {
-          console.warn("Leaderboard entry note:", lbErr.message);
-        }
-
-        await loadStudentResults(currentStudentProfile.uid);
-        await loadWrongAnswers(currentStudentProfile.uid);
-        await loadLeaderboard(currentStudentProfile.tradeCourse);
-      }
-
-      document.getElementById('activeQuizBox').style.display = 'none';
-      document.getElementById('quizResultBox').style.display = 'block';
-      document.getElementById('finalScoreText').innerText = `You scored ${score} out of ${total} (${percentage}%) in ${elapsedSeconds}s`;
-    });
 
     async function loadStudentResults(uid) {
       const container = document.getElementById('studentResultsContainer');
@@ -1079,22 +992,23 @@
       let rows = "";
       rSnap.forEach(d => {
         const r = d.data();
-        rows += `<tr><td>${r.course}</td><td><strong>${r.score} / ${r.total}</strong> (${r.percentage}%)</td><td>${r.submittedAt}</td></tr>`;
+        rows += '<tr><td>' + (r.chapter || r.course) + '</td><td><strong>' + r.score + ' / ' + r.total + '</strong> (' + r.percentage + '%)</td><td>' + (r.seconds || '-') + 's</td><td>' + r.submittedAt + '</td></tr>';
       });
-      container.innerHTML = `<table><thead><tr><th>Course</th><th>Score</th><th>Date & Time</th></tr></thead><tbody>${rows}</tbody></table>`;
+      container.innerHTML = '<table><thead><tr><th>Chapter / Exam</th><th>Score</th><th>Time</th><th>Date & Time</th></tr></thead><tbody>' + rows + '</tbody></table>';
     }
 
     async function loadDashboard(user) {
       isGuest = false;
       document.getElementById('guestBanner').style.display = 'none';
       document.getElementById('guestCourseBox').style.display = 'none';
-      document.getElementById('studentProfileGrid').style.display = 'grid';
       document.getElementById('logoutBtn').innerText = "Sign Out";
+
+      resetDashboardToWelcome();
 
       try {
         const adminSnap = await getDoc(doc(db, "admins", user.uid));
         isAdminUser = adminSnap.exists();
-        document.getElementById('openAdminBtn').style.display = isAdminUser ? 'inline-block' : 'none';
+        document.getElementById('openAdminBtn').style.display = isAdminUser ? 'block' : 'none';
       } catch (e) {
         isAdminUser = false;
         document.getElementById('openAdminBtn').style.display = 'none';
@@ -1104,20 +1018,21 @@
       if (docSnap.exists()) {
         const data = docSnap.data();
         currentStudentProfile = { uid: user.uid, ...data };
-        document.getElementById('dashWelcome').innerText = "Welcome, " + data.name + "!";
-        document.getElementById('dashTTC').innerText = data.districtTTC;
-        document.getElementById('dashCourse').innerText = data.tradeCourse;
-        document.getElementById('dashRoll').innerText = data.rollNumber;
-        document.getElementById('dashBatch').innerText = data.batch;
-        document.getElementById('dashEmail').innerText = data.email;
+        document.getElementById('sideName').innerText = data.name;
+        document.getElementById('sideRoll').innerText = data.rollNumber;
+        document.getElementById('sideBatch').innerText = data.batch;
+        document.getElementById('sideCourse').innerText = data.tradeCourse;
+        document.getElementById('sideEmail').innerText = data.email;
+        document.getElementById('sideTTC').innerText = data.districtTTC;
 
         await window.loadCourseContent(data.tradeCourse);
         await loadStudentResults(user.uid);
         await loadWrongAnswers(user.uid);
       }
 
-      document.getElementById('authWrapper').style.display = 'none';
-      document.getElementById('dashboardWrapper').style.display = 'block';
+      document.getElementById('authOuter').style.display = 'none';
+      document.getElementById('examFullscreenPage').style.display = 'none';
+      document.getElementById('dashboardLayout').style.display = 'flex';
     }
 
     onAuthStateChanged(auth, (user) => {
@@ -1126,9 +1041,10 @@
       } else if (!isGuest) {
         currentStudentProfile = null;
         isAdminUser = false;
-        document.getElementById('adminWrapper').style.display = 'none';
-        document.getElementById('dashboardWrapper').style.display = 'none';
-        document.getElementById('authWrapper').style.display = 'block';
+        document.getElementById('adminOuter').style.display = 'none';
+        document.getElementById('examFullscreenPage').style.display = 'none';
+        document.getElementById('dashboardLayout').style.display = 'none';
+        document.getElementById('authOuter').style.display = 'flex';
       }
     });
 
@@ -1219,6 +1135,7 @@
       try {
         await addDoc(collection(db, "questions"), {
           course: document.getElementById('qCourse').value.trim(),
+          chapter: document.getElementById('qChapter').value.trim(),
           question: document.getElementById('qText').value.trim(),
           optA: document.getElementById('optA').value.trim(),
           optB: document.getElementById('optB').value.trim(),
@@ -1226,8 +1143,12 @@
           optD: document.getElementById('optD').value.trim(),
           correct: document.getElementById('qCorrect').value
         });
-        e.target.reset();
-        showStatus("MCQ Question added to Question Bank!", false, 'adminStatusMsg');
+        document.getElementById('qText').value = "";
+        document.getElementById('optA').value = "";
+        document.getElementById('optB').value = "";
+        document.getElementById('optC').value = "";
+        document.getElementById('optD').value = "";
+        showStatus("MCQ Question added to Chapter!", false, 'adminStatusMsg');
       } catch (err) {
         showStatus("Error: " + err.message, true, 'adminStatusMsg');
       } finally {
@@ -1248,15 +1169,16 @@
         let rows = "";
         snap.forEach(d => {
           const r = d.data();
-          rows += `<tr><td>${r.name}</td><td>${r.rollNumber}</td><td>${r.course}</td><td>${r.districtTTC}</td><td><strong>${r.score}/${r.total} (${r.percentage}%)</strong></td></tr>`;
+          rows += '<tr><td>' + r.name + '</td><td>' + r.rollNumber + '</td><td>' + r.course + ' (' + (r.chapter || 'General') + ')</td><td>' + r.districtTTC + '</td><td><strong>' + r.score + '/' + r.total + ' (' + r.percentage + '%)</strong></td></tr>';
         });
-        box.innerHTML = `<table><thead><tr><th>Name</th><th>Roll</th><th>Course</th><th>TTC Center</th><th>Score</th></tr></thead><tbody>${rows}</tbody></table>`;
+        box.innerHTML = '<table><thead><tr><th>Name</th><th>Roll</th><th>Course & Chapter</th><th>TTC Center</th><th>Score</th></tr></thead><tbody>' + rows + '</tbody></table>';
       } catch (err) {
-        box.innerHTML = `<p style="color:#dc2626;">Error: ${err.message}</p>`;
+        box.innerHTML = '<p style="color:#dc2626;">Error: ' + err.message + '</p>';
       }
     };
   </script>
 
 </body>
 </html>
+
 
