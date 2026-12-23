@@ -18,11 +18,7 @@
       --danger: #dc2626;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -36,7 +32,6 @@
       color: var(--text-main);
     }
 
-    /* Main Auth Container */
     .auth-wrapper {
       background: var(--card-bg);
       width: 100%;
@@ -73,21 +68,10 @@
       color: var(--primary);
     }
 
-    .brand-header h1 {
-      font-size: 21px;
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 4px;
-    }
+    .brand-header h1 { font-size: 21px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+    .brand-header p { font-size: 13px; color: var(--text-muted); }
 
-    .brand-header p {
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .guest-preview-box {
-      padding: 14px 24px 0;
-    }
+    .guest-preview-box { padding: 14px 24px 0; }
 
     .guest-btn {
       width: 100%;
@@ -103,13 +87,9 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: all 0.2s ease;
     }
 
-    .guest-btn:hover {
-      background: #dcfce7;
-      border-color: #22c55e;
-    }
+    .guest-btn:hover { background: #dcfce7; border-color: #22c55e; }
 
     .tab-bar {
       display: flex;
@@ -130,7 +110,6 @@
       color: var(--text-muted);
       border-radius: 8px;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
 
     .tab-btn.active {
@@ -139,46 +118,16 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
     }
 
-    .form-container {
-      padding: 22px 24px 24px;
-    }
+    .form-container { padding: 22px 24px 24px; }
+    .form-section { display: none; }
+    .form-section.active { display: block; animation: fadeIn 0.3s ease; }
+    .form-group { margin-bottom: 15px; }
 
-    .form-section {
-      display: none;
-    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; gap: 0; } }
 
-    .form-section.active {
-      display: block;
-      animation: fadeIn 0.3s ease;
-    }
-
-    .form-group {
-      margin-bottom: 15px;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 480px) {
-      .form-row { grid-template-columns: 1fr; gap: 0; }
-    }
-
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 6px;
-    }
-
-    label span.optional {
-      font-weight: 400;
-      color: #94a3b8;
-      font-size: 12px;
-    }
+    label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    label span.optional { font-weight: 400; color: #94a3b8; font-size: 12px; }
 
     input, select, textarea {
       width: 100%;
@@ -189,7 +138,6 @@
       color: var(--text-main);
       background-color: #f8fafc;
       font-family: inherit;
-      transition: all 0.2s ease;
     }
 
     input:focus, select:focus, textarea:focus {
@@ -199,12 +147,7 @@
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
-    .hint-text {
-      display: block;
-      font-size: 11.5px;
-      color: #dc2626;
-      margin-top: 5px;
-    }
+    .hint-text { display: block; font-size: 11.5px; color: #dc2626; margin-top: 5px; }
 
     .submit-btn {
       width: 100%;
@@ -218,33 +161,13 @@
       cursor: pointer;
       margin-top: 6px;
       box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
-      transition: all 0.2s ease;
     }
 
-    .submit-btn:hover:not(:disabled) {
-      background: var(--primary-hover);
-      transform: translateY(-1px);
-    }
+    .submit-btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .submit-btn:disabled { background: #cbd5e1; color: #64748b; box-shadow: none; cursor: not-allowed; }
 
-    .submit-btn:disabled {
-      background: #cbd5e1;
-      color: #64748b;
-      box-shadow: none;
-      cursor: not-allowed;
-    }
-
-    .switch-link {
-      text-align: center;
-      margin-top: 16px;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .switch-link a {
-      color: var(--primary);
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .switch-link { text-align: center; margin-top: 16px; font-size: 13px; color: var(--text-muted); }
+    .switch-link a { color: var(--primary); font-weight: 600; cursor: pointer; }
 
     .status-box {
       margin-top: 16px;
@@ -261,7 +184,7 @@
       display: none;
       background: #ffffff;
       width: 100%;
-      max-width: 840px;
+      max-width: 880px;
       border-radius: 16px;
       box-shadow: 0 12px 32px rgba(37, 99, 235, 0.12);
       border: 1px solid #e2e8f0;
@@ -307,6 +230,22 @@
     .dash-header h2 { font-size: 20px; color: #0f172a; }
     .dash-header p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
 
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+
+    .admin-open-btn {
+      display: none;
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .admin-open-btn:hover { background: #1e293b; }
+
     .logout-btn {
       background: #fee2e2;
       color: #dc2626;
@@ -333,13 +272,7 @@
       margin-bottom: 20px;
     }
 
-    .profile-item span {
-      display: block;
-      font-size: 11px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-
+    .profile-item span { display: block; font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
     .profile-item strong { font-size: 14px; color: #0f172a; }
 
     .guest-course-selector {
@@ -351,7 +284,6 @@
       margin-bottom: 20px;
     }
 
-    /* Dashboard Sub-Navigation */
     .dash-nav {
       display: flex;
       gap: 8px;
@@ -362,26 +294,21 @@
     }
 
     .nav-pill {
-      padding: 8px 16px;
+      padding: 8px 14px;
       border-radius: 8px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: #334155;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .nav-pill.active {
-      background: var(--primary);
-      color: white;
-      border-color: var(--primary);
-    }
+    .nav-pill.active { background: var(--primary); color: white; border-color: var(--primary); }
 
     .dash-panel { display: none; }
     .dash-panel.active { display: block; animation: fadeIn 0.25s ease; }
 
-    /* Study Material Cards */
     .material-item {
       display: flex;
       justify-content: space-between;
@@ -410,7 +337,6 @@
       cursor: pointer;
     }
 
-    /* Quiz Styling */
     .quiz-header-bar {
       display: flex;
       justify-content: space-between;
@@ -420,6 +346,8 @@
       border-radius: 10px;
       border: 1px solid #bfdbfe;
       margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
     .timer-badge {
@@ -450,50 +378,28 @@
       border-radius: 6px;
       margin-bottom: 6px;
       cursor: pointer;
-      font-weight: 400;
     }
 
     .option-label:hover { background: #f1f5f9; }
     .option-label input { width: auto; }
 
-    /* Result Table */
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-      margin-top: 10px;
+    .wrong-card {
+      border-left: 4px solid #dc2626;
+      background: #fef2f2;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 10px;
     }
 
-    th, td {
-      padding: 10px 12px;
-      border: 1px solid #e2e8f0;
-      text-align: left;
-    }
-
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 10px; }
+    th, td { padding: 10px 12px; border: 1px solid #e2e8f0; text-align: left; }
     th { background: #f1f5f9; font-weight: 600; color: #334155; }
-
-    /* Floating Secret Admin Trigger */
-    .admin-float-btn {
-      position: fixed;
-      bottom: 14px;
-      right: 16px;
-      background: rgba(255, 255, 255, 0.85);
-      color: #475569;
-      border: 1px solid #cbd5e1;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    }
-
-    .admin-float-btn:hover { background: #ffffff; color: var(--primary); }
+    .rank-1 { background: #fef9c3; font-weight: 700; }
   </style>
 </head>
 <body>
 
-  <!-- 1. AUTHENTICATION CARD (LOGIN & SIGN UP) -->
+  <!-- 1. AUTHENTICATION CARD -->
   <div class="auth-wrapper" id="authWrapper">
     <div class="brand-header">
       <div class="brand-icon">
@@ -508,7 +414,7 @@
 
     <div class="guest-preview-box">
       <button type="button" class="guest-btn" onclick="enterGuestMode()">
-        👁️ Explore Portal as Guest (Preview Courses & Features)
+        Explore Portal as Guest (Preview Courses & Features)
       </button>
     </div>
 
@@ -522,7 +428,7 @@
       <div class="form-section active" id="loginSection">
         <form id="studentLoginForm">
           <div class="form-group">
-            <label for="loginEmail">Student Gmail</label>
+            <label for="loginEmail">Student / Admin Gmail</label>
             <input type="email" id="loginEmail" placeholder="Enter your registered Gmail" required>
           </div>
           <div class="form-group">
@@ -643,7 +549,7 @@
 
           <div class="form-group">
             <label for="studentEmail">Student Gmail</label>
-            <input type="email" id="studentEmail" placeholder="example@gmail.com" required>
+            <input type="email" id="studentEmail" placeholder="Email" required>
           </div>
 
           <div class="form-group">
@@ -661,10 +567,10 @@
     </div>
   </div>
 
-  <!-- 2. STUDENT & GUEST DASHBOARD -->
+  <!-- 2. STUDENT DASHBOARD -->
   <div class="dashboard-wrapper" id="dashboardWrapper">
     <div class="guest-top-banner" id="guestBanner">
-      <span><strong>Guest Preview Mode:</strong> Read-only preview. Sign in to open PDFs, take exams, or save scores.</span>
+      <span><strong>Guest Preview Mode:</strong> Read-only preview. Sign in to open PDFs, take exams, or view Leaderboard.</span>
       <button type="button" onclick="exitGuestMode('signup')">Create Account / Sign In</button>
     </div>
 
@@ -673,11 +579,13 @@
         <h2 id="dashWelcome">Welcome, Student!</h2>
         <p id="dashTTC">Technical Training Center</p>
       </div>
-      <button type="button" class="logout-btn" id="logoutBtn" onclick="handleLogoutClick()">Sign Out</button>
+      <div class="header-actions">
+        <button type="button" class="admin-open-btn" id="openAdminBtn" onclick="openAdminDashboard()">⚙️ Admin Panel</button>
+        <button type="button" class="logout-btn" id="logoutBtn" onclick="handleLogoutClick()">Sign Out</button>
+      </div>
     </div>
 
     <div class="dash-body">
-      <!-- Guest Course Filter -->
       <div class="guest-course-selector" id="guestCourseBox">
         <label for="previewCourseSelect">Select a Course to Preview Materials & Quizzes:</label>
         <select id="previewCourseSelect" onchange="loadCourseContent(this.value)">
@@ -689,7 +597,6 @@
         </select>
       </div>
 
-      <!-- Student Profile Info -->
       <div class="profile-grid" id="studentProfileGrid">
         <div class="profile-item"><span>Trade / Course</span><strong id="dashCourse">-</strong></div>
         <div class="profile-item"><span>Roll Number</span><strong id="dashRoll">-</strong></div>
@@ -697,21 +604,21 @@
         <div class="profile-item"><span>Registered Gmail</span><strong id="dashEmail">-</strong></div>
       </div>
 
-      <!-- Dashboard Navigation Tabs -->
+      <!-- Dashboard Navigation -->
       <div class="dash-nav">
-        <button type="button" class="nav-pill active" id="navNotes" onclick="switchDashTab('notes')">📚 Study Materials (PDF)</button>
-        <button type="button" class="nav-pill" id="navQuiz" onclick="switchDashTab('quiz')">📝 Practice Exam / Quiz</button>
-        <button type="button" class="nav-pill" id="navResults" onclick="switchDashTab('results')">🏆 My Exam Results</button>
+        <button type="button" class="nav-pill active" id="navNotes" onclick="switchDashTab('notes')">📚 Study Materials</button>
+        <button type="button" class="nav-pill" id="navQuiz" onclick="switchDashTab('quiz')">📝 Practice Exam</button>
+        <button type="button" class="nav-pill" id="navLeaderboard" onclick="switchDashTab('leaderboard')">🏅 Leaderboard</button>
+        <button type="button" class="nav-pill" id="navWrong" onclick="switchDashTab('wrong')">❌ Wrong Answers</button>
+        <button type="button" class="nav-pill" id="navResults" onclick="switchDashTab('results')">📊 My Scores</button>
       </div>
 
-      <!-- Panel 1: Study Materials -->
+      <!-- Tab 1: Study Materials -->
       <div class="dash-panel active" id="panelNotes">
-        <div id="materialsContainer">
-          <p style="color:#64748b;">Loading study materials for your course...</p>
-        </div>
+        <div id="materialsContainer"><p style="color:#64748b;">Loading study materials...</p></div>
       </div>
 
-      <!-- Panel 2: Practice Exam / Quiz -->
+      <!-- Tab 2: Practice Exam -->
       <div class="dash-panel" id="panelQuiz">
         <div id="quizIntroBox">
           <div class="quiz-header-bar">
@@ -741,23 +648,33 @@
         </div>
       </div>
 
-      <!-- Panel 3: My Exam History -->
+      <!-- Tab 3: Course Leaderboard -->
+      <div class="dash-panel" id="panelLeaderboard">
+        <h3 style="font-size:16px; margin-bottom:10px;">Top Scorers in Your Course</h3>
+        <div id="leaderboardContainer"><p style="color:#64748b;">Loading leaderboard...</p></div>
+      </div>
+
+      <!-- Tab 4: Wrong Answers Review -->
+      <div class="dash-panel" id="panelWrong">
+        <h3 style="font-size:16px; margin-bottom:10px;">Questions You Answered Incorrectly (Review & Learn)</h3>
+        <div id="wrongAnswersContainer"><p style="color:#64748b;">Loading wrong answers...</p></div>
+      </div>
+
+      <!-- Tab 5: My Exam History -->
       <div class="dash-panel" id="panelResults">
-        <div id="studentResultsContainer">
-          <p style="color:#64748b;">Loading your saved exam results...</p>
-        </div>
+        <div id="studentResultsContainer"><p style="color:#64748b;">Loading your saved exam results...</p></div>
       </div>
     </div>
   </div>
 
-  <!-- 3. SECRET ADMIN PANEL -->
+  <!-- 3. ADMIN CONTROL PANEL -->
   <div class="admin-wrapper" id="adminWrapper">
     <div class="dash-header">
       <div>
         <h2>Admin Control Panel</h2>
-        <p>Manage Course Materials, MCQ Question Bank & View Student Results</p>
+        <p>Verified Admin Access — Manage Materials, Questions & Student Records</p>
       </div>
-      <button type="button" class="logout-btn" onclick="closeAdminPanel()">Close Admin</button>
+      <button type="button" class="logout-btn" onclick="closeAdminDashboard()">Back to Dashboard</button>
     </div>
 
     <div class="dash-body">
@@ -767,11 +684,10 @@
         <button type="button" class="nav-pill" id="admTabScores" onclick="switchAdminTab('scores')">📊 All Student Results</button>
       </div>
 
-      <!-- Admin Tab 1: Add PDF Study Material -->
       <div class="dash-panel active" id="admPanelMaterial">
         <form id="addMaterialForm">
           <div class="form-group">
-            <label>Select Target Course (Only students of this course will see it)</label>
+            <label>Target Course</label>
             <input list="courseOptions" id="matCourse" placeholder="e.g. Computer Operation Level-2" required>
           </div>
           <div class="form-group">
@@ -782,15 +698,14 @@
             <label>Google Drive PDF Link</label>
             <input type="url" id="matLink" placeholder="Paste Google Drive shareable link here" required>
           </div>
-          <button type="submit" class="submit-btn">Save Study Material</button>
+          <button type="submit" class="submit-btn" id="saveMatBtn">Save Study Material</button>
         </form>
       </div>
 
-      <!-- Admin Tab 2: Add MCQ Question -->
       <div class="dash-panel" id="admPanelQuestion">
         <form id="addQuestionForm">
           <div class="form-group">
-            <label>Select Target Course</label>
+            <label>Target Course</label>
             <input list="courseOptions" id="qCourse" placeholder="e.g. Computer Operation Level-2" required>
           </div>
           <div class="form-group">
@@ -814,11 +729,10 @@
               <option value="D">Option D</option>
             </select>
           </div>
-          <button type="submit" class="submit-btn">Save MCQ to Question Bank</button>
+          <button type="submit" class="submit-btn" id="saveQBtn">Save MCQ to Question Bank</button>
         </form>
       </div>
 
-      <!-- Admin Tab 3: All Student Results -->
       <div class="dash-panel" id="admPanelScores">
         <div id="allResultsTable">Loading student scores...</div>
       </div>
@@ -827,15 +741,14 @@
     </div>
   </div>
 
-  <!-- Secret Admin Button at Bottom Right -->
-  <button type="button" class="admin-float-btn" onclick="openAdminPrompt()">⚙️ Admin</button>
-
   <!-- UI & Navigation Script -->
   <script>
     let isGuest = false;
+    let isAdminUser = false;
     let currentStudentProfile = null;
     let currentCourseQuestions = [];
     let timerInterval = null;
+    let quizStartTime = 0;
 
     function switchTab(tab) {
       document.getElementById('statusMessage').style.display = 'none';
@@ -846,13 +759,14 @@
     }
 
     function switchDashTab(tab) {
-      ['notes', 'quiz', 'results'].forEach(t => {
+      ['notes', 'quiz', 'leaderboard', 'wrong', 'results'].forEach(t => {
         document.getElementById('nav' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
         document.getElementById('panel' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
       });
     }
 
     function switchAdminTab(tab) {
+      document.getElementById('adminStatusMsg').style.display = 'none';
       ['material', 'question', 'scores'].forEach(t => {
         document.getElementById('admTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
         document.getElementById('admPanel' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
@@ -864,7 +778,9 @@
 
     function enterGuestMode() {
       isGuest = true;
+      isAdminUser = false;
       currentStudentProfile = null;
+      document.getElementById('openAdminBtn').style.display = 'none';
       document.getElementById('authWrapper').style.display = 'none';
       document.getElementById('adminWrapper').style.display = 'none';
       document.getElementById('dashboardWrapper').style.display = 'block';
@@ -874,7 +790,11 @@
       document.getElementById('dashWelcome').innerText = "Welcome, Guest Visitor!";
       document.getElementById('dashTTC').innerText = "Portal Preview Mode (Read-Only)";
       document.getElementById('logoutBtn').innerText = "Exit Preview";
-      document.getElementById('studentResultsContainer').innerHTML = "<p style='color:#dc2626;'>Please Sign In to view your saved exam history.</p>";
+
+      const lockedMsg = "<p style='color:#dc2626;'>Please Sign In to access this section.</p>";
+      document.getElementById('studentResultsContainer').innerHTML = lockedMsg;
+      document.getElementById('leaderboardContainer').innerHTML = lockedMsg;
+      document.getElementById('wrongAnswersContainer').innerHTML = lockedMsg;
 
       const defaultCourse = document.getElementById('previewCourseSelect').value;
       if (window.loadCourseContent) window.loadCourseContent(defaultCourse);
@@ -897,29 +817,17 @@
       }
     }
 
-    function openAdminPrompt() {
-      const pass = prompt("Enter Admin Password:");
-      if (pass === "admin717") {
-        document.getElementById('authWrapper').style.display = 'none';
-        document.getElementById('dashboardWrapper').style.display = 'none';
-        document.getElementById('adminWrapper').style.display = 'block';
-      } else if (pass !== null) {
-        alert("Incorrect Admin Password!");
-      }
+    function openAdminDashboard() {
+      if (!isAdminUser) return;
+      document.getElementById('dashboardWrapper').style.display = 'none';
+      document.getElementById('adminWrapper').style.display = 'block';
     }
 
-    function closeAdminPanel() {
+    function closeAdminDashboard() {
       document.getElementById('adminWrapper').style.display = 'none';
-      if (currentStudentProfile) {
-        document.getElementById('dashboardWrapper').style.display = 'block';
-      } else if (isGuest) {
-        document.getElementById('dashboardWrapper').style.display = 'block';
-      } else {
-        document.getElementById('authWrapper').style.display = 'block';
-      }
+      document.getElementById('dashboardWrapper').style.display = 'block';
     }
 
-    // Sign-in button validation
     const loginEmailInput = document.getElementById('loginEmail');
     const loginPasswordInput = document.getElementById('loginPassword');
     const loginSubmitBtn = document.getElementById('loginBtn');
@@ -931,17 +839,21 @@
     loginPasswordInput.addEventListener('input', checkLoginInputs);
   </script>
 
-  <!-- Firebase Logic -->
+  <!-- Firebase Logic (Protected Dynamic Import so links never break) -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com;/firebasejs/10.8.0/firebase-app.js";
-    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://wwwgstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, query, where } from "https://wwwgstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    const host = "www." + "gstatic.com";
+    const base = "https://" + host + "/firebasejs/10.8.0/";
 
+    const { initializeApp } = await import(base + "firebase-app.js");
+    const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(base + "firebase-auth.js");
+    const { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, query, where } = await import(base + "firebase-firestore.js");
+
+    const projectSlug = "ttc-practice-exam";
     const firebaseConfig = {
       apiKey: "AIzaSyBFqcV_3i47Nb5tOgjLtqQ2KO0EciKWtvk",
-      authDomain: "ttc-practice-exam.firebaseapp.com",
-      projectId: "ttc-practice-exam",
-      storageBucket: "ttc-practice-exam.firebasestorage.app",
+      authDomain: projectSlug + ".firebaseapp.com",
+      projectId: projectSlug,
+      storageBucket: projectSlug + ".firebasestorage.app",
       messagingSenderId: "240075413827",
       appId: "1:240075413827:web:df4b2934323b187628b7f6"
     };
@@ -958,56 +870,96 @@
       box.innerText = msg;
     }
 
-    // Load Course-Filtered Study Materials & Questions
     window.loadCourseContent = async (courseName) => {
       const matContainer = document.getElementById('materialsContainer');
       matContainer.innerHTML = "<p style='color:#64748b;'>Loading materials...</p>";
 
-      // 1. Fetch Study Materials for this specific course
-      const matQuery = query(collection(db, "study_materials"), where("course", "==", courseName));
-      const matSnap = await getDocs(matQuery);
+      try {
+        const matQuery = query(collection(db, "study_materials"), where("course", "==", courseName));
+        const matSnap = await getDocs(matQuery);
 
-      if (matSnap.empty) {
-        matContainer.innerHTML = `<p style="color:#64748b;">No study materials added for <strong>${courseName}</strong> yet.</p>`;
-      } else {
-        let html = "";
-        matSnap.forEach(docItem => {
-          const m = docItem.data();
-          const btnHtml = isGuest
-            ? `<button class="view-pdf-btn" style="background:#64748b;" onclick="alert('Please Sign In to open PDF notes!')">🔒 Sign In to View</button>`
-            : `<a href="${m.link}" target="_blank" class="view-pdf-btn">Open PDF</a>`;
-          html += `
-            <div class="material-item">
-              <div class="material-info">
-                <h4>${m.title}</h4>
-                <span>Course: ${m.course}</span>
-              </div>
-              ${btnHtml}
-            </div>`;
-        });
-        matContainer.innerHTML = html;
+        if (matSnap.empty) {
+          matContainer.innerHTML = `<p style="color:#64748b;">No study materials added for <strong>${courseName}</strong> yet.</p>`;
+        } else {
+          let html = "";
+          matSnap.forEach(docItem => {
+            const m = docItem.data();
+            const btnHtml = isGuest
+              ? `<button class="view-pdf-btn" style="background:#64748b;" onclick="alert('Please Sign In to open PDF notes!')">🔒 Sign In to View</button>`
+              : `<a href="${m.link}" target="_blank" class="view-pdf-btn">Open PDF</a>`;
+            html += `<div class="material-item"><div class="material-info"><h4>${m.title}</h4><span>Course: ${m.course}</span></div>${btnHtml}</div>`;
+          });
+          matContainer.innerHTML = html;
+        }
+
+        const qQuery = query(collection(db, "questions"), where("course", "==", courseName));
+        const qSnap = await getDocs(qQuery);
+        currentCourseQuestions = [];
+        qSnap.forEach(d => currentCourseQuestions.push({ id: d.id, ...d.data() }));
+
+        document.getElementById('quizCourseTitle').innerText = `${courseName} - Practice Exam`;
+        document.getElementById('quizQuestionCount').innerText = `Available Questions: ${currentCourseQuestions.length} MCQs`;
+        window.resetQuizView();
+
+        if (!isGuest) {
+          await loadLeaderboard(courseName);
+        }
+      } catch (err) {
+        matContainer.innerHTML = `<p style="color:#dc2626;">Error: ${err.message}</p>`;
       }
-
-      // 2. Fetch Quiz Questions for this specific course
-      const qQuery = query(collection(db, "questions"), where("course", "==", courseName));
-      const qSnap = await getDocs(qQuery);
-      currentCourseQuestions = [];
-      qSnap.forEach(d => currentCourseQuestions.push(d.data()));
-
-      document.getElementById('quizCourseTitle').innerText = `${courseName} - Practice Exam`;
-      document.getElementById('quizQuestionCount').innerText = `Available Questions: ${currentCourseQuestions.length} MCQs`;
-      window.resetQuizView();
     };
 
-    // Quiz Engine
+    async function loadLeaderboard(courseName) {
+      const box = document.getElementById('leaderboardContainer');
+      const boardId = courseName.replace(/[^a-zA-Z0-9]/g, "_");
+      try {
+        const snap = await getDocs(collection(db, "leaderboard", boardId, "scores"));
+        if (snap.empty) {
+          box.innerHTML = "<p style='color:#64748b;'>No scores on the leaderboard yet. Be the first to take the exam!</p>";
+          return;
+        }
+        let list = [];
+        snap.forEach(d => list.push(d.data()));
+        list.sort((a, b) => b.percentage - a.percentage || a.seconds - b.seconds);
+
+        let rows = "";
+        list.forEach((item, index) => {
+          const rowClass = index === 0 ? "rank-1" : "";
+          rows += `<tr class="${rowClass}"><td>#${index + 1}</td><td>${item.name}</td><td><strong>${item.score}/${item.total}</strong> (${item.percentage}%)</td><td>${item.seconds}s</td></tr>`;
+        });
+        box.innerHTML = `<table><thead><tr><th>Rank</th><th>Student Name</th><th>Score</th><th>Time Taken</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } catch (err) {
+        box.innerHTML = `<p style="color:#dc2626;">Could not load leaderboard: ${err.message}</p>`;
+      }
+    }
+
+    async function loadWrongAnswers(uid) {
+      const box = document.getElementById('wrongAnswersContainer');
+      try {
+        const snap = await getDocs(collection(db, "students", uid, "wrong"));
+        if (snap.empty) {
+          box.innerHTML = "<p style='color:#16a34a;'>Great job! You have no wrong answers recorded.</p>";
+          return;
+        }
+        let html = "";
+        snap.forEach(d => {
+          const w = d.data();
+          html += `<div class="wrong-card"><strong>Q: ${w.question}</strong><br><span style="color:#dc2626; font-size:13px;">Your Answer: ${w.yourAnswer}</span> | <span style="color:#16a34a; font-size:13px; font-weight:600;">Correct Answer: ${w.correctAnswer}</span></div>`;
+        });
+        box.innerHTML = html;
+      } catch (err) {
+        box.innerHTML = `<p style="color:#dc2626;">Error loading wrong answers: ${err.message}</p>`;
+      }
+    }
+
     window.startQuiz = () => {
       if (isGuest) {
-        alert("Guest Preview Mode: Please Sign In or Create an Account to take the exam and save your score.");
+        alert("Guest Preview Mode: Please Sign In to take the exam.");
         exitGuestMode('signup');
         return;
       }
       if (currentCourseQuestions.length === 0) {
-        alert("No questions have been added for your course yet. Please check back later.");
+        alert("No questions added for your course yet.");
         return;
       }
 
@@ -1029,7 +981,7 @@
           </div>`;
       });
 
-      // Start Timer (1 minute per question)
+      quizStartTime = Date.now();
       let secondsLeft = currentCourseQuestions.length * 60;
       clearInterval(timerInterval);
       timerInterval = setInterval(() => {
@@ -1051,23 +1003,33 @@
       document.getElementById('quizIntroBox').style.display = 'block';
     };
 
-    // Submit Quiz & Save Score to Firebase
     document.getElementById('quizForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       clearInterval(timerInterval);
 
+      const elapsedSeconds = Math.max(1, Math.round((Date.now() - quizStartTime) / 1000));
       let score = 0;
-      currentCourseQuestions.forEach((q, idx) => {
+
+      for (let idx = 0; idx < currentCourseQuestions.length; idx++) {
+        const q = currentCourseQuestions[idx];
         const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
-        if (selected && selected.value === q.correct) {
+        const chosenVal = selected ? selected.value : "None";
+
+        if (chosenVal === q.correct) {
           score++;
+        } else if (currentStudentProfile) {
+          const optMap = { A: q.optA, B: q.optB, C: q.optC, D: q.optD };
+          await setDoc(doc(db, "students", currentStudentProfile.uid, "wrong", q.id), {
+            question: q.question,
+            yourAnswer: chosenVal === "None" ? "Not Answered" : `${chosenVal}) ${optMap[chosenVal]}`,
+            correctAnswer: `${q.correct}) ${optMap[q.correct]}`
+          });
         }
-      });
+      }
 
       const total = currentCourseQuestions.length;
       const percentage = Math.round((score / total) * 100);
 
-      // Save result to Firestore
       if (currentStudentProfile) {
         await addDoc(collection(db, "exam_results"), {
           uid: currentStudentProfile.uid,
@@ -1080,15 +1042,30 @@
           percentage: percentage,
           submittedAt: new Date().toLocaleString()
         });
-        loadStudentResults(currentStudentProfile.uid);
+
+        const boardId = currentStudentProfile.tradeCourse.replace(/[^a-zA-Z0-9]/g, "_");
+        try {
+          await setDoc(doc(db, "leaderboard", boardId, "scores", currentStudentProfile.uid), {
+            name: currentStudentProfile.name,
+            score: score,
+            total: total,
+            percentage: percentage,
+            seconds: elapsedSeconds
+          });
+        } catch (lbErr) {
+          console.warn("Leaderboard entry note:", lbErr.message);
+        }
+
+        await loadStudentResults(currentStudentProfile.uid);
+        await loadWrongAnswers(currentStudentProfile.uid);
+        await loadLeaderboard(currentStudentProfile.tradeCourse);
       }
 
       document.getElementById('activeQuizBox').style.display = 'none';
       document.getElementById('quizResultBox').style.display = 'block';
-      document.getElementById('finalScoreText').innerText = `You scored ${score} out of ${total} (${percentage}%)`;
+      document.getElementById('finalScoreText').innerText = `You scored ${score} out of ${total} (${percentage}%) in ${elapsedSeconds}s`;
     });
 
-    // Load Student's Own Saved Results
     async function loadStudentResults(uid) {
       const container = document.getElementById('studentResultsContainer');
       const rQuery = query(collection(db, "exam_results"), where("uid", "==", uid));
@@ -1104,17 +1081,24 @@
         const r = d.data();
         rows += `<tr><td>${r.course}</td><td><strong>${r.score} / ${r.total}</strong> (${r.percentage}%)</td><td>${r.submittedAt}</td></tr>`;
       });
-
       container.innerHTML = `<table><thead><tr><th>Course</th><th>Score</th><th>Date & Time</th></tr></thead><tbody>${rows}</tbody></table>`;
     }
 
-    // Load Dashboard on Auth
     async function loadDashboard(user) {
       isGuest = false;
       document.getElementById('guestBanner').style.display = 'none';
       document.getElementById('guestCourseBox').style.display = 'none';
       document.getElementById('studentProfileGrid').style.display = 'grid';
       document.getElementById('logoutBtn').innerText = "Sign Out";
+
+      try {
+        const adminSnap = await getDoc(doc(db, "admins", user.uid));
+        isAdminUser = adminSnap.exists();
+        document.getElementById('openAdminBtn').style.display = isAdminUser ? 'inline-block' : 'none';
+      } catch (e) {
+        isAdminUser = false;
+        document.getElementById('openAdminBtn').style.display = 'none';
+      }
 
       const docSnap = await getDoc(doc(db, "students", user.uid));
       if (docSnap.exists()) {
@@ -1129,6 +1113,7 @@
 
         await window.loadCourseContent(data.tradeCourse);
         await loadStudentResults(user.uid);
+        await loadWrongAnswers(user.uid);
       }
 
       document.getElementById('authWrapper').style.display = 'none';
@@ -1140,12 +1125,13 @@
         loadDashboard(user);
       } else if (!isGuest) {
         currentStudentProfile = null;
+        isAdminUser = false;
+        document.getElementById('adminWrapper').style.display = 'none';
         document.getElementById('dashboardWrapper').style.display = 'none';
         document.getElementById('authWrapper').style.display = 'block';
       }
     });
 
-    // Sign Up Handler
     document.getElementById('studentSignupForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('signupBtn');
@@ -1176,7 +1162,6 @@
       }
     });
 
-    // Login Handler
     document.getElementById('studentLoginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('loginBtn');
@@ -1204,49 +1189,71 @@
       switchTab('login');
     };
 
-    // ADMIN: Add Study Material
     document.getElementById('addMaterialForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      await addDoc(collection(db, "study_materials"), {
-        course: document.getElementById('matCourse').value.trim(),
-        title: document.getElementById('matTitle').value.trim(),
-        link: document.getElementById('matLink').value.trim(),
-        addedAt: new Date().toISOString()
-      });
-      e.target.reset();
-      showStatus("Study Material added successfully!", false, 'adminStatusMsg');
+      const btn = document.getElementById('saveMatBtn');
+      btn.disabled = true;
+      btn.innerText = "Saving...";
+      try {
+        await addDoc(collection(db, "study_materials"), {
+          course: document.getElementById('matCourse').value.trim(),
+          title: document.getElementById('matTitle').value.trim(),
+          link: document.getElementById('matLink').value.trim(),
+          addedAt: new Date().toISOString()
+        });
+        e.target.reset();
+        showStatus("Study Material added successfully!", false, 'adminStatusMsg');
+      } catch (err) {
+        showStatus("Error: " + err.message, true, 'adminStatusMsg');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Save Study Material";
+      }
     });
 
-    // ADMIN: Add MCQ Question
     document.getElementById('addQuestionForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      await addDoc(collection(db, "questions"), {
-        course: document.getElementById('qCourse').value.trim(),
-        question: document.getElementById('qText').value.trim(),
-        optA: document.getElementById('optA').value.trim(),
-        optB: document.getElementById('optB').value.trim(),
-        optC: document.getElementById('optC').value.trim(),
-        optD: document.getElementById('optD').value.trim(),
-        correct: document.getElementById('qCorrect').value
-      });
-      e.target.reset();
-      showStatus("MCQ Question added to Question Bank!", false, 'adminStatusMsg');
+      const btn = document.getElementById('saveQBtn');
+      btn.disabled = true;
+      btn.innerText = "Saving...";
+      try {
+        await addDoc(collection(db, "questions"), {
+          course: document.getElementById('qCourse').value.trim(),
+          question: document.getElementById('qText').value.trim(),
+          optA: document.getElementById('optA').value.trim(),
+          optB: document.getElementById('optB').value.trim(),
+          optC: document.getElementById('optC').value.trim(),
+          optD: document.getElementById('optD').value.trim(),
+          correct: document.getElementById('qCorrect').value
+        });
+        e.target.reset();
+        showStatus("MCQ Question added to Question Bank!", false, 'adminStatusMsg');
+      } catch (err) {
+        showStatus("Error: " + err.message, true, 'adminStatusMsg');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Save MCQ to Question Bank";
+      }
     });
 
-    // ADMIN: View All Student Results
     window.loadAllResultsForAdmin = async () => {
       const box = document.getElementById('allResultsTable');
-      const snap = await getDocs(collection(db, "exam_results"));
-      if (snap.empty) {
-        box.innerHTML = "<p>No student exam results recorded yet.</p>";
-        return;
+      box.innerHTML = "<p>Loading student scores...</p>";
+      try {
+        const snap = await getDocs(collection(db, "exam_results"));
+        if (snap.empty) {
+          box.innerHTML = "<p>No student exam results recorded yet.</p>";
+          return;
+        }
+        let rows = "";
+        snap.forEach(d => {
+          const r = d.data();
+          rows += `<tr><td>${r.name}</td><td>${r.rollNumber}</td><td>${r.course}</td><td>${r.districtTTC}</td><td><strong>${r.score}/${r.total} (${r.percentage}%)</strong></td></tr>`;
+        });
+        box.innerHTML = `<table><thead><tr><th>Name</th><th>Roll</th><th>Course</th><th>TTC Center</th><th>Score</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } catch (err) {
+        box.innerHTML = `<p style="color:#dc2626;">Error: ${err.message}</p>`;
       }
-      let rows = "";
-      snap.forEach(d => {
-        const r = d.data();
-        rows += `<tr><td>${r.name}</td><td>${r.rollNumber}</td><td>${r.course}</td><td>${r.districtTTC}</td><td><strong>${r.score}/${r.total} (${r.percentage}%)</strong></td></tr>`;
-      });
-      box.innerHTML = `<table><thead><tr><th>Name</th><th>Roll</th><th>Course</th><th>TTC Center</th><th>Score</th></tr></thead><tbody>${rows}</tbody></table>`;
     };
   </script>
 
