@@ -16,173 +16,152 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg-gradient); min-height: 100vh; color: var(--text-main); }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     /* 1. AUTH CARD */
-    .auth-outer { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
-    .auth-wrapper { background: var(--card-bg); width: 100%; max-width: 500px; border-radius: 16px; box-shadow: 0 12px 32px rgba(37, 99, 235, 0.12); border: 1px solid #e2e8f0; overflow: hidden; animation: fadeIn 0.35s ease-out; }
-    .brand-header { background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%); padding: 26px 24px 20px; text-align: center; border-bottom: 1px solid #e2e8f0; }
-    .brand-icon { width: 48px; height: 48px; background: #dbeafe; border: 1px solid #bfdbfe; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; color: var(--primary); }
-    .brand-header h1 { font-size: 21px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
-    .brand-header p { font-size: 13px; color: var(--text-muted); }
-    .guest-preview-box { padding: 14px 24px 0; }
-    .guest-btn { width: 100%; padding: 10px 14px; background: #f0fdf4; color: #15803d; border: 1.5px dashed #86efac; border-radius: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
-    .guest-btn:hover { background: #dcfce7; border-color: #22c55e; }
-    .tab-bar { display: flex; background: #f1f5f9; padding: 5px; margin: 16px 24px 0; border-radius: 10px; border: 1px solid #e2e8f0; }
-    .tab-btn { flex: 1; padding: 10px; border: none; background: transparent; font-size: 14px; font-weight: 600; color: var(--text-muted); border-radius: 8px; cursor: pointer; }
+    .auth-outer { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px 14px; }
+    .auth-wrapper { background: var(--card-bg); width: 100%; max-width: 490px; border-radius: 14px; box-shadow: 0 12px 32px rgba(37, 99, 235, 0.12); border: 1px solid #e2e8f0; overflow: hidden; animation: fadeIn 0.3s ease-out; }
+    .brand-header { background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%); padding: 22px 20px 16px; text-align: center; border-bottom: 1px solid #e2e8f0; }
+    .brand-icon { width: 44px; height: 44px; background: #dbeafe; border: 1px solid #bfdbfe; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; color: var(--primary); }
+    .brand-header h1 { font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 3px; }
+    .brand-header p { font-size: 12.5px; color: var(--text-muted); }
+    .guest-preview-box { padding: 12px 20px 0; }
+    .guest-btn { width: 100%; padding: 9px 12px; background: #f0fdf4; color: #15803d; border: 1.5px dashed #86efac; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .tab-bar { display: flex; background: #f1f5f9; padding: 4px; margin: 14px 20px 0; border-radius: 9px; border: 1px solid #e2e8f0; }
+    .tab-btn { flex: 1; padding: 8px; border: none; background: transparent; font-size: 13.5px; font-weight: 600; color: var(--text-muted); border-radius: 7px; cursor: pointer; }
     .tab-btn.active { background: #ffffff; color: var(--primary); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06); }
-    .form-container { padding: 22px 24px 24px; }
+    .form-container { padding: 18px 20px 22px; }
     .form-section { display: none; }
-    .form-section.active { display: block; animation: fadeIn 0.3s ease; }
-    .form-group { margin-bottom: 15px; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; gap: 0; } }
-    label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
-    label span.optional { font-weight: 400; color: #94a3b8; font-size: 12px; }
-    input, select, textarea { width: 100%; padding: 10px 13px; border: 1.5px solid var(--border-color); border-radius: 8px; font-size: 14px; color: var(--text-main); background-color: #f8fafc; font-family: inherit; }
-    input:focus, select:focus, textarea:focus { outline: none; background-color: #ffffff; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
-    .hint-text { display: block; font-size: 11.5px; color: #dc2626; margin-top: 5px; }
-    .submit-btn { width: 100%; padding: 12px; background: var(--primary); color: #ffffff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 6px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
-    .submit-btn:hover:not(:disabled) { background: var(--primary-hover); }
-    .submit-btn:disabled { background: #cbd5e1; color: #64748b; box-shadow: none; cursor: not-allowed; }
-    .switch-link { text-align: center; margin-top: 16px; font-size: 13px; color: var(--text-muted); }
-    .switch-link a { color: var(--primary); font-weight: 600; cursor: pointer; }
-    .status-box { margin-top: 16px; padding: 12px; border-radius: 8px; font-size: 13.5px; font-weight: 500; text-align: center; display: none; }
+    .form-section.active { display: block; animation: fadeIn 0.25s ease; }
+    .form-group { margin-bottom: 12px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    input, select, textarea { width: 100%; padding: 9px 12px; border: 1.5px solid var(--border-color); border-radius: 8px; font-size: 13.5px; color: var(--text-main); background-color: #f8fafc; font-family: inherit; }
+    .submit-btn { width: 100%; padding: 10px 14px; background: var(--primary); color: #ffffff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 4px; }
+    .submit-btn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+    .switch-link { text-align: center; margin-top: 12px; font-size: 12.5px; color: var(--text-muted); }
+    .switch-link a { color: var(--primary); font-weight: 600; cursor: pointer; text-decoration: none; }
+    .status-box { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; text-align: center; display: none; }
 
-    /* 2. SPLIT DASHBOARD */
+    /* 2. SPLIT DASHBOARD (DESKTOP + MOBILE SAME SPLIT) */
     .dashboard-layout { display: none; min-height: 100vh; background: #f8fafc; flex-direction: row; }
-    .left-sidebar { width: 300px; min-width: 300px; background: #ffffff; border-right: 2px solid #e2e8f0; padding: 20px 16px; display: flex; flex-direction: column; justify-content: space-between; min-height: 100vh; box-shadow: 2px 0 12px rgba(0, 0, 0, 0.03); }
-    .profile-accordion { margin-bottom: 18px; border: 1.5px solid #bfdbfe; border-radius: 12px; background: #eff6ff; overflow: hidden; }
-    .profile-toggle-btn { width: 100%; padding: 12px 14px; background: transparent; border: none; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; color: #1e40af; cursor: pointer; }
-    .profile-toggle-btn:hover { background: #dbeafe; }
-    .profile-dropdown-content { display: none; padding: 12px 14px 14px; background: #ffffff; border-top: 1px solid #bfdbfe; animation: fadeIn 0.2s ease; }
+    .left-sidebar { width: 250px; min-width: 250px; background: #ffffff; border-right: 1.5px solid #e2e8f0; padding: 14px 10px; display: flex; flex-direction: column; justify-content: space-between; min-height: 100vh; }
+    .sidebar-top-row { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+    .nav-back-btn { width: 34px; height: 34px; flex-shrink: 0; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 16px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .nav-back-btn:hover { background: #e2e8f0; }
+
+    .profile-accordion { flex: 1; border: 1.5px solid #bfdbfe; border-radius: 10px; background: #eff6ff; overflow: hidden; }
+    .profile-toggle-btn { width: 100%; padding: 8px 10px; background: transparent; border: none; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; color: #1e40af; cursor: pointer; }
+    .profile-dropdown-content { display: none; padding: 8px 10px; background: #ffffff; border-top: 1px solid #bfdbfe; }
     .profile-dropdown-content.open { display: block; }
-    .profile-detail-list { list-style: none; font-size: 12.5px; color: #334155; }
-    .profile-detail-list li { padding: 6px 0; border-bottom: 1px dashed #e2e8f0; line-height: 1.4; word-break: break-word; }
-    .profile-detail-list li:last-child { border-bottom: none; }
-    .profile-detail-list strong { color: #0f172a; }
+    .profile-detail-list { list-style: none; font-size: 11.5px; color: #334155; }
+    .profile-detail-list li { padding: 4px 0; border-bottom: 1px dashed #e2e8f0; word-break: break-word; }
 
-    .side-menu { display: flex; flex-direction: column; gap: 8px; }
-    .side-nav-btn { width: 100%; text-align: left; padding: 11px 14px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: #334155; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.2s ease; }
+    .side-menu { display: flex; flex-direction: column; gap: 4px; }
+    .side-nav-btn { width: 100%; text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: #334155; font-size: 12.5px; font-weight: 600; cursor: pointer; }
     .side-nav-btn:hover { background: #f1f5f9; color: var(--primary); }
-    .side-nav-btn.active { background: var(--primary); color: #ffffff; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25); }
+    .side-nav-btn.active { background: var(--primary); color: #ffffff; }
 
-    .sidebar-footer { margin-top: auto; padding-top: 16px; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px; }
-    .admin-side-btn { display: none; width: 100%; padding: 10px; background: #0f172a; color: #ffffff; border: none; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .admin-side-btn:hover { background: #1e293b; }
-    .logout-side-btn { width: 100%; padding: 11px; background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .logout-side-btn:hover { background: #dc2626; color: #ffffff; }
+    .sidebar-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 6px; }
+    .admin-side-btn { display: none; width: 100%; padding: 8px; background: #0f172a; color: #ffffff; border: none; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .logout-side-btn { width: 100%; padding: 8px; background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
 
-    .right-content-area { flex: 1; padding: 28px 32px; overflow-y: auto; display: flex; flex-direction: column; }
-    .welcome-study-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; animation: fadeIn 0.4s ease; }
-    .welcome-study-icon { width: 72px; height: 72px; background: #dbeafe; color: var(--primary); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 34px; margin-bottom: 18px; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12); }
-    .welcome-study-screen h1 { font-size: 28px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
-    .welcome-study-screen p { font-size: 15px; color: var(--text-muted); max-width: 440px; line-height: 1.5; }
+    .right-content-area { flex: 1; min-width: 0; padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; }
+    .welcome-study-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px 14px; }
+    .welcome-study-icon { width: 58px; height: 58px; background: #dbeafe; color: var(--primary); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px; margin-bottom: 12px; }
+    .welcome-study-screen h1 { font-size: 22px; color: #0f172a; margin-bottom: 6px; }
+    .welcome-study-screen p { font-size: 13.5px; color: var(--text-muted); max-width: 420px; }
 
-    .guest-top-banner { display: none; background: #fef9c3; color: #854d0e; padding: 12px 18px; border-radius: 10px; font-size: 13.5px; border: 1px solid #fde047; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
-    .guest-top-banner button { background: #ca8a04; color: white; border: none; padding: 6px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .guest-course-selector { display: none; background: #eff6ff; border: 1px solid #bfdbfe; padding: 14px 16px; border-radius: 12px; margin-bottom: 20px; }
-    .content-header { margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
-    .content-header h2 { font-size: 22px; color: #0f172a; }
-    .content-header p { font-size: 13.5px; color: var(--text-muted); margin-top: 3px; }
+    .content-header { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
+    .content-header h2 { font-size: 18px; color: #0f172a; }
+    .content-header p { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
     .dash-panel { display: none; }
-    .dash-panel.active { display: block; animation: fadeIn 0.25s ease; }
+    .dash-panel.active { display: block; animation: fadeIn 0.2s ease; }
 
-    .list-card { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border: 1.5px solid #e2e8f0; border-radius: 12px; margin-bottom: 12px; background: #ffffff; flex-wrap: wrap; gap: 12px; transition: all 0.2s ease; }
-    .list-card:hover { border-color: var(--primary); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08); }
-    .list-card h4 { font-size: 16px; color: #0f172a; margin-bottom: 4px; }
-    .list-card span { font-size: 13px; color: var(--text-muted); }
-    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .action-btn { padding: 9px 16px; background: var(--primary); color: white; text-decoration: none; border-radius: 8px; font-size: 13.5px; font-weight: 600; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-    .action-btn:hover { background: var(--primary-hover); }
-    .secondary-btn { padding: 9px 16px; background: #0f766e; color: white; text-decoration: none; border-radius: 8px; font-size: 13.5px; font-weight: 600; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-    .secondary-btn:hover { background: #115e59; }
-    .ghost-btn { padding: 7px 12px; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .ghost-btn:hover { background: #e2e8f0; }
+    /* COMPACT CARDS */
+    .list-card { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 9px; margin-bottom: 8px; background: #ffffff; gap: 10px; flex-wrap: wrap; }
+    .list-card h4 { font-size: 14px; color: #0f172a; margin-bottom: 2px; }
+    .list-card span { font-size: 12px; color: var(--text-muted); }
+    .btn-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .action-btn { padding: 6px 12px; background: var(--primary); color: white; text-decoration: none; border-radius: 7px; font-size: 12.5px; font-weight: 600; border: none; cursor: pointer; }
+    .secondary-btn { padding: 6px 12px; background: #0f766e; color: white; text-decoration: none; border-radius: 7px; font-size: 12.5px; font-weight: 600; border: none; cursor: pointer; }
+    .ghost-btn { padding: 5px 10px; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
-    /* STUDY MATERIALS SPLIT VIEWER */
-    .materials-split { display: grid; grid-template-columns: 1fr; gap: 18px; }
-    .materials-split.has-viewer { grid-template-columns: minmax(300px, 1fr) minmax(380px, 1.35fr); align-items: start; }
-    .pdf-viewer-panel { display: none; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); position: sticky; top: 16px; }
+    /* STUDY SECTIONS (COMPACT) */
+    .section-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .section-card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 12px; cursor: pointer; font-size: 12.5px; font-weight: 600; color: #334155; }
+    .section-card.active { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
+
+    /* FULL-WIDTH PDF VIEWER INSIDE RIGHT AREA */
+    .pdf-viewer-panel { display: none; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; overflow: hidden; }
     .pdf-viewer-panel.open { display: block; }
-    .pdf-viewer-head { background: #0f172a; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .pdf-viewer-head h4 { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .pdf-frame { width: 100%; height: 72vh; border: none; background: #f8fafc; }
+    .pdf-viewer-head { background: #0f172a; color: #fff; padding: 9px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pdf-viewer-head h4 { font-size: 13.5px; }
+    .pdf-frame { width: 100%; height: 78vh; border: none; background: #f8fafc; }
 
-    .section-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .section-card { background: #ffffff; border: 1.5px solid #dbeafe; border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s ease; }
-    .section-card:hover, .section-card.active { border-color: var(--primary); background: #eff6ff; }
-    .section-card h4 { font-size: 15.5px; color: #0f172a; margin-bottom: 4px; }
-    .section-card p { font-size: 12.5px; color: var(--text-muted); }
+    /* HIERARCHICAL MIXED TREE */
+    .mixed-tree { display: none; margin: 6px 0 12px 18px; padding-left: 14px; border-left: 2px solid #93c5fd; }
+    .mixed-tree.open { display: block; animation: fadeIn 0.2s ease; }
+    .mixed-branch { position: relative; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mixed-branch::before { content: ""; position: absolute; left: -14px; top: 50%; width: 14px; height: 2px; background: #93c5fd; }
+    .custom-count-input { width: 78px; padding: 5px 8px; font-size: 12.5px; background: #fff; }
 
-    .mixed-options-box { display: none; margin-top: 10px; padding: 16px; background: #f8fafc; border: 1.5px solid #93c5fd; border-radius: 12px; }
-    .mixed-options-box.open { display: block; animation: fadeIn 0.2s ease; }
+    .draggable-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+    .draggable-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; cursor: grab; font-size: 13px; }
 
-    .draggable-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
-    .draggable-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; cursor: grab; }
-    .draggable-item.dragging { opacity: 0.5; border-color: var(--primary); }
-
-    @media (max-width: 960px) {
-      .materials-split.has-viewer { grid-template-columns: 1fr; }
-      .pdf-viewer-panel { position: static; }
-    }
+    /* MOBILE COMPACT SPLIT */
     @media (max-width: 768px) {
-      .dashboard-layout { flex-direction: column; }
-      .left-sidebar { width: 100%; min-width: 100%; min-height: auto; border-right: none; border-bottom: 2px solid #e2e8f0; }
-      .right-content-area { padding: 20px 16px; }
+      .left-sidebar { width: 132px; min-width: 132px; padding: 10px 6px; }
+      .nav-back-btn { width: 28px; height: 28px; font-size: 14px; }
+      .profile-toggle-btn { font-size: 11px; padding: 6px; }
+      .side-nav-btn { font-size: 11px; padding: 7px 6px; }
+      .right-content-area { padding: 12px 10px; }
+      .content-header h2 { font-size: 15px; }
+      .list-card { padding: 9px 10px; }
+      .mixed-tree { margin-left: 8px; padding-left: 10px; }
     }
 
     /* 3. FULL-SCREEN EXAM PAGE */
-    .exam-fullscreen-page { display: none; min-height: 100vh; background: #f1f5f9; padding-bottom: 50px; }
-    .exam-topbar { position: sticky; top: 0; z-index: 100; background: #ffffff; border-bottom: 2px solid #e2e8f0; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-    .back-arrow-btn { display: inline-flex; align-items: center; gap: 8px; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .back-arrow-btn:hover { background: #e2e8f0; }
-    .exam-title-center h3 { font-size: 17px; color: #0f172a; }
-    .exam-title-center span { font-size: 12.5px; color: var(--text-muted); }
-    .custom-timer-box { display: flex; align-items: center; gap: 8px; background: #eff6ff; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 10px; }
-    .custom-timer-box label { margin: 0; font-size: 12.5px; color: #1e40af; white-space: nowrap; }
-    .custom-timer-box input { width: 68px; padding: 5px 8px; font-size: 13.5px; font-weight: 700; text-align: center; background: #ffffff; }
-    .timer-set-btn { padding: 6px 12px; background: var(--primary); color: white; border: none; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .live-clock { background: #dc2626; color: #ffffff; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 14px; }
-
-    .exam-body-container { max-width: 820px; margin: 24px auto; padding: 0 16px; }
-    .mcq-card { background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
-    .mcq-card p.q-title { font-size: 15.5px; font-weight: 600; color: #0f172a; margin-bottom: 12px; }
-    .mcq-option { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; cursor: pointer; font-size: 14px; }
-    .mcq-option:hover { background: #f8fafc; border-color: #94a3b8; }
+    .exam-fullscreen-page { display: none; min-height: 100vh; background: #f1f5f9; padding-bottom: 40px; }
+    .exam-topbar { position: sticky; top: 0; z-index: 100; background: #ffffff; border-bottom: 2px solid #e2e8f0; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .back-arrow-btn { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .custom-timer-box { display: flex; align-items: center; gap: 6px; background: #eff6ff; border: 1px solid #bfdbfe; padding: 5px 10px; border-radius: 8px; }
+    .custom-timer-box label { margin: 0; font-size: 12px; color: #1e40af; }
+    .custom-timer-box input { width: 62px; padding: 4px 6px; font-size: 12.5px; text-align: center; background: #fff; }
+    .live-clock { background: #dc2626; color: #fff; padding: 5px 10px; border-radius: 6px; font-weight: 700; font-size: 13px; }
+    .exam-body-container { max-width: 820px; margin: 18px auto; padding: 0 12px; }
+    .mcq-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+    .mcq-card p.q-title { font-size: 14.5px; font-weight: 600; color: #0f172a; margin-bottom: 8px; }
+    .mcq-option { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 7px; margin-bottom: 6px; cursor: pointer; font-size: 13.5px; }
     .mcq-option input { width: auto; }
     .mcq-option.opt-correct { background: #dcfce7 !important; border-color: #16a34a !important; color: #14532d !important; font-weight: 600; }
     .mcq-option.opt-wrong { background: #fee2e2 !important; border-color: #dc2626 !important; color: #7f1d1d !important; font-weight: 600; }
-    .answer-feedback { margin-top: 10px; padding: 8px 12px; border-radius: 6px; font-size: 13.5px; font-weight: 600; }
-    .feedback-wrong { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
-    .feedback-correct { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-
-    .exam-summary-divider { display: none; margin-top: 28px; border-top: 3px solid #cbd5e1; text-align: center; background: #ffffff; padding: 28px 20px; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
-    .exam-summary-divider h2 { font-size: 24px; color: #15803d; margin-bottom: 8px; }
-    .exam-summary-divider p { font-size: 17px; font-weight: 600; color: #0f172a; margin-bottom: 16px; }
+    .answer-feedback { margin-top: 8px; padding: 7px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+    .feedback-wrong { background: #fef2f2; color: #dc2626; }
+    .feedback-correct { background: #f0fdf4; color: #16a34a; }
+    .exam-summary-divider { display: none; margin-top: 20px; text-align: center; background: #fff; padding: 22px 16px; border-radius: 12px; border: 1.5px solid #cbd5e1; }
 
     /* 4. ADMIN PANEL */
-    .admin-outer { display: none; min-height: 100vh; padding: 24px 16px; justify-content: center; align-items: flex-start; }
-    .admin-wrapper { background: #ffffff; width: 100%; max-width: 920px; border-radius: 16px; box-shadow: 0 12px 32px rgba(37, 99, 235, 0.12); border: 1px solid #e2e8f0; overflow: hidden; }
-    .admin-header { background: #eff6ff; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #bfdbfe; }
-    .admin-tabs { display: flex; gap: 8px; padding: 16px 24px 12px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
-    .wrong-card { border-left: 4px solid #dc2626; background: #fef2f2; padding: 14px; border-radius: 8px; margin-bottom: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 10px; background: #fff; }
-    th, td { padding: 10px 12px; border: 1px solid #e2e8f0; text-align: left; }
-    th { background: #f1f5f9; font-weight: 600; color: #334155; }
+    .admin-outer { display: none; min-height: 100vh; padding: 18px 12px; justify-content: center; align-items: flex-start; }
+    .admin-wrapper { background: #fff; width: 100%; max-width: 920px; border-radius: 14px; border: 1px solid #e2e8f0; overflow: hidden; }
+    .admin-header { background: #eff6ff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #bfdbfe; gap: 10px; flex-wrap: wrap; }
+    .admin-tabs { display: flex; gap: 6px; padding: 12px 18px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
+    .wrong-card { border-left: 3.5px solid #dc2626; background: #fef2f2; padding: 10px 12px; border-radius: 7px; margin-bottom: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; background: #fff; }
+    th, td { padding: 8px 10px; border: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f1f5f9; }
     .rank-1 { background: #fef9c3; font-weight: 700; }
   </style>
 </head>
 <body>
 
-  <!-- 1. AUTHENTICATION PAGE -->
+  <!-- 1. AUTH -->
   <div class="auth-outer" id="authOuter">
     <div class="auth-wrapper">
       <div class="brand-header">
         <div class="brand-icon">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
           </svg>
         </div>
         <h1>PrepScholar TTC Portal</h1>
@@ -190,9 +169,7 @@
       </div>
 
       <div class="guest-preview-box">
-        <button type="button" class="guest-btn" onclick="enterGuestMode()">
-          Explore Portal as Guest (Preview Courses & Features)
-        </button>
+        <button type="button" class="guest-btn" onclick="enterGuestMode()">Explore Portal as Guest (Preview)</button>
       </div>
 
       <div class="tab-bar">
@@ -213,18 +190,17 @@
             </div>
             <button type="submit" class="submit-btn" id="loginBtn" disabled>Sign In to Portal</button>
           </form>
-          <div class="switch-link">Don't have an account yet? <a onclick="switchTab('signup')">Sign Up Here</a></div>
+          <div class="switch-link">
+            <a onclick="window.sendResetPassword()">Forgot Password?</a> • Don't have an account? <a onclick="switchTab('signup')">Sign Up</a>
+          </div>
         </div>
 
         <div class="form-section" id="signupSection">
           <form id="studentSignupForm">
-            <div class="form-group">
-              <label for="fullName">Name</label>
-              <input type="text" id="fullName" placeholder="Name" required>
-            </div>
+            <div class="form-group"><label for="fullName">Name</label><input type="text" id="fullName" required></div>
             <div class="form-group">
               <label for="tradeCourse">Trade / Course</label>
-              <input list="courseOptions" id="tradeCourse" placeholder="Select or type your trade course" required>
+              <input list="courseOptions" id="tradeCourse" required>
               <datalist id="courseOptions">
                 <option value="Computer Operation Level-1">
                 <option value="Computer Operation Level-2">
@@ -234,36 +210,12 @@
               </datalist>
             </div>
             <div class="form-row">
-              <div class="form-group">
-                <label for="rollNumber">Roll Number</label>
-                <input type="text" id="rollNumber" placeholder="Class roll number" required>
-              </div>
-              <div class="form-group">
-                <label for="batchName">Batch <span class="optional">(Optional)</span></label>
-                <input type="text" id="batchName" placeholder="e.g. Batch-01">
-              </div>
+              <div class="form-group"><label for="rollNumber">Roll Number</label><input type="text" id="rollNumber" required></div>
+              <div class="form-group"><label for="batchName">Batch</label><input type="text" id="batchName" placeholder="e.g. Batch-01"></div>
             </div>
-            <div class="form-group">
-              <label for="ttcDistrict">Technical Training Center</label>
-              <input list="ttcOptions" id="ttcDistrict" placeholder="Select or type your Technical Training Center" required>
-              <datalist id="ttcOptions">
-                <option value="Keraniganj Technical Training Center (KTTC), Dhaka">
-                <option value="Bangladesh-Korea Technical Training Center (BKTTC), Dhaka">
-                <option value="Rajshahi Technical Training Center (RTTC), Rajshahi">
-                <option value="Bangladesh-Korea Technical Training Center (BKTTC), Chattogram">
-                <option value="Khulna Technical Training Center (KTTC), Khulna">
-                <option value="Sylhet Technical Training Center (STTC), Sylhet">
-              </datalist>
-            </div>
-            <div class="form-group">
-              <label for="studentEmail">Student Gmail</label>
-              <input type="email" id="studentEmail" placeholder="example@gmail.com" required>
-            </div>
-            <div class="form-group">
-              <label for="studentPassword">Password <span class="optional">(Create Account)</span></label>
-              <input type="password" id="studentPassword" placeholder="Create a new password (min 6 characters)" required minlength="6">
-              <span class="hint-text">* Create a new password for this website (do not use your Gmail password).</span>
-            </div>
+            <div class="form-group"><label for="ttcDistrict">Technical Training Center</label><input type="text" id="ttcDistrict" required></div>
+            <div class="form-group"><label for="studentEmail">Student Gmail</label><input type="email" id="studentEmail" required></div>
+            <div class="form-group"><label for="studentPassword">Password (min 6)</label><input type="password" id="studentPassword" required minlength="6"></div>
             <button type="submit" class="submit-btn" id="signupBtn">Create Account</button>
           </form>
           <div class="switch-link">Already have an account? <a onclick="switchTab('login')">Sign In</a></div>
@@ -274,31 +226,34 @@
     </div>
   </div>
 
-  <!-- 2. SPLIT DASHBOARD -->
+  <!-- 2. DASHBOARD -->
   <div class="dashboard-layout" id="dashboardLayout">
     <aside class="left-sidebar">
       <div>
-        <div class="profile-accordion">
-          <button type="button" class="profile-toggle-btn" onclick="toggleStudentProfile()">
-            <span>👤 Student Profile</span>
-            <span id="profileArrow">▼</span>
-          </button>
-          <div class="profile-dropdown-content" id="profileDropdownBox">
-            <ul class="profile-detail-list">
-              <li><strong>Name:</strong> <span id="sideName">-</span></li>
-              <li><strong>Roll:</strong> <span id="sideRoll">-</span></li>
-              <li><strong>Batch:</strong> <span id="sideBatch">-</span></li>
-              <li><strong>Trade:</strong> <span id="sideCourse">-</span></li>
-              <li><strong>Gmail:</strong> <span id="sideEmail">-</span></li>
-              <li><strong>TTC:</strong> <span id="sideTTC">-</span></li>
-            </ul>
+        <div class="sidebar-top-row">
+          <button type="button" class="nav-back-btn" title="Back" onclick="navigateBack()">←</button>
+          <div class="profile-accordion">
+            <button type="button" class="profile-toggle-btn" onclick="toggleStudentProfile()">
+              <span>👤 Profile</span>
+              <span id="profileArrow">▼</span>
+            </button>
+            <div class="profile-dropdown-content" id="profileDropdownBox">
+              <ul class="profile-detail-list">
+                <li><strong>Name:</strong> <span id="sideName">-</span></li>
+                <li><strong>Roll:</strong> <span id="sideRoll">-</span></li>
+                <li><strong>Batch:</strong> <span id="sideBatch">-</span></li>
+                <li><strong>Trade:</strong> <span id="sideCourse">-</span></li>
+                <li><strong>Gmail:</strong> <span id="sideEmail">-</span></li>
+                <li><strong>TTC:</strong> <span id="sideTTC">-</span></li>
+              </ul>
+            </div>
           </div>
         </div>
 
         <nav class="side-menu">
           <button type="button" class="side-nav-btn" id="navNotes" onclick="switchDashTab('notes')">📚 Study Materials</button>
           <button type="button" class="side-nav-btn" id="navQuiz" onclick="switchDashTab('quiz')">📝 Practice Exam</button>
-          <button type="button" class="side-nav-btn" id="navWrong" onclick="switchDashTab('wrong')">❌ Revise Your Wrong Answers</button>
+          <button type="button" class="side-nav-btn" id="navWrong" onclick="switchDashTab('wrong')">❌ Revise Wrong</button>
           <button type="button" class="side-nav-btn" id="navResults" onclick="switchDashTab('results')">📊 My Score</button>
           <button type="button" class="side-nav-btn" id="navLeaderboard" onclick="switchDashTab('leaderboard')">🏅 Leaderboard</button>
         </nav>
@@ -311,13 +266,7 @@
     </aside>
 
     <main class="right-content-area">
-      <div class="guest-top-banner" id="guestBanner">
-        <span><strong>Guest Preview Mode:</strong> Read-only preview. Sign in to open PDFs or take exams.</span>
-        <button type="button" onclick="exitGuestMode('signup')">Create Account / Sign In</button>
-      </div>
-
-      <div class="guest-course-selector" id="guestCourseBox">
-        <label for="previewCourseSelect">Select a Course to Preview Materials & Chapters:</label>
+      <div id="guestCourseBox" style="display:none; margin-bottom:10px;">
         <select id="previewCourseSelect" onchange="loadCourseContent(this.value)">
           <option value="Computer Operation Level-1">Computer Operation Level-1</option>
           <option value="Computer Operation Level-2">Computer Operation Level-2</option>
@@ -330,32 +279,31 @@
       <div class="welcome-study-screen" id="welcomeStudyScreen">
         <div class="welcome-study-icon">📖</div>
         <h1>Enjoy Your Self-Study Time!</h1>
-        <p>Select <strong>Study Materials</strong>, <strong>Practice Exam</strong>, or any option from the left menu to begin your preparation.</p>
+        <p>Select Study Materials, Practice Exam, or any option from the left menu.</p>
       </div>
 
       <!-- STUDY MATERIALS -->
       <div class="dash-panel" id="panelNotes">
         <div class="content-header">
           <h2>Study Materials & Resource Hub</h2>
-          <p id="notesSubHeader">Modules, Question Banks & PDF Notes for your trade</p>
+          <p id="notesSubHeader">Modules, Question Banks & PDF Notes</p>
         </div>
 
-        <div class="section-grid" id="materialSectionsGrid"></div>
+        <div id="materialsBrowseArea">
+          <div class="section-grid" id="materialSectionsGrid"></div>
+          <div id="subSectionFilterBar" style="display:none; margin-bottom:10px; gap:6px; flex-wrap:wrap;"></div>
+          <div id="materialsContainer"></div>
+        </div>
 
-        <div id="subSectionFilterBar" style="display:none; margin-bottom:14px; gap:8px; flex-wrap:wrap;"></div>
-
-        <div class="materials-split" id="materialsSplitLayout">
-          <div id="materialsContainer"><p style="color:#64748b;">Loading study materials...</p></div>
-          <div class="pdf-viewer-panel" id="pdfViewerPanel">
-            <div class="pdf-viewer-head">
-              <h4 id="pdfViewerTitle">PDF Preview</h4>
-              <div class="btn-group">
-                <a id="pdfViewerDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" class="secondary-btn" style="padding:6px 10px; font-size:12px;">Download File</a>
-                <button type="button" class="ghost-btn" onclick="closePdfViewer()">✕ Close</button>
-              </div>
+        <div class="pdf-viewer-panel" id="pdfViewerPanel">
+          <div class="pdf-viewer-head">
+            <h4 id="pdfViewerTitle">PDF Preview</h4>
+            <div class="btn-group">
+              <a id="pdfViewerDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" class="secondary-btn">Download File</a>
+              <button type="button" class="ghost-btn" onclick="closePdfViewer()">✕ Close</button>
             </div>
-            <iframe id="pdfViewerFrame" class="pdf-frame" src="" title="PDF Viewer"></iframe>
           </div>
+          <iframe id="pdfViewerFrame" class="pdf-frame" src="" title="PDF Viewer"></iframe>
         </div>
       </div>
 
@@ -363,169 +311,115 @@
       <div class="dash-panel" id="panelQuiz">
         <div class="content-header">
           <h2>Practice Exam & Chapters</h2>
-          <p>Chapters are shown in your custom Admin order</p>
+          <p>Chapters ordered by Admin</p>
         </div>
-        <div id="chaptersContainer"><p style="color:#64748b;">Loading chapters...</p></div>
+        <div id="chaptersContainer"></div>
       </div>
 
-      <!-- WRONG ANSWERS -->
+      <!-- WRONG ANSWERS WITH CHAPTER FILTER -->
       <div class="dash-panel" id="panelWrong">
         <div class="content-header">
           <h2>Revise Your Wrong Answers</h2>
-          <p>Review questions you missed in previous exams</p>
+          <p>Filter missed questions by chapter</p>
         </div>
-        <div id="wrongAnswersContainer"><p style="color:#64748b;">Loading wrong answers...</p></div>
+        <div style="max-width:280px; margin-bottom:12px;">
+          <select id="wrongChapterFilter" onchange="renderFilteredWrongAnswers()">
+            <option value="ALL">All Chapters</option>
+          </select>
+        </div>
+        <div id="wrongAnswersContainer"></div>
       </div>
 
       <!-- MY SCORE -->
       <div class="dash-panel" id="panelResults">
-        <div class="content-header">
-          <h2>My Exam Scores</h2>
-          <p>Private to your account — only you and Admin can view this</p>
-        </div>
-        <div id="studentResultsContainer"><p style="color:#64748b;">Loading your scores...</p></div>
+        <div class="content-header"><h2>My Exam Scores</h2><p>Private to your account</p></div>
+        <div id="studentResultsContainer"></div>
       </div>
 
       <!-- LEADERBOARD -->
       <div class="dash-panel" id="panelLeaderboard">
-        <div class="content-header">
-          <h2>Course Leaderboard</h2>
-          <p>Ranked dynamically by score/percentage (faster time breaks ties)</p>
-        </div>
-        <div id="leaderboardContainer"><p style="color:#64748b;">Loading leaderboard...</p></div>
+        <div class="content-header"><h2>Course Leaderboard</h2><p>Ranked by score & speed</p></div>
+        <div id="leaderboardContainer"></div>
       </div>
     </main>
   </div>
 
-  <!-- 3. FULL-SCREEN EXAM VIEW -->
+  <!-- 3. EXAM PAGE -->
   <div class="exam-fullscreen-page" id="examFullscreenPage">
     <div class="exam-topbar">
       <button type="button" class="back-arrow-btn" onclick="exitFullScreenExam()">← Back</button>
-      <div class="exam-title-center">
-        <h3 id="examHeaderTitle">Chapter Practice Exam</h3>
-        <span id="examHeaderSub">Select your preferred time and answer all MCQs</span>
+      <div>
+        <h3 id="examHeaderTitle" style="font-size:15px;">Practice Exam</h3>
+        <span id="examHeaderSub" style="font-size:12px; color:#64748b;"></span>
       </div>
       <div class="custom-timer-box">
-        <label for="customMinutesInput">Set Time (min):</label>
-        <input type="number" id="customMinutesInput" min="1" max="360" value="20">
-        <button type="button" class="timer-set-btn" id="applyTimeBtn" onclick="applyCustomTimer()">Set</button>
+        <label for="customMinutesInput">Time (min):</label>
+        <input type="number" id="customMinutesInput" min="1" max="600" value="20">
+        <button type="button" class="action-btn" id="applyTimeBtn" onclick="applyCustomTimer()">Set</button>
         <span class="live-clock" id="liveExamTimer">20:00</span>
       </div>
     </div>
-
     <div class="exam-body-container">
       <form id="fullExamForm">
         <div id="fullQuestionsList"></div>
         <button type="submit" class="submit-btn" id="submitFullExamBtn">Submit Exam</button>
       </form>
-
       <div class="exam-summary-divider" id="examSummaryDivider">
         <h2>Exam Completed!</h2>
-        <p id="examSummaryScoreText">You scored 0 out of 0 (0%) in 0s</p>
-        <button type="button" class="action-btn" onclick="exitFullScreenExam()">← Return to Chapters</button>
+        <p id="examSummaryScoreText" style="margin:10px 0 14px; font-weight:600;"></p>
+        <button type="button" class="action-btn" onclick="exitFullScreenExam()">← Return</button>
       </div>
     </div>
   </div>
 
-  <!-- 4. ADMIN CONTROL PANEL -->
+  <!-- 4. ADMIN PANEL -->
   <div class="admin-outer" id="adminOuter">
-    <div class="admin-wrapper" style="display:block;">
+    <div class="admin-wrapper">
       <div class="admin-header">
-        <div>
-          <h2>Admin Control Panel</h2>
-          <p style="font-size:13px; color:#475569;">Manage Sections, Materials, Question Banks, Drag-Drop Chapters & Results</p>
-        </div>
-        <button type="button" class="logout-side-btn" style="width:auto;" onclick="closeAdminDashboard()">← Back to Dashboard</button>
+        <div><h2>Admin Control Panel</h2></div>
+        <button type="button" class="logout-side-btn" style="width:auto;" onclick="closeAdminDashboard()">← Back</button>
       </div>
-
       <div class="admin-tabs">
-        <button type="button" class="side-nav-btn active" style="width:auto;" id="admTabSections" onclick="switchAdminTab('sections')">+ Sections & Banks</button>
-        <button type="button" class="side-nav-btn" style="width:auto;" id="admTabMaterial" onclick="switchAdminTab('material')">+ Add PDF Material</button>
-        <button type="button" class="side-nav-btn" style="width:auto;" id="admTabQuestion" onclick="switchAdminTab('question')">+ Add MCQ Question</button>
-        <button type="button" class="side-nav-btn" style="width:auto;" id="admTabOrder" onclick="switchAdminTab('order')">⇅ Drag-Drop Chapters</button>
-        <button type="button" class="side-nav-btn" style="width:auto;" id="admTabScores" onclick="switchAdminTab('scores')">📊 All Student Results</button>
+        <button type="button" class="side-nav-btn active" style="width:auto;" id="admTabSections" onclick="switchAdminTab('sections')">+ Sections</button>
+        <button type="button" class="side-nav-btn" style="width:auto;" id="admTabMaterial" onclick="switchAdminTab('material')">+ PDF Material</button>
+        <button type="button" class="side-nav-btn" style="width:auto;" id="admTabQuestion" onclick="switchAdminTab('question')">+ MCQ</button>
+        <button type="button" class="side-nav-btn" style="width:auto;" id="admTabWritten" onclick="switchAdminTab('written')">+ Written Q&A</button>
+        <button type="button" class="side-nav-btn" style="width:auto;" id="admTabOrder" onclick="switchAdminTab('order')">⇅ Chapter Order</button>
+        <button type="button" class="side-nav-btn" style="width:auto;" id="admTabScores" onclick="switchAdminTab('scores')">📊 Results</button>
       </div>
 
-      <div class="dash-body" style="padding:24px;">
-        <!-- ADD CUSTOM SECTION / BANK -->
+      <div style="padding:18px 20px;">
         <div class="dash-panel active" id="admPanelSections">
           <form id="addSectionForm">
             <div class="form-row">
-              <div class="form-group">
-                <label>Target Course</label>
-                <input list="courseOptions" id="secCourse" placeholder="e.g. Computer Operation Level-2" required>
-              </div>
-              <div class="form-group">
-                <label>Section / Bank Name</label>
-                <input type="text" id="secName" placeholder="e.g. Written Question Bank / Viva Guide" required>
-              </div>
+              <div class="form-group"><label>Course</label><input list="courseOptions" id="secCourse" required></div>
+              <div class="form-group"><label>Section Name</label><input type="text" id="secName" required></div>
             </div>
-            <div class="form-group">
-              <label>Sub-categories (comma separated, optional)</label>
-              <input type="text" id="secSubs" placeholder="e.g. Chapter-wise Bank, Combined Bank">
-            </div>
-            <button type="submit" class="submit-btn" id="saveSecBtn">Save Study Section</button>
+            <div class="form-group"><label>Sub-categories (comma separated)</label><input type="text" id="secSubs" placeholder="Chapter-wise Bank, Combined Bank"></div>
+            <button type="submit" class="submit-btn" id="saveSecBtn">Save Section</button>
           </form>
         </div>
 
-        <!-- ADD PDF MATERIAL -->
         <div class="dash-panel" id="admPanelMaterial">
           <form id="addMaterialForm">
             <div class="form-row">
-              <div class="form-group">
-                <label>Target Course</label>
-                <input list="courseOptions" id="matCourse" placeholder="e.g. Computer Operation Level-2" required>
-              </div>
-              <div class="form-group">
-                <label>Main Section</label>
-                <input list="sectionSuggestions" id="matSection" value="Modules" required>
-                <datalist id="sectionSuggestions">
-                  <option value="Modules">
-                  <option value="MCQ Question Bank">
-                  <option value="Written Question Bank">
-                </datalist>
-              </div>
+              <div class="form-group"><label>Course</label><input list="courseOptions" id="matCourse" required></div>
+              <div class="form-group"><label>Section</label><input type="text" id="matSection" value="Modules" required></div>
             </div>
-            <div class="form-group">
-              <label>Sub-category / Chapter (Optional)</label>
-              <input type="text" id="matSubCategory" placeholder="e.g. Chapter-wise Bank or Combined Bank">
-            </div>
-            <div class="form-group">
-              <label>Note / Sheet Title</label>
-              <input type="text" id="matTitle" placeholder="e.g. Competency Standard PDF" required>
-            </div>
-            <div class="form-group">
-              <label>Google Drive PDF Link</label>
-              <input type="url" id="matLink" placeholder="Paste Google Drive shareable link" required>
-            </div>
-            <button type="submit" class="submit-btn" id="saveMatBtn">Save Study Material</button>
+            <div class="form-group"><label>Sub-category</label><input type="text" id="matSubCategory"></div>
+            <div class="form-group"><label>Title</label><input type="text" id="matTitle" required></div>
+            <div class="form-group"><label>Google Drive PDF Link</label><input type="url" id="matLink" required></div>
+            <button type="submit" class="submit-btn" id="saveMatBtn">Save Material</button>
           </form>
         </div>
 
-        <!-- ADD MCQ -->
         <div class="dash-panel" id="admPanelQuestion">
           <form id="addQuestionForm">
             <div class="form-row">
-              <div class="form-group">
-                <label>Target Course</label>
-                <input list="courseOptions" id="qCourse" placeholder="e.g. Computer Operation Level-2" required>
-              </div>
-              <div class="form-group">
-                <label>Chapter Name</label>
-                <input list="chapterSuggestions" id="qChapter" placeholder="e.g. First Chapter" required>
-                <datalist id="chapterSuggestions">
-                  <option value="First Chapter">
-                  <option value="Second Chapter">
-                  <option value="Third Chapter">
-                  <option value="Fourth Chapter">
-                  <option value="Fifth Chapter">
-                </datalist>
-              </div>
+              <div class="form-group"><label>Course</label><input list="courseOptions" id="qCourse" required></div>
+              <div class="form-group"><label>Chapter</label><input type="text" id="qChapter" required></div>
             </div>
-            <div class="form-group">
-              <label>Question Text</label>
-              <textarea id="qText" rows="2" placeholder="Write the MCQ question here..." required></textarea>
-            </div>
+            <div class="form-group"><label>Question</label><textarea id="qText" rows="2" required></textarea></div>
             <div class="form-row">
               <div class="form-group"><label>Option A</label><input type="text" id="optA" required></div>
               <div class="form-group"><label>Option B</label><input type="text" id="optB" required></div>
@@ -535,28 +429,32 @@
               <div class="form-group"><label>Option D</label><input type="text" id="optD" required></div>
             </div>
             <div class="form-group">
-              <label>Correct Answer</label>
-              <select id="qCorrect" required>
-                <option value="A">Option A</option>
-                <option value="B">Option B</option>
-                <option value="C">Option C</option>
-                <option value="D">Option D</option>
-              </select>
+              <label>Correct</label>
+              <select id="qCorrect"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
             </div>
-            <button type="submit" class="submit-btn" id="saveQBtn">Save MCQ to Question Bank</button>
+            <button type="submit" class="submit-btn" id="saveQBtn">Save MCQ</button>
           </form>
         </div>
 
-        <!-- DRAG AND DROP CHAPTER ORDER -->
-        <div class="dash-panel" id="admPanelOrder">
-          <p style="font-size:13.5px; color:#475569; margin-bottom:8px;">Drag chapters up/down with your mouse to reorder how students see them in Practice Exam.</p>
-          <div class="draggable-list" id="adminChapterOrderList"></div>
-          <button type="button" class="submit-btn" id="saveChapterOrderBtn" onclick="window.saveChapterOrder()">Save Chapter Order</button>
+        <div class="dash-panel" id="admPanelWritten">
+          <form id="addWrittenForm">
+            <div class="form-row">
+              <div class="form-group"><label>Course</label><input list="courseOptions" id="wCourse" required></div>
+              <div class="form-group"><label>Chapter</label><input type="text" id="wChapter" required></div>
+            </div>
+            <div class="form-group"><label>Written Question</label><textarea id="wQuestion" rows="2" required></textarea></div>
+            <div class="form-group"><label>Model Answer / Solution</label><textarea id="wAnswer" rows="4" required></textarea></div>
+            <button type="submit" class="submit-btn" id="saveWBtn">Save Written Q&A</button>
+          </form>
         </div>
 
-        <!-- ALL RESULTS -->
+        <div class="dash-panel" id="admPanelOrder">
+          <div class="draggable-list" id="adminChapterOrderList"></div>
+          <button type="button" class="submit-btn" onclick="window.saveChapterOrder()">Save Chapter Order</button>
+        </div>
+
         <div class="dash-panel" id="admPanelScores">
-          <div id="allResultsTable">Loading student scores...</div>
+          <div id="allResultsTable">Loading...</div>
         </div>
 
         <div class="status-box" id="adminStatusMsg"></div>
@@ -564,26 +462,33 @@
     </div>
   </div>
 
-  <!-- UI & Navigation Script -->
   <script>
-    let isGuest = false;
-    let isAdminUser = false;
-    let currentStudentProfile = null;
-    let allCourseQuestions = [];
-    let orderedChapters = [];
-    let activeExamQuestions = [];
-    let activeChapterName = "";
-    let activeExamMode = "chapter"; // 'chapter' | 'mixed_set' | 'mixed_all'
-    let activeMixedIds = [];
-    let timerInterval = null;
-    let examStartTime = 0;
-    let examSubmitted = false;
+    let isGuest = false, isAdminUser = false, currentStudentProfile = null;
+    let allCourseQuestions = [], allCourseWritten = [], orderedChapters = [];
+    let activeExamQuestions = [], activeChapterName = "", activeExamMode = "chapter", activeMixedIds = [];
+    let timerInterval = null, examStartTime = 0, examSubmitted = false;
+    let courseSections = [], courseMaterials = [], activeSectionName = "Modules", activeSubFilter = "ALL";
+    let seenMixedQuestionIds = new Set(), allWrongAnswers = [];
+    let navHistory = [{ type: 'welcome' }];
+    let isPdfFullView = false;
 
-    let courseSections = [];
-    let courseMaterials = [];
-    let activeSectionName = "Modules";
-    let activeSubFilter = "ALL";
-    let seenMixedQuestionIds = new Set();
+    function pushHistory(state) {
+      const last = navHistory[navHistory.length - 1];
+      if (!last || JSON.stringify(last) !== JSON.stringify(state)) navHistory.push(state);
+    }
+
+    function navigateBack() {
+      if (document.getElementById('examFullscreenPage').style.display === 'block') { exitFullScreenExam(); return; }
+      if (isPdfFullView) { closePdfViewer(); return; }
+      if (navHistory.length > 1) {
+        navHistory.pop();
+        const prev = navHistory[navHistory.length - 1];
+        if (prev.type === 'welcome') resetDashboardToWelcome(false);
+        else if (prev.type === 'tab') switchDashTab(prev.tab, false);
+      } else {
+        resetDashboardToWelcome(false);
+      }
+    }
 
     function switchTab(tab) {
       document.getElementById('statusMessage').style.display = 'none';
@@ -595,34 +500,39 @@
 
     function toggleStudentProfile() {
       const box = document.getElementById('profileDropdownBox');
-      const arrow = document.getElementById('profileArrow');
-      const isOpen = box.classList.toggle('open');
-      arrow.innerText = isOpen ? '▲' : '▼';
+      const open = box.classList.toggle('open');
+      document.getElementById('profileArrow').innerText = open ? '▲' : '▼';
     }
 
-    function resetDashboardToWelcome() {
-      document.getElementById('profileDropdownBox').classList.remove('open');
-      document.getElementById('profileArrow').innerText = '▼';
+    function resetDashboardToWelcome(record = true) {
+      isPdfFullView = false;
+      document.getElementById('pdfViewerPanel').classList.remove('open');
+      document.getElementById('materialsBrowseArea').style.display = 'block';
       document.getElementById('welcomeStudyScreen').style.display = 'flex';
       ['notes', 'quiz', 'wrong', 'results', 'leaderboard'].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         document.getElementById('nav' + cap).classList.remove('active');
         document.getElementById('panel' + cap).classList.remove('active');
       });
+      if (record) pushHistory({ type: 'welcome' });
     }
 
-    function switchDashTab(tab) {
+    function switchDashTab(tab, record = true) {
+      isPdfFullView = false;
+      document.getElementById('pdfViewerPanel').classList.remove('open');
+      document.getElementById('materialsBrowseArea').style.display = 'block';
       document.getElementById('welcomeStudyScreen').style.display = 'none';
       ['notes', 'quiz', 'wrong', 'results', 'leaderboard'].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         document.getElementById('nav' + cap).classList.toggle('active', t === tab);
         document.getElementById('panel' + cap).classList.toggle('active', t === tab);
       });
+      if (record) pushHistory({ type: 'tab', tab });
     }
 
     function switchAdminTab(tab) {
       document.getElementById('adminStatusMsg').style.display = 'none';
-      ['sections', 'material', 'question', 'order', 'scores'].forEach(t => {
+      ['sections', 'material', 'question', 'written', 'order', 'scores'].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         document.getElementById('admTab' + cap).classList.toggle('active', t === tab);
         document.getElementById('admPanel' + cap).classList.toggle('active', t === tab);
@@ -631,88 +541,50 @@
       if (tab === 'scores' && window.loadAllResultsForAdmin) window.loadAllResultsForAdmin();
     }
 
-    function extractDriveFileId(url) {
+    function extractDriveId(url) {
       if (!url) return null;
-      const m1 = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
-      if (m1) return m1[1];
-      const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (m2) return m2[1];
-      return null;
+      return (url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/) || [])[1] || null;
     }
-
-    function getDrivePreviewUrl(url) {
-      const id = extractDriveFileId(url);
-      return id ? `https://drive.google.com/file/d/${id}/preview` : url;
-    }
-
-    function getDriveDownloadUrl(url) {
-      const id = extractDriveFileId(url);
-      return id ? `https://drive.google.com/uc?export=download&id=${id}` : url;
-    }
+    function getDrivePreview(url) { const id = extractDriveId(url); return id ? `https://drive.google.com/file/d/${id}/preview` : url; }
+    function getDriveDownload(url) { const id = extractDriveId(url); return id ? `https://drive.google.com/uc?export=download&id=${id}` : url; }
 
     function openPdfInViewer(title, rawUrl) {
-      if (isGuest) {
-        alert("Please Sign In to open PDF notes!");
-        return;
-      }
-      const panel = document.getElementById('pdfViewerPanel');
-      const split = document.getElementById('materialsSplitLayout');
+      if (isGuest) return alert("Please Sign In to open PDF notes!");
+      isPdfFullView = true;
+      document.getElementById('materialsBrowseArea').style.display = 'none';
       document.getElementById('pdfViewerTitle').innerText = title;
-      document.getElementById('pdfViewerFrame').src = getDrivePreviewUrl(rawUrl);
-      document.getElementById('pdfViewerDownloadBtn').href = getDriveDownloadUrl(rawUrl);
-      panel.classList.add('open');
-      split.classList.add('has-viewer');
+      document.getElementById('pdfViewerFrame').src = getDrivePreview(rawUrl);
+      document.getElementById('pdfViewerDownloadBtn').href = getDriveDownload(rawUrl);
+      document.getElementById('pdfViewerPanel').classList.add('open');
     }
 
     function closePdfViewer() {
+      isPdfFullView = false;
       document.getElementById('pdfViewerPanel').classList.remove('open');
-      document.getElementById('materialsSplitLayout').classList.remove('has-viewer');
       document.getElementById('pdfViewerFrame').src = "";
+      document.getElementById('materialsBrowseArea').style.display = 'block';
     }
 
-    function toggleMixedOptions() {
-      document.getElementById('mixedOptionsBox').classList.toggle('open');
+    function toggleMixedTree() {
+      document.getElementById('mixedTree').classList.toggle('open');
     }
 
     function enterGuestMode() {
-      isGuest = true;
-      isAdminUser = false;
-      currentStudentProfile = null;
+      isGuest = true; isAdminUser = false; currentStudentProfile = null;
       document.getElementById('openAdminBtn').style.display = 'none';
       document.getElementById('authOuter').style.display = 'none';
       document.getElementById('adminOuter').style.display = 'none';
       document.getElementById('dashboardLayout').style.display = 'flex';
-      document.getElementById('guestBanner').style.display = 'flex';
       document.getElementById('guestCourseBox').style.display = 'block';
-
-      document.getElementById('sideName').innerText = "Guest Visitor";
-      document.getElementById('sideRoll').innerText = "Preview";
-      document.getElementById('sideBatch').innerText = "-";
-      document.getElementById('sideCourse').innerText = "All Courses";
-      document.getElementById('sideEmail').innerText = "Not Signed In";
-      document.getElementById('sideTTC').innerText = "Read-Only Mode";
-      document.getElementById('logoutBtn').innerText = "Exit Preview";
-
-      resetDashboardToWelcome();
-      const lockedMsg = "<p style='color:#dc2626;'>Please Sign In to access this section.</p>";
-      document.getElementById('studentResultsContainer').innerHTML = lockedMsg;
-      document.getElementById('leaderboardContainer').innerHTML = lockedMsg;
-      document.getElementById('wrongAnswersContainer').innerHTML = lockedMsg;
-
+      document.getElementById('sideName').innerText = "Guest";
+      document.getElementById('logoutBtn').innerText = "Exit";
+      resetDashboardToWelcome(false);
       if (window.loadCourseContent) window.loadCourseContent(document.getElementById('previewCourseSelect').value);
-    }
-
-    function exitGuestMode(targetTab = 'login') {
-      isGuest = false;
-      clearInterval(timerInterval);
-      document.getElementById('dashboardLayout').style.display = 'none';
-      document.getElementById('authOuter').style.display = 'flex';
-      switchTab(targetTab);
     }
 
     function handleLogoutClick() {
       clearInterval(timerInterval);
-      if (isGuest) exitGuestMode('login');
+      if (isGuest) { isGuest = false; document.getElementById('dashboardLayout').style.display = 'none'; document.getElementById('authOuter').style.display = 'flex'; }
       else if (window.firebaseSignOutUser) window.firebaseSignOutUser();
     }
 
@@ -726,36 +598,29 @@
     async function closeAdminDashboard() {
       document.getElementById('adminOuter').style.display = 'none';
       document.getElementById('dashboardLayout').style.display = 'flex';
-      if (currentStudentProfile && window.loadCourseContent) {
-        await window.loadCourseContent(currentStudentProfile.tradeCourse);
-      }
+      if (currentStudentProfile && window.loadCourseContent) await window.loadCourseContent(currentStudentProfile.tradeCourse);
     }
 
     function startCountdown(minutes) {
       clearInterval(timerInterval);
-      let secondsLeft = Math.max(1, Math.floor(minutes)) * 60;
+      let left = Math.max(1, Math.floor(minutes)) * 60;
       examStartTime = Date.now();
-      function updateDisplay() {
-        const mins = Math.floor(secondsLeft / 60);
-        const secs = secondsLeft % 60;
-        document.getElementById('liveExamTimer').innerText = mins + ":" + (secs < 10 ? "0" : "") + secs;
-      }
-      updateDisplay();
+      const render = () => {
+        const m = Math.floor(left / 60), s = left % 60;
+        document.getElementById('liveExamTimer').innerText = `${m}:${s < 10 ? "0" : ""}${s}`;
+      };
+      render();
       timerInterval = setInterval(() => {
-        secondsLeft--;
-        updateDisplay();
-        if (secondsLeft <= 0) {
-          clearInterval(timerInterval);
-          if (!examSubmitted) document.getElementById('fullExamForm').requestSubmit();
-        }
+        left--; render();
+        if (left <= 0) { clearInterval(timerInterval); if (!examSubmitted) document.getElementById('fullExamForm').requestSubmit(); }
       }, 1000);
     }
 
     function applyCustomTimer() {
       if (examSubmitted) return;
-      const mins = parseInt(document.getElementById('customMinutesInput').value, 10);
-      if (!mins || mins < 1) return alert("Please enter at least 1 minute.");
-      startCountdown(mins);
+      const m = parseInt(document.getElementById('customMinutesInput').value, 10);
+      if (!m || m < 1) return alert("Enter at least 1 minute.");
+      startCountdown(m);
     }
 
     function exitFullScreenExam() {
@@ -767,33 +632,26 @@
     const loginEmailInput = document.getElementById('loginEmail');
     const loginPasswordInput = document.getElementById('loginPassword');
     const loginSubmitBtn = document.getElementById('loginBtn');
-    function checkLoginInputs() {
-      loginSubmitBtn.disabled = !(loginEmailInput.value.trim().length > 0 && loginPasswordInput.value.trim().length > 0);
-    }
-    loginEmailInput.addEventListener('input', checkLoginInputs);
-    loginPasswordInput.addEventListener('input', checkLoginInputs);
+    const checkLogin = () => { loginSubmitBtn.disabled = !(loginEmailInput.value.trim() && loginPasswordInput.value.trim()); };
+    loginEmailInput.addEventListener('input', checkLogin);
+    loginPasswordInput.addEventListener('input', checkLogin);
   </script>
 
-  <!-- Firebase Logic -->
   <script type="module">
     const host = "www." + "gstatic.com";
     const base = "https://" + host + "/firebasejs/10.8.0/";
-
     const { initializeApp } = await import(base + "firebase-app.js");
-    const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(base + "firebase-auth.js");
+    const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail } = await import(base + "firebase-auth.js");
     const { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, query, where } = await import(base + "firebase-firestore.js");
 
-    const projectSlug = "ttc-practice-exam";
-    const firebaseConfig = {
+    const app = initializeApp({
       apiKey: "AIzaSyBFqcV_3i47Nb5tOgjLtqQ2KO0EciKWtvk",
-      authDomain: projectSlug + ".firebaseapp.com",
-      projectId: projectSlug,
-      storageBucket: projectSlug + ".firebasestorage.app",
+      authDomain: "ttc-practice-exam.firebaseapp.com",
+      projectId: "ttc-practice-exam",
+      storageBucket: "ttc-practice-exam.firebasestorage.app",
       messagingSenderId: "240075413827",
       appId: "1:240075413827:web:df4b2934323b187628b7f6"
-    };
-
-    const app = initializeApp(firebaseConfig);
+    });
     const auth = getAuth(app);
     const db = getFirestore(app);
 
@@ -805,6 +663,17 @@
       box.innerText = msg;
     }
 
+    window.sendResetPassword = async () => {
+      const email = document.getElementById('loginEmail').value.trim();
+      if (!email) return showStatus("Enter your Gmail first, then click Forgot Password.", true);
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showStatus("Password reset link sent to " + email, false);
+      } catch (err) {
+        showStatus(err.message, true);
+      }
+    };
+
     function renderMaterialSections() {
       const defaults = [
         { name: "Modules", subCategories: [] },
@@ -812,601 +681,350 @@
         { name: "Written Question Bank", subCategories: ["Chapter-wise Bank", "Combined Bank"] }
       ];
       const merged = [...defaults];
-      courseSections.forEach(sec => {
-        if (!merged.some(m => m.name.toLowerCase() === sec.name.toLowerCase())) {
-          merged.push(sec);
-        }
-      });
+      courseSections.forEach(s => { if (!merged.some(m => m.name.toLowerCase() === s.name.toLowerCase())) merged.push(s); });
 
-      const grid = document.getElementById('materialSectionsGrid');
-      grid.innerHTML = merged.map(sec => {
-        const count = courseMaterials.filter(m => (m.section || "Modules") === sec.name).length;
-        const activeClass = activeSectionName === sec.name ? "active" : "";
-        return `<div class="section-card ${activeClass}" onclick="window.selectMaterialSection('${sec.name.replace(/'/g, "\\'")}')">
-          <h4>${sec.name}</h4>
-          <p>${count} item(s)</p>
-        </div>`;
+      document.getElementById('materialSectionsGrid').innerHTML = merged.map(sec => {
+        const active = activeSectionName === sec.name ? "active" : "";
+        return `<button type="button" class="section-card ${active}" onclick="window.selectMaterialSection('${sec.name.replace(/'/g, "\\'")}')">${sec.name}</button>`;
       }).join('');
 
-      const currentSec = merged.find(s => s.name === activeSectionName) || defaults[0];
-      const filterBar = document.getElementById('subSectionFilterBar');
-      const subs = currentSec.subCategories || [];
-      if (subs.length > 0) {
-        filterBar.style.display = 'flex';
-        filterBar.innerHTML = `<button type="button" class="ghost-btn" onclick="window.setSubFilter('ALL')">All</button>` +
-          subs.map(s => `<button type="button" class="ghost-btn" onclick="window.setSubFilter('${s.replace(/'/g, "\\'")}')">${s}</button>`).join('');
-      } else {
-        filterBar.style.display = 'none';
-      }
+      const cur = merged.find(s => s.name === activeSectionName) || defaults[0];
+      const bar = document.getElementById('subSectionFilterBar');
+      if (cur.subCategories && cur.subCategories.length) {
+        bar.style.display = 'flex';
+        bar.innerHTML = `<button type="button" class="ghost-btn" onclick="window.setSubFilter('ALL')">All</button>` +
+          cur.subCategories.map(s => `<button type="button" class="ghost-btn" onclick="window.setSubFilter('${s.replace(/'/g, "\\'")}')">${s}</button>`).join('');
+      } else bar.style.display = 'none';
 
       renderMaterialsList();
     }
 
     function renderMaterialsList() {
-      const container = document.getElementById('materialsContainer');
-      const items = courseMaterials.filter(m => {
-        const secMatch = (m.section || "Modules") === activeSectionName;
-        const subMatch = activeSubFilter === "ALL" || (m.subCategory || "") === activeSubFilter;
-        return secMatch && subMatch;
-      });
-
-      if (items.length === 0) {
-        container.innerHTML = `<p style="color:#64748b;">No items in <strong>${activeSectionName}</strong> yet.</p>`;
+      const box = document.getElementById('materialsContainer');
+      if (activeSectionName === "Written Question Bank" && activeSubFilter === "Chapter-wise Bank" && allCourseWritten.length) {
+        box.innerHTML = allCourseWritten.map((w, i) =>
+          `<div class="list-card"><div><h4>${i + 1}. ${w.question}</h4><span>Chapter: ${w.chapter}</span><p style="font-size:12.5px; color:#334155; margin-top:4px;"><strong>Answer:</strong> ${w.answer}</p></div></div>`
+        ).join('');
         return;
       }
-
-      container.innerHTML = items.map(m => {
-        const safeTitle = (m.title || "PDF").replace(/'/g, "\\'");
-        const safeLink = (m.link || "").replace(/'/g, "\\'");
-        const dlLink = getDriveDownloadUrl(m.link);
+      const items = courseMaterials.filter(m => (m.section || "Modules") === activeSectionName && (activeSubFilter === "ALL" || (m.subCategory || "") === activeSubFilter));
+      if (!items.length) { box.innerHTML = `<p style="color:#64748b; font-size:13px;">No items in ${activeSectionName}.</p>`; return; }
+      box.innerHTML = items.map(m => {
+        const t = (m.title || "PDF").replace(/'/g, "\\'"), l = (m.link || "").replace(/'/g, "\\'");
         const btns = isGuest
-          ? `<button type="button" class="action-btn" style="background:#64748b;" onclick="alert('Please Sign In to open PDF notes!')">🔒 Sign In to View</button>`
-          : `<div class="btn-group">
-               <button type="button" class="action-btn" onclick="openPdfInViewer('${safeTitle}', '${safeLink}')">Open File</button>
-               <a href="${dlLink}" target="_blank" rel="noopener noreferrer" class="secondary-btn">Download File</a>
-             </div>`;
-        return `<div class="list-card">
-          <div>
-            <h4>${m.title}</h4>
-            <span>${m.section || "Modules"}${m.subCategory ? " • " + m.subCategory : ""}</span>
-          </div>
-          ${btns}
-        </div>`;
+          ? `<button type="button" class="action-btn" style="background:#64748b;" onclick="alert('Sign In required')">🔒 Sign In</button>`
+          : `<div class="btn-group"><button type="button" class="action-btn" onclick="openPdfInViewer('${t}','${l}')">Open File</button><a href="${getDriveDownload(m.link)}" target="_blank" rel="noopener noreferrer" class="secondary-btn">Download File</a></div>`;
+        return `<div class="list-card"><div><h4>${m.title}</h4><span>${m.section || "Modules"}${m.subCategory ? " • " + m.subCategory : ""}</span></div>${btns}</div>`;
       }).join('');
     }
 
-    window.selectMaterialSection = (secName) => {
-      activeSectionName = secName;
-      activeSubFilter = "ALL";
-      closePdfViewer();
-      renderMaterialSections();
-    };
-
-    window.setSubFilter = (sub) => {
-      activeSubFilter = sub;
-      renderMaterialsList();
-    };
-
-    async function loadMixedProgress(uid, courseName) {
-      seenMixedQuestionIds = new Set();
-      if (!uid) return;
-      const docId = `${uid}_${courseName.replace(/[^a-zA-Z0-9]/g, "_")}`;
-      const snap = await getDoc(doc(db, "students", uid, "mixed_progress", docId));
-      if (snap.exists() && Array.isArray(snap.data().seenIds)) {
-        seenMixedQuestionIds = new Set(snap.data().seenIds);
-      }
-    }
+    window.selectMaterialSection = (s) => { activeSectionName = s; activeSubFilter = "ALL"; closePdfViewer(); renderMaterialSections(); };
+    window.setSubFilter = (s) => { activeSubFilter = s; renderMaterialsList(); };
 
     window.loadCourseContent = async (courseName) => {
-      const chapContainer = document.getElementById('chaptersContainer');
-      document.getElementById('notesSubHeader').innerText = "Modules, Question Banks & PDF notes for " + courseName;
+      document.getElementById('notesSubHeader').innerText = "Modules, Question Banks & PDF Notes for " + courseName;
+      const secSnap = await getDocs(query(collection(db, "study_sections"), where("course", "==", courseName)));
+      courseSections = []; secSnap.forEach(d => courseSections.push(d.data()));
 
-      try {
-        const secSnap = await getDocs(query(collection(db, "study_sections"), where("course", "==", courseName)));
-        courseSections = [];
-        secSnap.forEach(d => courseSections.push(d.data()));
+      const matSnap = await getDocs(query(collection(db, "study_materials"), where("course", "==", courseName)));
+      courseMaterials = []; matSnap.forEach(d => courseMaterials.push({ id: d.id, ...d.data() }));
+      renderMaterialSections();
 
-        const matSnap = await getDocs(query(collection(db, "study_materials"), where("course", "==", courseName)));
-        courseMaterials = [];
-        matSnap.forEach(d => courseMaterials.push({ id: d.id, ...d.data() }));
-        renderMaterialSections();
+      const qSnap = await getDocs(query(collection(db, "questions"), where("course", "==", courseName)));
+      allCourseQuestions = []; const chapterMap = {};
+      qSnap.forEach(d => {
+        const data = { id: d.id, ...d.data() }; allCourseQuestions.push(data);
+        const ch = (data.chapter || "General Chapter").trim();
+        (chapterMap[ch] = chapterMap[ch] || []).push(data);
+      });
 
-        const qSnap = await getDocs(query(collection(db, "questions"), where("course", "==", courseName)));
-        allCourseQuestions = [];
-        const chapterMap = {};
-        qSnap.forEach(d => {
-          const data = { id: d.id, ...d.data() };
-          allCourseQuestions.push(data);
-          const chName = data.chapter ? data.chapter.trim() : "General Chapter";
-          if (!chapterMap[chName]) chapterMap[chName] = [];
-          chapterMap[chName].push(data);
-        });
+      const wSnap = await getDocs(query(collection(db, "written_questions"), where("course", "==", courseName)));
+      allCourseWritten = []; wSnap.forEach(d => allCourseWritten.push({ id: d.id, ...d.data() }));
 
-        const orderDoc = await getDoc(doc(db, "chapter_orders", courseName.replace(/[^a-zA-Z0-9]/g, "_")));
-        const savedOrder = orderDoc.exists() && Array.isArray(orderDoc.data().order) ? orderDoc.data().order : [];
-        const allChNames = Object.keys(chapterMap);
-        orderedChapters = [
-          ...savedOrder.filter(ch => allChNames.includes(ch)),
-          ...allChNames.filter(ch => !savedOrder.includes(ch))
-        ];
+      const orderDoc = await getDoc(doc(db, "chapter_orders", courseName.replace(/[^a-zA-Z0-9]/g, "_")));
+      const saved = orderDoc.exists() && Array.isArray(orderDoc.data().order) ? orderDoc.data().order : [];
+      const keys = Object.keys(chapterMap);
+      orderedChapters = [...saved.filter(c => keys.includes(c)), ...keys.filter(c => !saved.includes(c))];
 
-        if (currentStudentProfile) {
-          await loadMixedProgress(currentStudentProfile.uid, courseName);
-        }
-
-        if (allCourseQuestions.length === 0) {
-          chapContainer.innerHTML = `<p style="color:#64748b;">No practice chapters or questions added for <strong>${courseName}</strong> yet.</p>`;
-        } else {
-          let html = orderedChapters.map(ch => {
-            const safeCh = ch.replace(/'/g, "\\'");
-            return `<div class="list-card">
-              <div><h4>📖 ${ch}</h4><span>Total Questions: ${chapterMap[ch].length} MCQs</span></div>
-              <button type="button" class="action-btn" onclick="openFullScreenExam('${safeCh}')">Start Chapter Exam</button>
-            </div>`;
-          }).join('');
-
-          const remaining = allCourseQuestions.filter(q => !seenMixedQuestionIds.has(q.id)).length;
-          html += `
-            <div class="list-card" style="border-color:#93c5fd; background:#eff6ff;">
-              <div>
-                <h4>🔀 All Mixed Chapters (Model Test)</h4>
-                <span>Total Bank: ${allCourseQuestions.length} MCQs • Unseen Remaining: ${remaining} MCQs</span>
-              </div>
-              <button type="button" class="action-btn" onclick="toggleMixedOptions()">Choose Test Mode</button>
-            </div>
-            <div class="mixed-options-box" id="mixedOptionsBox">
-              <div class="list-card" style="margin-bottom:10px;">
-                <div>
-                  <h4>Set Test (20 MCQs • Default 20 Min)</h4>
-                  <span>Auto-mixed from all chapters, avoids previously seen questions until bank finishes</span>
-                </div>
-                <button type="button" class="action-btn" onclick="openMixedExam('set', 20)">Start 20-MCQ Test</button>
-              </div>
-              <div class="list-card" style="margin-bottom:0;">
-                <div>
-                  <h4>Full Bank Test (All ${allCourseQuestions.length} MCQs)</h4>
-                  <span>Set your own custom timer and attempt all questions in one session</span>
-                </div>
-                <button type="button" class="secondary-btn" onclick="openMixedExam('all', ${allCourseQuestions.length})">Start Full Test</button>
-              </div>
-            </div>
-          `;
-          chapContainer.innerHTML = html;
-        }
-
-        if (!isGuest) await loadLeaderboard(courseName);
-      } catch (err) {
-        document.getElementById('materialsContainer').innerHTML = '<p style="color:#dc2626;">Error: ' + err.message + '</p>';
+      if (currentStudentProfile) {
+        const progDoc = await getDoc(doc(db, "students", currentStudentProfile.uid, "mixed_progress", `${currentStudentProfile.uid}_${courseName.replace(/[^a-zA-Z0-9]/g, "_")}`));
+        seenMixedQuestionIds = new Set(progDoc.exists() && Array.isArray(progDoc.data().seenIds) ? progDoc.data().seenIds : []);
       }
+
+      const chapContainer = document.getElementById('chaptersContainer');
+      if (!allCourseQuestions.length && !allCourseWritten.length) {
+        chapContainer.innerHTML = `<p style="color:#64748b; font-size:13px;">No questions added yet.</p>`;
+        return;
+      }
+
+      let html = orderedChapters.map(ch =>
+        `<div class="list-card"><div><h4>📖 ${ch}</h4><span>${chapterMap[ch].length} MCQs</span></div><button type="button" class="action-btn" onclick="openFullScreenExam('${ch.replace(/'/g, "\\'")}')">Start Chapter Exam</button></div>`
+      ).join('');
+
+      html += `
+        <div class="list-card" style="border-color:#93c5fd; background:#eff6ff;">
+          <div><h4>🔀 All Mixed Chapters Model Test</h4><span>${allCourseQuestions.length} MCQs • ${allCourseWritten.length} Written</span></div>
+          <button type="button" class="action-btn" onclick="toggleMixedTree()">Expand Tree</button>
+        </div>
+        <div class="mixed-tree" id="mixedTree">
+          <div class="mixed-branch">
+            <div><h4>MCQ Test — Set-wise (20 MCQs)</h4><span>Time 20 min</span></div>
+            <button type="button" class="action-btn" onclick="openMixedExam('mcq_set', 20)">Start</button>
+          </div>
+          <div class="mixed-branch">
+            <div><h4>Written Test — Set-wise (10 Questions)</h4><span>Time 10 min</span></div>
+            <button type="button" class="secondary-btn" onclick="openMixedExam('written_set', 10)">Start</button>
+          </div>
+          <div class="mixed-branch">
+            <div><h4>Full MCQ Question Bank</h4><span>Select count (1 min/MCQ auto) or leave blank for all</span></div>
+            <div class="btn-group">
+              <input type="number" id="customMcqCount" class="custom-count-input" min="1" max="${allCourseQuestions.length}" placeholder="Count">
+              <button type="button" class="action-btn" onclick="startCustomMcqBank()">Start</button>
+            </div>
+          </div>
+          <div class="mixed-branch">
+            <div><h4>Full Written Test</h4><span>All ${allCourseWritten.length} written questions</span></div>
+            <button type="button" class="secondary-btn" onclick="openMixedExam('written_all', ${allCourseWritten.length})">Start</button>
+          </div>
+        </div>
+      `;
+      chapContainer.innerHTML = html;
+      if (!isGuest) await loadLeaderboard(courseName);
     };
 
     window.renderAdminChapterOrder = () => {
       const listEl = document.getElementById('adminChapterOrderList');
-      if (!orderedChapters.length) {
-        listEl.innerHTML = "<p style='color:#64748b;'>No chapters found for this course yet.</p>";
-        return;
-      }
-      listEl.innerHTML = orderedChapters.map((ch, idx) =>
-        `<div class="draggable-item" draggable="true" data-ch="${ch}">
-          <span><strong>#${idx + 1}</strong> — ${ch}</span>
-          <span>☰ Drag</span>
-        </div>`
-      ).join('');
-
-      let draggedEl = null;
-      listEl.querySelectorAll('.draggable-item').forEach(item => {
-        item.addEventListener('dragstart', () => { draggedEl = item; item.classList.add('dragging'); });
-        item.addEventListener('dragend', () => { draggedEl = null; item.classList.remove('dragging'); });
-        item.addEventListener('dragover', (e) => {
+      listEl.innerHTML = orderedChapters.map((ch, i) => `<div class="draggable-item" draggable="true" data-ch="${ch}"><span>#${i + 1} ${ch}</span><span>☰</span></div>`).join('');
+      let drag = null;
+      listEl.querySelectorAll('.draggable-item').forEach(el => {
+        el.addEventListener('dragstart', () => { drag = el; });
+        el.addEventListener('dragover', e => {
           e.preventDefault();
-          if (draggedEl && draggedEl !== item) {
-            const rect = item.getBoundingClientRect();
-            const next = (e.clientY - rect.top) / (rect.bottom - rect.top) > 0.5;
-            listEl.insertBefore(draggedEl, next ? item.nextSibling : item);
-          }
+          if (drag && drag !== el) listEl.insertBefore(drag, (e.clientY - el.getBoundingClientRect().top) / el.offsetHeight > 0.5 ? el.nextSibling : el);
         });
       });
     };
 
     window.saveChapterOrder = async () => {
       if (!currentStudentProfile) return;
-      const newOrder = [...document.querySelectorAll('#adminChapterOrderList .draggable-item')].map(el => el.dataset.ch);
-      const docId = currentStudentProfile.tradeCourse.replace(/[^a-zA-Z0-9]/g, "_");
-      try {
-        await setDoc(doc(db, "chapter_orders", docId), { course: currentStudentProfile.tradeCourse, order: newOrder });
-        orderedChapters = newOrder;
-        showStatus("Chapter order saved!", false, 'adminStatusMsg');
-      } catch (err) {
-        showStatus("Error: " + err.message, true, 'adminStatusMsg');
-      }
+      const order = [...document.querySelectorAll('#adminChapterOrderList .draggable-item')].map(el => el.dataset.ch);
+      await setDoc(doc(db, "chapter_orders", currentStudentProfile.tradeCourse.replace(/[^a-zA-Z0-9]/g, "_")), { course: currentStudentProfile.tradeCourse, order });
+      orderedChapters = order;
+      showStatus("Order saved!", false, 'adminStatusMsg');
     };
 
-    function launchExamUI(title, subtitle, questions, defaultMinutes, mode, mixedIds = []) {
-      examSubmitted = false;
-      activeChapterName = title;
-      activeExamQuestions = questions;
-      activeExamMode = mode;
-      activeMixedIds = mixedIds;
-
+    function launchExamUI(title, qs, mins, mode, mixedIds = []) {
+      examSubmitted = false; activeChapterName = title; activeExamQuestions = qs; activeExamMode = mode; activeMixedIds = mixedIds;
       document.getElementById('dashboardLayout').style.display = 'none';
       document.getElementById('examFullscreenPage').style.display = 'block';
-      document.getElementById('examHeaderTitle').innerText = title + " (" + currentStudentProfile.tradeCourse + ")";
-      document.getElementById('examHeaderSub').innerText = subtitle;
+      document.getElementById('examHeaderTitle').innerText = title;
+      document.getElementById('examHeaderSub').innerText = `${qs.length} Questions`;
       document.getElementById('examSummaryDivider').style.display = 'none';
+      document.getElementById('submitFullExamBtn').style.display = 'block';
+      document.getElementById('customMinutesInput').value = mins;
 
-      const submitBtn = document.getElementById('submitFullExamBtn');
-      submitBtn.style.display = 'block';
-      submitBtn.disabled = false;
-      submitBtn.innerText = "Submit Exam";
-
-      document.getElementById('customMinutesInput').disabled = false;
-      document.getElementById('applyTimeBtn').disabled = false;
-      document.getElementById('customMinutesInput').value = defaultMinutes;
-
-      const qList = document.getElementById('fullQuestionsList');
-      qList.innerHTML = questions.map((q, idx) => `
-        <div class="mcq-card" id="mcqCard_${idx}">
-          <p class="q-title">${idx + 1}. ${q.question}</p>
-          <label class="mcq-option" id="lbl_${idx}_A"><input type="radio" name="q_${idx}" value="A"> A) ${q.optA}</label>
-          <label class="mcq-option" id="lbl_${idx}_B"><input type="radio" name="q_${idx}" value="B"> B) ${q.optB}</label>
-          <label class="mcq-option" id="lbl_${idx}_C"><input type="radio" name="q_${idx}" value="C"> C) ${q.optC}</label>
-          <label class="mcq-option" id="lbl_${idx}_D"><input type="radio" name="q_${idx}" value="D"> D) ${q.optD}</label>
-          <div id="feedback_${idx}"></div>
-        </div>
-      `).join('');
-
-      startCountdown(defaultMinutes);
+      const isWritten = mode.startsWith('written');
+      document.getElementById('fullQuestionsList').innerHTML = qs.map((q, idx) => isWritten
+        ? `<div class="mcq-card"><p class="q-title">${idx + 1}. ${q.question}</p><textarea rows="3" placeholder="Write your answer..."></textarea><details style="margin-top:8px;"><summary style="cursor:pointer; color:#2563eb; font-size:13px;">Show Model Answer</summary><p style="margin-top:6px; font-size:13px; color:#14532d;">${q.answer || ""}</p></details></div>`
+        : `<div class="mcq-card"><p class="q-title">${idx + 1}. ${q.question}</p>
+            <label class="mcq-option" id="lbl_${idx}_A"><input type="radio" name="q_${idx}" value="A"> A) ${q.optA}</label>
+            <label class="mcq-option" id="lbl_${idx}_B"><input type="radio" name="q_${idx}" value="B"> B) ${q.optB}</label>
+            <label class="mcq-option" id="lbl_${idx}_C"><input type="radio" name="q_${idx}" value="C"> C) ${q.optC}</label>
+            <label class="mcq-option" id="lbl_${idx}_D"><input type="radio" name="q_${idx}" value="D"> D) ${q.optD}</label>
+            <div id="feedback_${idx}"></div></div>`
+      ).join('');
+      startCountdown(mins);
       window.scrollTo(0, 0);
     }
 
-    window.openFullScreenExam = (chapterFilter) => {
-      if (isGuest) { alert("Please Sign In to take exams."); exitGuestMode('signup'); return; }
-      const qs = allCourseQuestions.filter(q => (q.chapter ? q.chapter.trim() : "General Chapter") === chapterFilter);
-      launchExamUI(chapterFilter, `Total Questions: ${qs.length} MCQs`, qs, Math.max(1, qs.length), "chapter");
+    window.openFullScreenExam = (ch) => {
+      if (isGuest) return alert("Sign In required");
+      const qs = allCourseQuestions.filter(q => (q.chapter || "General Chapter").trim() === ch);
+      launchExamUI(ch, qs, Math.max(1, qs.length), "chapter");
+    };
+
+    window.startCustomMcqBank = () => {
+      const val = parseInt(document.getElementById('customMcqCount').value, 10);
+      const count = val && val > 0 ? Math.min(val, allCourseQuestions.length) : allCourseQuestions.length;
+      const qs = [...allCourseQuestions].sort(() => Math.random() - 0.5).slice(0, count);
+      launchExamUI(`Full MCQ Bank (${count})`, qs, Math.max(1, count), "mcq_all");
     };
 
     window.openMixedExam = (mode, count) => {
-      if (isGuest) { alert("Please Sign In to take exams."); exitGuestMode('signup'); return; }
-      let pool = [...allCourseQuestions];
-      if (mode === "set") {
-        let unseen = pool.filter(q => !seenMixedQuestionIds.has(q.id));
-        if (unseen.length === 0) {
-          seenMixedQuestionIds.clear();
-          unseen = [...pool];
-          alert("All questions in the bank were completed! Starting a fresh cycle.");
-        }
-        const selected = unseen.sort(() => Math.random() - 0.5).slice(0, count);
-        launchExamUI("Mixed Chapters Set", `Questions in this set: ${selected.length} MCQs`, selected, 20, "mixed_set", selected.map(s => s.id));
-      } else {
-        const selected = pool.sort(() => Math.random() - 0.5);
-        const mins = Math.max(20, selected.length);
-        launchExamUI("All Mixed Chapters (Full Bank)", `Total Questions: ${selected.length} MCQs`, selected, mins, "mixed_all", []);
+      if (isGuest) return alert("Sign In required");
+      if (mode === "mcq_set") {
+        let unseen = allCourseQuestions.filter(q => !seenMixedQuestionIds.has(q.id));
+        if (!unseen.length) { seenMixedQuestionIds.clear(); unseen = [...allCourseQuestions]; }
+        const sel = unseen.sort(() => Math.random() - 0.5).slice(0, count);
+        launchExamUI("MCQ Set Test", sel, 20, "mcq_set", sel.map(s => s.id));
+      } else if (mode === "written_set") {
+        const sel = [...allCourseWritten].sort(() => Math.random() - 0.5).slice(0, count);
+        launchExamUI("Written Set Test", sel, 10, "written_set");
+      } else if (mode === "written_all") {
+        const sel = [...allCourseWritten];
+        launchExamUI("Full Written Test", sel, Math.max(10, sel.length), "written_all");
       }
     };
 
     document.getElementById('fullExamForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (examSubmitted) return;
-      examSubmitted = true;
-      clearInterval(timerInterval);
-
-      const elapsedSeconds = Math.max(1, Math.round((Date.now() - examStartTime) / 1000));
-      let score = 0;
-
-      document.getElementById('customMinutesInput').disabled = true;
-      document.getElementById('applyTimeBtn').disabled = true;
+      examSubmitted = true; clearInterval(timerInterval);
+      const elapsed = Math.max(1, Math.round((Date.now() - examStartTime) / 1000));
       document.getElementById('submitFullExamBtn').style.display = 'none';
 
-      for (let idx = 0; idx < activeExamQuestions.length; idx++) {
-        const q = activeExamQuestions[idx];
-        const selected = document.querySelector('input[name="q_' + idx + '"]:checked');
-        const chosenVal = selected ? selected.value : "None";
-        const optMap = { A: q.optA, B: q.optB, C: q.optC, D: q.optD };
-        document.querySelectorAll('input[name="q_' + idx + '"]').forEach(inp => inp.disabled = true);
+      if (activeExamMode.startsWith('written')) {
+        document.getElementById('examSummaryDivider').style.display = 'block';
+        document.getElementById('examSummaryScoreText').innerText = `Written Test Submitted • Time: ${elapsed}s`;
+        return;
+      }
 
-        const correctLabel = document.getElementById('lbl_' + idx + '_' + q.correct);
-        const feedbackDiv = document.getElementById('feedback_' + idx);
-
-        if (chosenVal === q.correct) {
-          score++;
-          if (correctLabel) correctLabel.classList.add('opt-correct');
-          feedbackDiv.innerHTML = '<div class="answer-feedback feedback-correct">✔ Your answer is correct!</div>';
-        } else {
-          if (chosenVal !== "None") {
-            const wrongLabel = document.getElementById('lbl_' + idx + '_' + chosenVal);
-            if (wrongLabel) wrongLabel.classList.add('opt-wrong');
-          }
-          if (correctLabel) correctLabel.classList.add('opt-correct');
-          feedbackDiv.innerHTML = '<div class="answer-feedback feedback-wrong">✖ Incorrect. Correct answer: ' + q.correct + ') ' + optMap[q.correct] + '</div>';
-
+      let score = 0;
+      for (let i = 0; i < activeExamQuestions.length; i++) {
+        const q = activeExamQuestions[i];
+        const sel = document.querySelector(`input[name="q_${i}"]:checked`);
+        const val = sel ? sel.value : "None";
+        const map = { A: q.optA, B: q.optB, C: q.optC, D: q.optD };
+        const okLbl = document.getElementById(`lbl_${i}_${q.correct}`);
+        const fb = document.getElementById(`feedback_${i}`);
+        if (val === q.correct) { score++; if (okLbl) okLbl.classList.add('opt-correct'); fb.innerHTML = `<div class="answer-feedback feedback-correct">✔ Correct</div>`; }
+        else {
+          if (val !== "None") document.getElementById(`lbl_${i}_${val}`)?.classList.add('opt-wrong');
+          if (okLbl) okLbl.classList.add('opt-correct');
+          fb.innerHTML = `<div class="answer-feedback feedback-wrong">✖ Correct: ${q.correct}) ${map[q.correct]}</div>`;
           if (currentStudentProfile) {
             await setDoc(doc(db, "students", currentStudentProfile.uid, "wrong", q.id), {
-              question: q.question,
-              chapter: activeChapterName,
-              yourAnswer: chosenVal === "None" ? "Not Answered" : chosenVal + ") " + optMap[chosenVal],
-              correctAnswer: q.correct + ") " + optMap[q.correct]
+              question: q.question, chapter: q.chapter || activeChapterName,
+              yourAnswer: val === "None" ? "Not Answered" : `${val}) ${map[val]}`,
+              correctAnswer: `${q.correct}) ${map[q.correct]}`
             });
           }
         }
       }
 
-      const total = activeExamQuestions.length;
-      const percentage = total ? Math.round((score / total) * 100) : 0;
-      const summaryBox = document.getElementById('examSummaryDivider');
-      summaryBox.style.display = 'block';
-      document.getElementById('examSummaryScoreText').innerText = `Score: ${score} out of ${total} (${percentage}%) | Time Taken: ${elapsedSeconds} seconds`;
+      const total = activeExamQuestions.length, pct = total ? Math.round((score / total) * 100) : 0;
+      document.getElementById('examSummaryDivider').style.display = 'block';
+      document.getElementById('examSummaryScoreText').innerText = `Score: ${score}/${total} (${pct}%) • ${elapsed}s`;
 
       if (currentStudentProfile) {
-        if (activeExamMode === "mixed_set" && activeMixedIds.length) {
+        if (activeExamMode === "mcq_set" && activeMixedIds.length) {
           activeMixedIds.forEach(id => seenMixedQuestionIds.add(id));
-          const progId = `${currentStudentProfile.uid}_${currentStudentProfile.tradeCourse.replace(/[^a-zA-Z0-9]/g, "_")}`;
-          await setDoc(doc(db, "students", currentStudentProfile.uid, "mixed_progress", progId), {
-            course: currentStudentProfile.tradeCourse,
-            seenIds: [...seenMixedQuestionIds]
+          await setDoc(doc(db, "students", currentStudentProfile.uid, "mixed_progress", `${currentStudentProfile.uid}_${currentStudentProfile.tradeCourse.replace(/[^a-zA-Z0-9]/g, "_")}`), {
+            course: currentStudentProfile.tradeCourse, seenIds: [...seenMixedQuestionIds]
           });
         }
-
         await addDoc(collection(db, "exam_results"), {
-          uid: currentStudentProfile.uid,
-          name: currentStudentProfile.name,
-          rollNumber: currentStudentProfile.rollNumber,
-          districtTTC: currentStudentProfile.districtTTC,
-          course: currentStudentProfile.tradeCourse,
-          chapter: activeChapterName,
-          score, total, percentage,
-          seconds: elapsedSeconds,
-          submittedAt: new Date().toLocaleString()
+          uid: currentStudentProfile.uid, name: currentStudentProfile.name, rollNumber: currentStudentProfile.rollNumber,
+          districtTTC: currentStudentProfile.districtTTC, course: currentStudentProfile.tradeCourse,
+          chapter: activeChapterName, score, total, percentage: pct, seconds: elapsed, submittedAt: new Date().toLocaleString()
         });
-
         const boardId = currentStudentProfile.tradeCourse.replace(/[^a-zA-Z0-9]/g, "_");
-        try {
-          await setDoc(doc(db, "leaderboard", boardId, "scores", currentStudentProfile.uid), {
-            name: currentStudentProfile.name,
-            score, total, percentage,
-            seconds: elapsedSeconds
-          });
-        } catch (lbErr) {
-          console.warn("Leaderboard note:", lbErr.message);
-        }
-
+        await setDoc(doc(db, "leaderboard", boardId, "scores", currentStudentProfile.uid), { name: currentStudentProfile.name, score, total, percentage: pct, seconds: elapsed });
         await loadStudentResults(currentStudentProfile.uid);
         await loadWrongAnswers(currentStudentProfile.uid);
         await loadLeaderboard(currentStudentProfile.tradeCourse);
       }
-
-      summaryBox.scrollIntoView({ behavior: 'smooth' });
     });
 
-    async function loadLeaderboard(courseName) {
+    async function loadLeaderboard(course) {
       const box = document.getElementById('leaderboardContainer');
-      const boardId = courseName.replace(/[^a-zA-Z0-9]/g, "_");
-      try {
-        const snap = await getDocs(collection(db, "leaderboard", boardId, "scores"));
-        if (snap.empty) {
-          box.innerHTML = "<p style='color:#64748b;'>No scores on the leaderboard yet.</p>";
-          return;
-        }
-        const list = [];
-        snap.forEach(d => list.push(d.data()));
-        list.sort((a, b) => b.score - a.score || b.percentage - a.percentage || a.seconds - b.seconds);
-
-        const rows = list.map((item, idx) =>
-          `<tr class="${idx === 0 ? "rank-1" : ""}"><td>#${idx + 1}</td><td>${item.name}</td><td><strong>${item.score}/${item.total}</strong> (${item.percentage}%)</td><td>${item.seconds}s</td></tr>`
-        ).join('');
-        box.innerHTML = `<table><thead><tr><th>Rank</th><th>Student Name</th><th>Score</th><th>Time Taken</th></tr></thead><tbody>${rows}</tbody></table>`;
-      } catch (err) {
-        box.innerHTML = '<p style="color:#dc2626;">Could not load leaderboard: ' + err.message + '</p>';
-      }
+      const snap = await getDocs(collection(db, "leaderboard", course.replace(/[^a-zA-Z0-9]/g, "_"), "scores"));
+      const list = []; snap.forEach(d => list.push(d.data()));
+      list.sort((a, b) => b.score - a.score || b.percentage - a.percentage || a.seconds - b.seconds);
+      box.innerHTML = list.length ? `<table><thead><tr><th>Rank</th><th>Name</th><th>Score</th><th>Time</th></tr></thead><tbody>${list.map((x, i) => `<tr class="${i === 0 ? 'rank-1' : ''}"><td>#${i + 1}</td><td>${x.name}</td><td>${x.score}/${x.total} (${x.percentage}%)</td><td>${x.seconds}s</td></tr>`).join('')}</tbody></table>` : "<p>No scores yet.</p>";
     }
 
     async function loadWrongAnswers(uid) {
-      const box = document.getElementById('wrongAnswersContainer');
-      try {
-        const snap = await getDocs(collection(db, "students", uid, "wrong"));
-        if (snap.empty) {
-          box.innerHTML = "<p style='color:#16a34a;'>Great job! You have no wrong answers recorded.</p>";
-          return;
-        }
-        let html = "";
-        snap.forEach(d => {
-          const w = d.data();
-          html += `<div class="wrong-card"><span style="font-size:11.5px; color:#64748b;">Chapter: ${w.chapter || 'General'}</span><br><strong>Q: ${w.question}</strong><br><span style="color:#dc2626; font-size:13px;">Your Answer: ${w.yourAnswer}</span> | <span style="color:#16a34a; font-size:13px; font-weight:600;">Correct Answer: ${w.correctAnswer}</span></div>`;
-        });
-        box.innerHTML = html;
-      } catch (err) {
-        box.innerHTML = '<p style="color:#dc2626;">Error loading wrong answers: ' + err.message + '</p>';
-      }
+      const snap = await getDocs(collection(db, "students", uid, "wrong"));
+      allWrongAnswers = []; snap.forEach(d => allWrongAnswers.push(d.data()));
+      const chapters = [...new Set(allWrongAnswers.map(w => w.chapter || "General"))];
+      document.getElementById('wrongChapterFilter').innerHTML = `<option value="ALL">All Chapters</option>` + chapters.map(c => `<option value="${c}">${c}</option>`).join('');
+      window.renderFilteredWrongAnswers();
     }
 
+    window.renderFilteredWrongAnswers = () => {
+      const sel = document.getElementById('wrongChapterFilter').value;
+      const list = sel === "ALL" ? allWrongAnswers : allWrongAnswers.filter(w => (w.chapter || "General") === sel);
+      document.getElementById('wrongAnswersContainer').innerHTML = list.length
+        ? list.map(w => `<div class="wrong-card"><small>${w.chapter || "General"}</small><br><strong>${w.question}</strong><br><span style="color:#dc2626;">Your: ${w.yourAnswer}</span> | <span style="color:#16a34a;">Correct: ${w.correctAnswer}</span></div>`).join('')
+        : "<p style='color:#64748b;'>No wrong answers in this chapter.</p>";
+    };
+
     async function loadStudentResults(uid) {
-      const container = document.getElementById('studentResultsContainer');
-      const rSnap = await getDocs(query(collection(db, "exam_results"), where("uid", "==", uid)));
-      if (rSnap.empty) {
-        container.innerHTML = "<p style='color:#64748b;'>You haven't taken any practice exams yet.</p>";
-        return;
-      }
-      const rows = [];
-      rSnap.forEach(d => {
-        const r = d.data();
-        rows.push(`<tr><td>${r.chapter || r.course}</td><td><strong>${r.score} / ${r.total}</strong> (${r.percentage}%)</td><td>${r.seconds || '-'}s</td><td>${r.submittedAt}</td></tr>`);
-      });
-      container.innerHTML = `<table><thead><tr><th>Chapter / Exam</th><th>Score</th><th>Time</th><th>Date & Time</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+      const snap = await getDocs(query(collection(db, "exam_results"), where("uid", "==", uid)));
+      const rows = []; snap.forEach(d => { const r = d.data(); rows.push(`<tr><td>${r.chapter}</td><td>${r.score}/${r.total} (${r.percentage}%)</td><td>${r.seconds}s</td><td>${r.submittedAt}</td></tr>`); });
+      document.getElementById('studentResultsContainer').innerHTML = rows.length ? `<table><thead><tr><th>Exam</th><th>Score</th><th>Time</th><th>Date</th></tr></thead><tbody>${rows.join('')}</tbody></table>` : "<p>No exams yet.</p>";
     }
 
     async function loadDashboard(user) {
       isGuest = false;
-      document.getElementById('guestBanner').style.display = 'none';
       document.getElementById('guestCourseBox').style.display = 'none';
-      document.getElementById('logoutBtn').innerText = "Sign Out";
-      resetDashboardToWelcome();
-
-      try {
-        const adminSnap = await getDoc(doc(db, "admins", user.uid));
-        isAdminUser = adminSnap.exists();
-        document.getElementById('openAdminBtn').style.display = isAdminUser ? 'block' : 'none';
-      } catch {
-        isAdminUser = false;
-        document.getElementById('openAdminBtn').style.display = 'none';
-      }
-
-      const docSnap = await getDoc(doc(db, "students", user.uid));
-      if (docSnap.exists()) {
-        const data = docSnap.data();
-        currentStudentProfile = { uid: user.uid, ...data };
-        document.getElementById('sideName').innerText = data.name;
-        document.getElementById('sideRoll').innerText = data.rollNumber;
-        document.getElementById('sideBatch').innerText = data.batch;
-        document.getElementById('sideCourse').innerText = data.tradeCourse;
-        document.getElementById('sideEmail').innerText = data.email;
-        document.getElementById('sideTTC').innerText = data.districtTTC;
-
-        await window.loadCourseContent(data.tradeCourse);
+      const adminSnap = await getDoc(doc(db, "admins", user.uid));
+      isAdminUser = adminSnap.exists();
+      document.getElementById('openAdminBtn').style.display = isAdminUser ? 'block' : 'none';
+      const snap = await getDoc(doc(db, "students", user.uid));
+      if (snap.exists()) {
+        const d = snap.data(); currentStudentProfile = { uid: user.uid, ...d };
+        ['Name', 'Roll', 'Batch', 'Course', 'Email', 'TTC'].forEach(k => document.getElementById('side' + k).innerText = d[k === 'Course' ? 'tradeCourse' : k === 'TTC' ? 'districtTTC' : k.toLowerCase()] || '-');
+        await window.loadCourseContent(d.tradeCourse);
         await loadStudentResults(user.uid);
         await loadWrongAnswers(user.uid);
       }
-
       document.getElementById('authOuter').style.display = 'none';
-      document.getElementById('examFullscreenPage').style.display = 'none';
       document.getElementById('dashboardLayout').style.display = 'flex';
+      resetDashboardToWelcome(false);
     }
 
-    onAuthStateChanged(auth, (user) => {
-      if (user) loadDashboard(user);
-      else if (!isGuest) {
-        currentStudentProfile = null;
-        isAdminUser = false;
-        document.getElementById('adminOuter').style.display = 'none';
-        document.getElementById('examFullscreenPage').style.display = 'none';
-        document.getElementById('dashboardLayout').style.display = 'none';
-        document.getElementById('authOuter').style.display = 'flex';
-      }
+    onAuthStateChanged(auth, u => { if (u) loadDashboard(u); else if (!isGuest) { document.getElementById('dashboardLayout').style.display = 'none'; document.getElementById('authOuter').style.display = 'flex'; } });
+
+    document.getElementById('studentSignupForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const cred = await createUserWithEmailAndPassword(auth, document.getElementById('studentEmail').value.trim(), document.getElementById('studentPassword').value);
+      await setDoc(doc(db, "students", cred.user.uid), {
+        name: document.getElementById('fullName').value.trim(), tradeCourse: document.getElementById('tradeCourse').value.trim(),
+        rollNumber: document.getElementById('rollNumber').value.trim(), batch: document.getElementById('batchName').value.trim() || "N/A",
+        districtTTC: document.getElementById('ttcDistrict').value.trim(), email: document.getElementById('studentEmail').value.trim()
+      });
+      await loadDashboard(cred.user);
     });
 
-    document.getElementById('studentSignupForm').addEventListener('submit', async (e) => {
+    document.getElementById('studentLoginForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const btn = document.getElementById('signupBtn');
-      btn.disabled = true; btn.innerText = "Creating Account...";
-      try {
-        const email = document.getElementById('studentEmail').value.trim();
-        const password = document.getElementById('studentPassword').value;
-        const cred = await createUserWithEmailAndPassword(auth, email, password);
-        await setDoc(doc(db, "students", cred.user.uid), {
-          name: document.getElementById('fullName').value.trim(),
-          tradeCourse: document.getElementById('tradeCourse').value.trim(),
-          rollNumber: document.getElementById('rollNumber').value.trim(),
-          batch: document.getElementById('batchName').value.trim() || "N/A",
-          districtTTC: document.getElementById('ttcDistrict').value.trim(),
-          email,
-          createdAt: new Date().toISOString()
-        });
-        e.target.reset();
-        await loadDashboard(cred.user);
-      } catch (err) {
-        showStatus(err.message, true);
-      } finally {
-        btn.disabled = false; btn.innerText = "Create Account";
-      }
-    });
-
-    document.getElementById('studentLoginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('loginBtn');
-      btn.disabled = true; btn.innerText = "Signing In...";
-      try {
-        const cred = await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value);
-        e.target.reset();
-        await loadDashboard(cred.user);
-      } catch {
-        showStatus("Invalid Gmail or Password.", true);
-        btn.disabled = false;
-      } finally {
-        btn.innerText = "Sign In to Portal";
-      }
+      try { await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value); }
+      catch { showStatus("Invalid Gmail or Password.", true); }
     });
 
     window.firebaseSignOutUser = async () => { await signOut(auth); switchTab('login'); };
 
-    document.getElementById('addSectionForm').addEventListener('submit', async (e) => {
+    document.getElementById('addSectionForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const btn = document.getElementById('saveSecBtn');
-      btn.disabled = true; btn.innerText = "Saving...";
-      try {
-        const subs = document.getElementById('secSubs').value.split(',').map(s => s.trim()).filter(Boolean);
-        await addDoc(collection(db, "study_sections"), {
-          course: document.getElementById('secCourse').value.trim(),
-          name: document.getElementById('secName').value.trim(),
-          subCategories: subs
-        });
-        e.target.reset();
-        showStatus("Study section added!", false, 'adminStatusMsg');
-      } catch (err) {
-        showStatus("Error: " + err.message, true, 'adminStatusMsg');
-      } finally {
-        btn.disabled = false; btn.innerText = "Save Study Section";
-      }
+      await addDoc(collection(db, "study_sections"), { course: document.getElementById('secCourse').value.trim(), name: document.getElementById('secName').value.trim(), subCategories: document.getElementById('secSubs').value.split(',').map(s => s.trim()).filter(Boolean) });
+      e.target.reset(); showStatus("Section saved!", false, 'adminStatusMsg');
     });
 
-    document.getElementById('addMaterialForm').addEventListener('submit', async (e) => {
+    document.getElementById('addMaterialForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const btn = document.getElementById('saveMatBtn');
-      btn.disabled = true; btn.innerText = "Saving...";
-      try {
-        await addDoc(collection(db, "study_materials"), {
-          course: document.getElementById('matCourse').value.trim(),
-          section: document.getElementById('matSection').value.trim() || "Modules",
-          subCategory: document.getElementById('matSubCategory').value.trim(),
-          title: document.getElementById('matTitle').value.trim(),
-          link: document.getElementById('matLink').value.trim(),
-          addedAt: new Date().toISOString()
-        });
-        e.target.reset();
-        showStatus("Study Material added successfully!", false, 'adminStatusMsg');
-      } catch (err) {
-        showStatus("Error: " + err.message, true, 'adminStatusMsg');
-      } finally {
-        btn.disabled = false; btn.innerText = "Save Study Material";
-      }
+      await addDoc(collection(db, "study_materials"), { course: document.getElementById('matCourse').value.trim(), section: document.getElementById('matSection').value.trim(), subCategory: document.getElementById('matSubCategory').value.trim(), title: document.getElementById('matTitle').value.trim(), link: document.getElementById('matLink').value.trim() });
+      e.target.reset(); showStatus("Material saved!", false, 'adminStatusMsg');
     });
 
-    document.getElementById('addQuestionForm').addEventListener('submit', async (e) => {
+    document.getElementById('addQuestionForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const btn = document.getElementById('saveQBtn');
-      btn.disabled = true; btn.innerText = "Saving...";
-      try {
-        await addDoc(collection(db, "questions"), {
-          course: document.getElementById('qCourse').value.trim(),
-          chapter: document.getElementById('qChapter').value.trim(),
-          question: document.getElementById('qText').value.trim(),
-          optA: document.getElementById('optA').value.trim(),
-          optB: document.getElementById('optB').value.trim(),
-          optC: document.getElementById('optC').value.trim(),
-          optD: document.getElementById('optD').value.trim(),
-          correct: document.getElementById('qCorrect').value
-        });
-        ['qText', 'optA', 'optB', 'optC', 'optD'].forEach(id => document.getElementById(id).value = "");
-        showStatus("MCQ Question added to Chapter!", false, 'adminStatusMsg');
-      } catch (err) {
-        showStatus("Error: " + err.message, true, 'adminStatusMsg');
-      } finally {
-        btn.disabled = false; btn.innerText = "Save MCQ to Question Bank";
-      }
+      await addDoc(collection(db, "questions"), { course: document.getElementById('qCourse').value.trim(), chapter: document.getElementById('qChapter').value.trim(), question: document.getElementById('qText').value.trim(), optA: document.getElementById('optA').value.trim(), optB: document.getElementById('optB').value.trim(), optC: document.getElementById('optC').value.trim(), optD: document.getElementById('optD').value.trim(), correct: document.getElementById('qCorrect').value });
+      ['qText', 'optA', 'optB', 'optC', 'optD'].forEach(id => document.getElementById(id).value = "");
+      showStatus("MCQ saved!", false, 'adminStatusMsg');
+    });
+
+    document.getElementById('addWrittenForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      await addDoc(collection(db, "written_questions"), { course: document.getElementById('wCourse').value.trim(), chapter: document.getElementById('wChapter').value.trim(), question: document.getElementById('wQuestion').value.trim(), answer: document.getElementById('wAnswer').value.trim() });
+      e.target.reset(); showStatus("Written Q&A saved!", false, 'adminStatusMsg');
     });
 
     window.loadAllResultsForAdmin = async () => {
-      const box = document.getElementById('allResultsTable');
-      box.innerHTML = "<p>Loading student scores...</p>";
-      try {
-        const snap = await getDocs(collection(db, "exam_results"));
-        if (snap.empty) { box.innerHTML = "<p>No student exam results recorded yet.</p>"; return; }
-        const rows = [];
-        snap.forEach(d => {
-          const r = d.data();
-          rows.push(`<tr><td>${r.name}</td><td>${r.rollNumber}</td><td>${r.course} (${r.chapter || 'General'})</td><td>${r.districtTTC}</td><td><strong>${r.score}/${r.total} (${r.percentage}%)</strong></td></tr>`);
-        });
-        box.innerHTML = `<table><thead><tr><th>Name</th><th>Roll</th><th>Course & Chapter</th><th>TTC Center</th><th>Score</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
-      } catch (err) {
-        box.innerHTML = '<p style="color:#dc2626;">Error: ' + err.message + '</p>';
-      }
+      const snap = await getDocs(collection(db, "exam_results"));
+      const rows = []; snap.forEach(d => { const r = d.data(); rows.push(`<tr><td>${r.name}</td><td>${r.rollNumber}</td><td>${r.course} (${r.chapter})</td><td>${r.districtTTC}</td><td>${r.score}/${r.total} (${r.percentage}%)</td></tr>`); });
+      document.getElementById('allResultsTable').innerHTML = rows.length ? `<table><thead><tr><th>Name</th><th>Roll</th><th>Course</th><th>TTC</th><th>Score</th></tr></thead><tbody>${rows.join('')}</tbody></table>` : "<p>No results.</p>";
     };
   </script>
 </body>
