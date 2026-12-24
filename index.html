@@ -92,9 +92,40 @@
     .list-card:hover { border-color: var(--primary); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08); }
     .list-card h4 { font-size: 16px; color: #0f172a; margin-bottom: 4px; }
     .list-card span { font-size: 13px; color: var(--text-muted); }
-    .action-btn { padding: 9px 18px; background: var(--primary); color: white; text-decoration: none; border-radius: 8px; font-size: 13.5px; font-weight: 600; border: none; cursor: pointer; }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .action-btn { padding: 9px 16px; background: var(--primary); color: white; text-decoration: none; border-radius: 8px; font-size: 13.5px; font-weight: 600; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
     .action-btn:hover { background: var(--primary-hover); }
+    .secondary-btn { padding: 9px 16px; background: #0f766e; color: white; text-decoration: none; border-radius: 8px; font-size: 13.5px; font-weight: 600; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .secondary-btn:hover { background: #115e59; }
+    .ghost-btn { padding: 7px 12px; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .ghost-btn:hover { background: #e2e8f0; }
 
+    /* STUDY MATERIALS SPLIT VIEWER */
+    .materials-split { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    .materials-split.has-viewer { grid-template-columns: minmax(300px, 1fr) minmax(380px, 1.35fr); align-items: start; }
+    .pdf-viewer-panel { display: none; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); position: sticky; top: 16px; }
+    .pdf-viewer-panel.open { display: block; }
+    .pdf-viewer-head { background: #0f172a; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .pdf-viewer-head h4 { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pdf-frame { width: 100%; height: 72vh; border: none; background: #f8fafc; }
+
+    .section-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .section-card { background: #ffffff; border: 1.5px solid #dbeafe; border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s ease; }
+    .section-card:hover, .section-card.active { border-color: var(--primary); background: #eff6ff; }
+    .section-card h4 { font-size: 15.5px; color: #0f172a; margin-bottom: 4px; }
+    .section-card p { font-size: 12.5px; color: var(--text-muted); }
+
+    .mixed-options-box { display: none; margin-top: 10px; padding: 16px; background: #f8fafc; border: 1.5px solid #93c5fd; border-radius: 12px; }
+    .mixed-options-box.open { display: block; animation: fadeIn 0.2s ease; }
+
+    .draggable-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+    .draggable-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; cursor: grab; }
+    .draggable-item.dragging { opacity: 0.5; border-color: var(--primary); }
+
+    @media (max-width: 960px) {
+      .materials-split.has-viewer { grid-template-columns: 1fr; }
+      .pdf-viewer-panel { position: static; }
+    }
     @media (max-width: 768px) {
       .dashboard-layout { flex-direction: column; }
       .left-sidebar { width: 100%; min-width: 100%; min-height: auto; border-right: none; border-bottom: 2px solid #e2e8f0; }
@@ -132,7 +163,7 @@
 
     /* 4. ADMIN PANEL */
     .admin-outer { display: none; min-height: 100vh; padding: 24px 16px; justify-content: center; align-items: flex-start; }
-    .admin-wrapper { background: #ffffff; width: 100%; max-width: 860px; border-radius: 16px; box-shadow: 0 12px 32px rgba(37, 99, 235, 0.12); border: 1px solid #e2e8f0; overflow: hidden; }
+    .admin-wrapper { background: #ffffff; width: 100%; max-width: 920px; border-radius: 16px; box-shadow: 0 12px 32px rgba(37, 99, 235, 0.12); border: 1px solid #e2e8f0; overflow: hidden; }
     .admin-header { background: #eff6ff; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #bfdbfe; }
     .admin-tabs { display: flex; gap: 8px; padding: 16px 24px 12px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
     .wrong-card { border-left: 4px solid #dc2626; background: #fef2f2; padding: 14px; border-radius: 8px; margin-bottom: 10px; }
@@ -160,7 +191,7 @@
 
       <div class="guest-preview-box">
         <button type="button" class="guest-btn" onclick="enterGuestMode()">
-           Explore Portal as Guest (Preview Courses & Features)
+          Explore Portal as Guest (Preview Courses & Features)
         </button>
       </div>
 
@@ -191,7 +222,6 @@
               <label for="fullName">Name</label>
               <input type="text" id="fullName" placeholder="Name" required>
             </div>
-
             <div class="form-group">
               <label for="tradeCourse">Trade / Course</label>
               <input list="courseOptions" id="tradeCourse" placeholder="Select or type your trade course" required>
@@ -203,7 +233,6 @@
                 <option value="Computer Operation Level-5">
               </datalist>
             </div>
-
             <div class="form-row">
               <div class="form-group">
                 <label for="rollNumber">Roll Number</label>
@@ -214,94 +243,27 @@
                 <input type="text" id="batchName" placeholder="e.g. Batch-01">
               </div>
             </div>
-
             <div class="form-group">
               <label for="ttcDistrict">Technical Training Center</label>
               <input list="ttcOptions" id="ttcDistrict" placeholder="Select or type your Technical Training Center" required>
               <datalist id="ttcOptions">
                 <option value="Keraniganj Technical Training Center (KTTC), Dhaka">
-                <option value="Manikganj Technical Training Center (MTTC), Manikganj">
                 <option value="Bangladesh-Korea Technical Training Center (BKTTC), Dhaka">
-                <option value="Bangladesh-German Technical Training Center (BGTTC), Dhaka">
-                <option value="Sheikh Fazilatunnesa Mujib Mohila Technical Training Center (SFMMTTC), Dhaka">
-                <option value="Bangladesh Institute of Marine Technology (BIMT), Narayanganj">
-                <option value="Narayanganj Technical Training Center (NTTC), Narayanganj">
-                <option value="Narsingdi Technical Training Center (NTTC), Narsingdi">
-                <option value="Faridpur Technical Training Center (FTTC), Faridpur">
-                <option value="Institute of Marine Technology (IMT), Faridpur">
-                <option value="Institute of Marine Technology (IMT), Munshiganj">
-                <option value="Tangail Technical Training Center (TTTC), Tangail">
-                <option value="Kishoreganj Technical Training Center (KTTC), Kishoreganj">
-                <option value="Madaripur Technical Training Center (MTTC), Madaripur">
-                <option value="Shariatpur Technical Training Center (STTC), Shariatpur">
-                <option value="Gopalganj Technical Training Center (GTTC), Gopalganj">
-                <option value="Bangladesh-Korea Technical Training Center (BKTTC), Chattogram">
-                <option value="Chattogram Mohila Technical Training Center (CMTTC), Chattogram">
-                <option value="Cumilla Technical Training Center (CTTC), Cumilla">
-                <option value="Noakhali Technical Training Center (NTTC), Noakhali">
-                <option value="Lakshmipur Technical Training Center (LTTC), Lakshmipur">
-                <option value="Brahmanbaria Technical Training Center (BTTC), Brahmanbaria">
-                <option value="Institute of Marine Technology (IMT), Chandpur">
-                <option value="Rangamati Technical Training Center (RTTC), Rangamati">
-                <option value="Bandarban Technical Training Center (BTTC), Bandarban">
-                <option value="Khagrachari Technical Training Center (KTTC), Khagrachari">
                 <option value="Rajshahi Technical Training Center (RTTC), Rajshahi">
-                <option value="Rajshahi Mohila Technical Training Center (RMTTC), Rajshahi">
-                <option value="Bogura Technical Training Center (BTTC), Bogura">
-                <option value="Pabna Technical Training Center (PTTC), Pabna">
-                <option value="Natore Technical Training Center (NTTC), Natore">
-                <option value="Singra Technical Training Center (STTC), Natore">
-                <option value="Chapainawabganj Technical Training Center (CTTC), Chapainawabganj">
-                <option value="Naogaon Technical Training Center (NTTC), Naogaon">
-                <option value="Joypurhat Technical Training Center (JTTC), Joypurhat">
-                <option value="Institute of Marine Technology (IMT), Sirajganj">
+                <option value="Bangladesh-Korea Technical Training Center (BKTTC), Chattogram">
                 <option value="Khulna Technical Training Center (KTTC), Khulna">
-                <option value="Khulna Mohila Technical Training Center (KMTTC), Khulna">
-                <option value="Jashore Technical Training Center (JTTC), Jashore">
-                <option value="Kushtia Technical Training Center (KTTC), Kushtia">
-                <option value="Jhenaidah Technical Training Center (JTTC), Jhenaidah">
-                <option value="Meherpur Technical Training Center (MTTC), Meherpur">
-                <option value="Satkhira Technical Training Center (STTC), Satkhira">
-                <option value="Magura Technical Training Center (MTTC), Magura">
-                <option value="Narail Technical Training Center (NTTC), Narail">
-                <option value="Chuadanga Technical Training Center (CTTC), Chuadanga">
-                <option value="Institute of Marine Technology (IMT), Bagerhat">
-                <option value="Barishal Technical Training Center (BTTC), Barishal">
-                <option value="Barishal Mohila Technical Training Center (BMTTC), Barishal">
-                <option value="Patuakhali Technical Training Center (PTTC), Patuakhali">
-                <option value="Bhola Technical Training Center (BTTC), Bhola">
-                <option value="Barguna Technical Training Center (BTTC), Barguna">
-                <option value="Pirojpur Technical Training Center (PTTC), Pirojpur">
                 <option value="Sylhet Technical Training Center (STTC), Sylhet">
-                <option value="Sylhet Mohila Technical Training Center (SMTTC), Sylhet">
-                <option value="Moulvibazar Technical Training Center (MTTC), Moulvibazar">
-                <option value="Sunamganj Technical Training Center (STTC), Sunamganj">
-                <option value="Rangpur Technical Training Center (RTTC), Rangpur">
-                <option value="Dinajpur Technical Training Center (DTTC), Dinajpur">
-                <option value="Thakurgaon Technical Training Center (TTTC), Thakurgaon">
-                <option value="Lalmonirhat Technical Training Center (LTTC), Lalmonirhat">
-                <option value="Panchagarh Technical Training Center (PTTC), Panchagarh">
-                <option value="Gaibandha Technical Training Center (GTTC), Gaibandha">
-                <option value="Kurigram Technical Training Center (KTTC), Kurigram">
-                <option value="Nilphamari Technical Training Center (NTTC), Nilphamari">
-                <option value="Mymensingh Technical Training Center (MTTC), Mymensingh">
-                <option value="Jamalpur Technical Training Center (JTTC), Jamalpur">
-                <option value="Netrokona Technical Training Center (NTTC), Netrokona">
-                <option value="Sherpur Technical Training Center (STTC), Sherpur">
               </datalist>
             </div>
-
             <div class="form-group">
               <label for="studentEmail">Student Gmail</label>
               <input type="email" id="studentEmail" placeholder="example@gmail.com" required>
             </div>
-
             <div class="form-group">
               <label for="studentPassword">Password <span class="optional">(Create Account)</span></label>
               <input type="password" id="studentPassword" placeholder="Create a new password (min 6 characters)" required minlength="6">
               <span class="hint-text">* Create a new password for this website (do not use your Gmail password).</span>
             </div>
-
             <button type="submit" class="submit-btn" id="signupBtn">Create Account</button>
           </form>
           <div class="switch-link">Already have an account? <a onclick="switchTab('login')">Sign In</a></div>
@@ -371,22 +333,42 @@
         <p>Select <strong>Study Materials</strong>, <strong>Practice Exam</strong>, or any option from the left menu to begin your preparation.</p>
       </div>
 
+      <!-- STUDY MATERIALS -->
       <div class="dash-panel" id="panelNotes">
         <div class="content-header">
-          <h2>Study Materials & PDF Notes</h2>
-          <p id="notesSubHeader">Lecture sheets and guides for your trade</p>
+          <h2>Study Materials & Resource Hub</h2>
+          <p id="notesSubHeader">Modules, Question Banks & PDF Notes for your trade</p>
         </div>
-        <div id="materialsContainer"><p style="color:#64748b;">Loading study materials...</p></div>
+
+        <div class="section-grid" id="materialSectionsGrid"></div>
+
+        <div id="subSectionFilterBar" style="display:none; margin-bottom:14px; gap:8px; flex-wrap:wrap;"></div>
+
+        <div class="materials-split" id="materialsSplitLayout">
+          <div id="materialsContainer"><p style="color:#64748b;">Loading study materials...</p></div>
+          <div class="pdf-viewer-panel" id="pdfViewerPanel">
+            <div class="pdf-viewer-head">
+              <h4 id="pdfViewerTitle">PDF Preview</h4>
+              <div class="btn-group">
+                <a id="pdfViewerDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" class="secondary-btn" style="padding:6px 10px; font-size:12px;">Download File</a>
+                <button type="button" class="ghost-btn" onclick="closePdfViewer()">✕ Close</button>
+              </div>
+            </div>
+            <iframe id="pdfViewerFrame" class="pdf-frame" src="" title="PDF Viewer"></iframe>
+          </div>
+        </div>
       </div>
 
+      <!-- PRACTICE EXAM -->
       <div class="dash-panel" id="panelQuiz">
         <div class="content-header">
           <h2>Practice Exam & Chapters</h2>
-          <p>Select a chapter below or take the All Mixed Chapters test</p>
+          <p>Chapters are shown in your custom Admin order</p>
         </div>
         <div id="chaptersContainer"><p style="color:#64748b;">Loading chapters...</p></div>
       </div>
 
+      <!-- WRONG ANSWERS -->
       <div class="dash-panel" id="panelWrong">
         <div class="content-header">
           <h2>Revise Your Wrong Answers</h2>
@@ -395,38 +377,39 @@
         <div id="wrongAnswersContainer"><p style="color:#64748b;">Loading wrong answers...</p></div>
       </div>
 
+      <!-- MY SCORE -->
       <div class="dash-panel" id="panelResults">
         <div class="content-header">
           <h2>My Exam Scores</h2>
-          <p>Your complete practice exam history</p>
+          <p>Private to your account — only you and Admin can view this</p>
         </div>
         <div id="studentResultsContainer"><p style="color:#64748b;">Loading your scores...</p></div>
       </div>
 
+      <!-- LEADERBOARD -->
       <div class="dash-panel" id="panelLeaderboard">
         <div class="content-header">
           <h2>Course Leaderboard</h2>
-          <p>Top performers in your trade</p>
+          <p>Ranked dynamically by score/percentage (faster time breaks ties)</p>
         </div>
         <div id="leaderboardContainer"><p style="color:#64748b;">Loading leaderboard...</p></div>
       </div>
     </main>
   </div>
+
   <!-- 3. FULL-SCREEN EXAM VIEW -->
   <div class="exam-fullscreen-page" id="examFullscreenPage">
     <div class="exam-topbar">
       <button type="button" class="back-arrow-btn" onclick="exitFullScreenExam()">← Back</button>
-
       <div class="exam-title-center">
         <h3 id="examHeaderTitle">Chapter Practice Exam</h3>
         <span id="examHeaderSub">Select your preferred time and answer all MCQs</span>
       </div>
-
       <div class="custom-timer-box">
-        <label for="customMinutesInput">Set Your Time (min):</label>
-        <input type="number" id="customMinutesInput" min="1" max="180" value="10">
+        <label for="customMinutesInput">Set Time (min):</label>
+        <input type="number" id="customMinutesInput" min="1" max="360" value="20">
         <button type="button" class="timer-set-btn" id="applyTimeBtn" onclick="applyCustomTimer()">Set</button>
-        <span class="live-clock" id="liveExamTimer">10:00</span>
+        <span class="live-clock" id="liveExamTimer">20:00</span>
       </div>
     </div>
 
@@ -450,23 +433,62 @@
       <div class="admin-header">
         <div>
           <h2>Admin Control Panel</h2>
-          <p style="font-size:13px; color:#475569;">Add Study Materials, Chapter-wise MCQs & View Results</p>
+          <p style="font-size:13px; color:#475569;">Manage Sections, Materials, Question Banks, Drag-Drop Chapters & Results</p>
         </div>
         <button type="button" class="logout-side-btn" style="width:auto;" onclick="closeAdminDashboard()">← Back to Dashboard</button>
       </div>
 
       <div class="admin-tabs">
-        <button type="button" class="side-nav-btn active" style="width:auto;" id="admTabMaterial" onclick="switchAdminTab('material')">+ Add PDF Material</button>
+        <button type="button" class="side-nav-btn active" style="width:auto;" id="admTabSections" onclick="switchAdminTab('sections')">+ Sections & Banks</button>
+        <button type="button" class="side-nav-btn" style="width:auto;" id="admTabMaterial" onclick="switchAdminTab('material')">+ Add PDF Material</button>
         <button type="button" class="side-nav-btn" style="width:auto;" id="admTabQuestion" onclick="switchAdminTab('question')">+ Add MCQ Question</button>
+        <button type="button" class="side-nav-btn" style="width:auto;" id="admTabOrder" onclick="switchAdminTab('order')">⇅ Drag-Drop Chapters</button>
         <button type="button" class="side-nav-btn" style="width:auto;" id="admTabScores" onclick="switchAdminTab('scores')">📊 All Student Results</button>
       </div>
 
       <div class="dash-body" style="padding:24px;">
-        <div class="dash-panel active" id="admPanelMaterial">
-          <form id="addMaterialForm">
+        <!-- ADD CUSTOM SECTION / BANK -->
+        <div class="dash-panel active" id="admPanelSections">
+          <form id="addSectionForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Target Course</label>
+                <input list="courseOptions" id="secCourse" placeholder="e.g. Computer Operation Level-2" required>
+              </div>
+              <div class="form-group">
+                <label>Section / Bank Name</label>
+                <input type="text" id="secName" placeholder="e.g. Written Question Bank / Viva Guide" required>
+              </div>
+            </div>
             <div class="form-group">
-              <label>Target Course</label>
-              <input list="courseOptions" id="matCourse" placeholder="e.g. Computer Operation Level-2" required>
+              <label>Sub-categories (comma separated, optional)</label>
+              <input type="text" id="secSubs" placeholder="e.g. Chapter-wise Bank, Combined Bank">
+            </div>
+            <button type="submit" class="submit-btn" id="saveSecBtn">Save Study Section</button>
+          </form>
+        </div>
+
+        <!-- ADD PDF MATERIAL -->
+        <div class="dash-panel" id="admPanelMaterial">
+          <form id="addMaterialForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Target Course</label>
+                <input list="courseOptions" id="matCourse" placeholder="e.g. Computer Operation Level-2" required>
+              </div>
+              <div class="form-group">
+                <label>Main Section</label>
+                <input list="sectionSuggestions" id="matSection" value="Modules" required>
+                <datalist id="sectionSuggestions">
+                  <option value="Modules">
+                  <option value="MCQ Question Bank">
+                  <option value="Written Question Bank">
+                </datalist>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Sub-category / Chapter (Optional)</label>
+              <input type="text" id="matSubCategory" placeholder="e.g. Chapter-wise Bank or Combined Bank">
             </div>
             <div class="form-group">
               <label>Note / Sheet Title</label>
@@ -480,6 +502,7 @@
           </form>
         </div>
 
+        <!-- ADD MCQ -->
         <div class="dash-panel" id="admPanelQuestion">
           <form id="addQuestionForm">
             <div class="form-row">
@@ -524,6 +547,14 @@
           </form>
         </div>
 
+        <!-- DRAG AND DROP CHAPTER ORDER -->
+        <div class="dash-panel" id="admPanelOrder">
+          <p style="font-size:13.5px; color:#475569; margin-bottom:8px;">Drag chapters up/down with your mouse to reorder how students see them in Practice Exam.</p>
+          <div class="draggable-list" id="adminChapterOrderList"></div>
+          <button type="button" class="submit-btn" id="saveChapterOrderBtn" onclick="window.saveChapterOrder()">Save Chapter Order</button>
+        </div>
+
+        <!-- ALL RESULTS -->
         <div class="dash-panel" id="admPanelScores">
           <div id="allResultsTable">Loading student scores...</div>
         </div>
@@ -539,11 +570,20 @@
     let isAdminUser = false;
     let currentStudentProfile = null;
     let allCourseQuestions = [];
+    let orderedChapters = [];
     let activeExamQuestions = [];
     let activeChapterName = "";
+    let activeExamMode = "chapter"; // 'chapter' | 'mixed_set' | 'mixed_all'
+    let activeMixedIds = [];
     let timerInterval = null;
     let examStartTime = 0;
     let examSubmitted = false;
+
+    let courseSections = [];
+    let courseMaterials = [];
+    let activeSectionName = "Modules";
+    let activeSubFilter = "ALL";
+    let seenMixedQuestionIds = new Set();
 
     function switchTab(tab) {
       document.getElementById('statusMessage').style.display = 'none';
@@ -582,14 +622,56 @@
 
     function switchAdminTab(tab) {
       document.getElementById('adminStatusMsg').style.display = 'none';
-      ['material', 'question', 'scores'].forEach(t => {
+      ['sections', 'material', 'question', 'order', 'scores'].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         document.getElementById('admTab' + cap).classList.toggle('active', t === tab);
         document.getElementById('admPanel' + cap).classList.toggle('active', t === tab);
       });
-      if (tab === 'scores' && window.loadAllResultsForAdmin) {
-        window.loadAllResultsForAdmin();
+      if (tab === 'order' && window.renderAdminChapterOrder) window.renderAdminChapterOrder();
+      if (tab === 'scores' && window.loadAllResultsForAdmin) window.loadAllResultsForAdmin();
+    }
+
+    function extractDriveFileId(url) {
+      if (!url) return null;
+      const m1 = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1) return m1[1];
+      const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2) return m2[1];
+      return null;
+    }
+
+    function getDrivePreviewUrl(url) {
+      const id = extractDriveFileId(url);
+      return id ? `https://drive.google.com/file/d/${id}/preview` : url;
+    }
+
+    function getDriveDownloadUrl(url) {
+      const id = extractDriveFileId(url);
+      return id ? `https://drive.google.com/uc?export=download&id=${id}` : url;
+    }
+
+    function openPdfInViewer(title, rawUrl) {
+      if (isGuest) {
+        alert("Please Sign In to open PDF notes!");
+        return;
       }
+      const panel = document.getElementById('pdfViewerPanel');
+      const split = document.getElementById('materialsSplitLayout');
+      document.getElementById('pdfViewerTitle').innerText = title;
+      document.getElementById('pdfViewerFrame').src = getDrivePreviewUrl(rawUrl);
+      document.getElementById('pdfViewerDownloadBtn').href = getDriveDownloadUrl(rawUrl);
+      panel.classList.add('open');
+      split.classList.add('has-viewer');
+    }
+
+    function closePdfViewer() {
+      document.getElementById('pdfViewerPanel').classList.remove('open');
+      document.getElementById('materialsSplitLayout').classList.remove('has-viewer');
+      document.getElementById('pdfViewerFrame').src = "";
+    }
+
+    function toggleMixedOptions() {
+      document.getElementById('mixedOptionsBox').classList.toggle('open');
     }
 
     function enterGuestMode() {
@@ -612,14 +694,12 @@
       document.getElementById('logoutBtn').innerText = "Exit Preview";
 
       resetDashboardToWelcome();
-
       const lockedMsg = "<p style='color:#dc2626;'>Please Sign In to access this section.</p>";
       document.getElementById('studentResultsContainer').innerHTML = lockedMsg;
       document.getElementById('leaderboardContainer').innerHTML = lockedMsg;
       document.getElementById('wrongAnswersContainer').innerHTML = lockedMsg;
 
-      const defaultCourse = document.getElementById('previewCourseSelect').value;
-      if (window.loadCourseContent) window.loadCourseContent(defaultCourse);
+      if (window.loadCourseContent) window.loadCourseContent(document.getElementById('previewCourseSelect').value);
     }
 
     function exitGuestMode(targetTab = 'login') {
@@ -632,17 +712,15 @@
 
     function handleLogoutClick() {
       clearInterval(timerInterval);
-      if (isGuest) {
-        exitGuestMode('login');
-      } else if (window.firebaseSignOutUser) {
-        window.firebaseSignOutUser();
-      }
+      if (isGuest) exitGuestMode('login');
+      else if (window.firebaseSignOutUser) window.firebaseSignOutUser();
     }
 
     function openAdminDashboard() {
       if (!isAdminUser) return;
       document.getElementById('dashboardLayout').style.display = 'none';
       document.getElementById('adminOuter').style.display = 'flex';
+      if (window.renderAdminChapterOrder) window.renderAdminChapterOrder();
     }
 
     async function closeAdminDashboard() {
@@ -657,22 +735,18 @@
       clearInterval(timerInterval);
       let secondsLeft = Math.max(1, Math.floor(minutes)) * 60;
       examStartTime = Date.now();
-
       function updateDisplay() {
         const mins = Math.floor(secondsLeft / 60);
         const secs = secondsLeft % 60;
         document.getElementById('liveExamTimer').innerText = mins + ":" + (secs < 10 ? "0" : "") + secs;
       }
       updateDisplay();
-
       timerInterval = setInterval(() => {
         secondsLeft--;
         updateDisplay();
         if (secondsLeft <= 0) {
           clearInterval(timerInterval);
-          if (!examSubmitted) {
-            document.getElementById('fullExamForm').requestSubmit();
-          }
+          if (!examSubmitted) document.getElementById('fullExamForm').requestSubmit();
         }
       }, 1000);
     }
@@ -680,10 +754,7 @@
     function applyCustomTimer() {
       if (examSubmitted) return;
       const mins = parseInt(document.getElementById('customMinutesInput').value, 10);
-      if (!mins || mins < 1) {
-        alert("Please enter at least 1 minute.");
-        return;
-      }
+      if (!mins || mins < 1) return alert("Please enter at least 1 minute.");
       startCountdown(mins);
     }
 
@@ -696,7 +767,6 @@
     const loginEmailInput = document.getElementById('loginEmail');
     const loginPasswordInput = document.getElementById('loginPassword');
     const loginSubmitBtn = document.getElementById('loginBtn');
-
     function checkLoginInputs() {
       loginSubmitBtn.disabled = !(loginEmailInput.value.trim().length > 0 && loginPasswordInput.value.trim().length > 0);
     }
@@ -735,36 +805,115 @@
       box.innerText = msg;
     }
 
+    function renderMaterialSections() {
+      const defaults = [
+        { name: "Modules", subCategories: [] },
+        { name: "MCQ Question Bank", subCategories: ["Chapter-wise Bank", "Combined Bank"] },
+        { name: "Written Question Bank", subCategories: ["Chapter-wise Bank", "Combined Bank"] }
+      ];
+      const merged = [...defaults];
+      courseSections.forEach(sec => {
+        if (!merged.some(m => m.name.toLowerCase() === sec.name.toLowerCase())) {
+          merged.push(sec);
+        }
+      });
+
+      const grid = document.getElementById('materialSectionsGrid');
+      grid.innerHTML = merged.map(sec => {
+        const count = courseMaterials.filter(m => (m.section || "Modules") === sec.name).length;
+        const activeClass = activeSectionName === sec.name ? "active" : "";
+        return `<div class="section-card ${activeClass}" onclick="window.selectMaterialSection('${sec.name.replace(/'/g, "\\'")}')">
+          <h4>${sec.name}</h4>
+          <p>${count} item(s)</p>
+        </div>`;
+      }).join('');
+
+      const currentSec = merged.find(s => s.name === activeSectionName) || defaults[0];
+      const filterBar = document.getElementById('subSectionFilterBar');
+      const subs = currentSec.subCategories || [];
+      if (subs.length > 0) {
+        filterBar.style.display = 'flex';
+        filterBar.innerHTML = `<button type="button" class="ghost-btn" onclick="window.setSubFilter('ALL')">All</button>` +
+          subs.map(s => `<button type="button" class="ghost-btn" onclick="window.setSubFilter('${s.replace(/'/g, "\\'")}')">${s}</button>`).join('');
+      } else {
+        filterBar.style.display = 'none';
+      }
+
+      renderMaterialsList();
+    }
+
+    function renderMaterialsList() {
+      const container = document.getElementById('materialsContainer');
+      const items = courseMaterials.filter(m => {
+        const secMatch = (m.section || "Modules") === activeSectionName;
+        const subMatch = activeSubFilter === "ALL" || (m.subCategory || "") === activeSubFilter;
+        return secMatch && subMatch;
+      });
+
+      if (items.length === 0) {
+        container.innerHTML = `<p style="color:#64748b;">No items in <strong>${activeSectionName}</strong> yet.</p>`;
+        return;
+      }
+
+      container.innerHTML = items.map(m => {
+        const safeTitle = (m.title || "PDF").replace(/'/g, "\\'");
+        const safeLink = (m.link || "").replace(/'/g, "\\'");
+        const dlLink = getDriveDownloadUrl(m.link);
+        const btns = isGuest
+          ? `<button type="button" class="action-btn" style="background:#64748b;" onclick="alert('Please Sign In to open PDF notes!')">🔒 Sign In to View</button>`
+          : `<div class="btn-group">
+               <button type="button" class="action-btn" onclick="openPdfInViewer('${safeTitle}', '${safeLink}')">Open File</button>
+               <a href="${dlLink}" target="_blank" rel="noopener noreferrer" class="secondary-btn">Download File</a>
+             </div>`;
+        return `<div class="list-card">
+          <div>
+            <h4>${m.title}</h4>
+            <span>${m.section || "Modules"}${m.subCategory ? " • " + m.subCategory : ""}</span>
+          </div>
+          ${btns}
+        </div>`;
+      }).join('');
+    }
+
+    window.selectMaterialSection = (secName) => {
+      activeSectionName = secName;
+      activeSubFilter = "ALL";
+      closePdfViewer();
+      renderMaterialSections();
+    };
+
+    window.setSubFilter = (sub) => {
+      activeSubFilter = sub;
+      renderMaterialsList();
+    };
+
+    async function loadMixedProgress(uid, courseName) {
+      seenMixedQuestionIds = new Set();
+      if (!uid) return;
+      const docId = `${uid}_${courseName.replace(/[^a-zA-Z0-9]/g, "_")}`;
+      const snap = await getDoc(doc(db, "students", uid, "mixed_progress", docId));
+      if (snap.exists() && Array.isArray(snap.data().seenIds)) {
+        seenMixedQuestionIds = new Set(snap.data().seenIds);
+      }
+    }
+
     window.loadCourseContent = async (courseName) => {
-      const matContainer = document.getElementById('materialsContainer');
       const chapContainer = document.getElementById('chaptersContainer');
-      document.getElementById('notesSubHeader').innerText = "Study materials & PDF notes for " + courseName;
-      matContainer.innerHTML = "<p style='color:#64748b;'>Loading materials...</p>";
-      chapContainer.innerHTML = "<p style='color:#64748b;'>Loading chapters...</p>";
+      document.getElementById('notesSubHeader').innerText = "Modules, Question Banks & PDF notes for " + courseName;
 
       try {
-        const matQuery = query(collection(db, "study_materials"), where("course", "==", courseName));
-        const matSnap = await getDocs(matQuery);
+        const secSnap = await getDocs(query(collection(db, "study_sections"), where("course", "==", courseName)));
+        courseSections = [];
+        secSnap.forEach(d => courseSections.push(d.data()));
 
-        if (matSnap.empty) {
-          matContainer.innerHTML = '<p style="color:#64748b;">No study materials added for <strong>' + courseName + '</strong> yet.</p>';
-        } else {
-          let html = "";
-          matSnap.forEach(docItem => {
-            const m = docItem.data();
-            const btnHtml = isGuest
-              ? '<button class="action-btn" style="background:#64748b;" onclick="alert(\'Please Sign In to open PDF notes!\')">🔒 Sign In to View</button>'
-              : '<a href="' + m.link + '" target="_blank" class="action-btn">Open PDF</a>';
-            html += '<div class="list-card"><div><h4>' + m.title + '</h4><span>Course: ' + m.course + '</span></div>' + btnHtml + '</div>';
-          });
-          matContainer.innerHTML = html;
-        }
+        const matSnap = await getDocs(query(collection(db, "study_materials"), where("course", "==", courseName)));
+        courseMaterials = [];
+        matSnap.forEach(d => courseMaterials.push({ id: d.id, ...d.data() }));
+        renderMaterialSections();
 
-        const qQuery = query(collection(db, "questions"), where("course", "==", courseName));
-        const qSnap = await getDocs(qQuery);
+        const qSnap = await getDocs(query(collection(db, "questions"), where("course", "==", courseName)));
         allCourseQuestions = [];
         const chapterMap = {};
-
         qSnap.forEach(d => {
           const data = { id: d.id, ...d.data() };
           allCourseQuestions.push(data);
@@ -773,48 +922,116 @@
           chapterMap[chName].push(data);
         });
 
+        const orderDoc = await getDoc(doc(db, "chapter_orders", courseName.replace(/[^a-zA-Z0-9]/g, "_")));
+        const savedOrder = orderDoc.exists() && Array.isArray(orderDoc.data().order) ? orderDoc.data().order : [];
+        const allChNames = Object.keys(chapterMap);
+        orderedChapters = [
+          ...savedOrder.filter(ch => allChNames.includes(ch)),
+          ...allChNames.filter(ch => !savedOrder.includes(ch))
+        ];
+
+        if (currentStudentProfile) {
+          await loadMixedProgress(currentStudentProfile.uid, courseName);
+        }
+
         if (allCourseQuestions.length === 0) {
-          chapContainer.innerHTML = '<p style="color:#64748b;">No practice chapters or questions added for <strong>' + courseName + '</strong> yet.</p>';
+          chapContainer.innerHTML = `<p style="color:#64748b;">No practice chapters or questions added for <strong>${courseName}</strong> yet.</p>`;
         } else {
-          let chapHtml = "";
-          Object.keys(chapterMap).forEach(ch => {
-            const count = chapterMap[ch].length;
+          let html = orderedChapters.map(ch => {
             const safeCh = ch.replace(/'/g, "\\'");
-            chapHtml += '<div class="list-card"><div><h4>📖 ' + ch + '</h4><span>Total Questions: ' + count + ' MCQs</span></div><button type="button" class="action-btn" onclick="openFullScreenExam(\'' + safeCh + '\')">Start Chapter Exam</button></div>';
-          });
+            return `<div class="list-card">
+              <div><h4>📖 ${ch}</h4><span>Total Questions: ${chapterMap[ch].length} MCQs</span></div>
+              <button type="button" class="action-btn" onclick="openFullScreenExam('${safeCh}')">Start Chapter Exam</button>
+            </div>`;
+          }).join('');
 
-          chapHtml += '<div class="list-card" style="border-color:#93c5fd; background:#eff6ff;"><div><h4>🔀 All Mixed Chapters (Full Model Test)</h4><span>Combined Practice from All Chapters (' + allCourseQuestions.length + ' MCQs)</span></div><button type="button" class="action-btn" onclick="openFullScreenExam(\'ALL_MIXED\')">Start Mixed Exam</button></div>';
-          chapContainer.innerHTML = chapHtml;
+          const remaining = allCourseQuestions.filter(q => !seenMixedQuestionIds.has(q.id)).length;
+          html += `
+            <div class="list-card" style="border-color:#93c5fd; background:#eff6ff;">
+              <div>
+                <h4>🔀 All Mixed Chapters (Model Test)</h4>
+                <span>Total Bank: ${allCourseQuestions.length} MCQs • Unseen Remaining: ${remaining} MCQs</span>
+              </div>
+              <button type="button" class="action-btn" onclick="toggleMixedOptions()">Choose Test Mode</button>
+            </div>
+            <div class="mixed-options-box" id="mixedOptionsBox">
+              <div class="list-card" style="margin-bottom:10px;">
+                <div>
+                  <h4>Set Test (20 MCQs • Default 20 Min)</h4>
+                  <span>Auto-mixed from all chapters, avoids previously seen questions until bank finishes</span>
+                </div>
+                <button type="button" class="action-btn" onclick="openMixedExam('set', 20)">Start 20-MCQ Test</button>
+              </div>
+              <div class="list-card" style="margin-bottom:0;">
+                <div>
+                  <h4>Full Bank Test (All ${allCourseQuestions.length} MCQs)</h4>
+                  <span>Set your own custom timer and attempt all questions in one session</span>
+                </div>
+                <button type="button" class="secondary-btn" onclick="openMixedExam('all', ${allCourseQuestions.length})">Start Full Test</button>
+              </div>
+            </div>
+          `;
+          chapContainer.innerHTML = html;
         }
 
-        if (!isGuest) {
-          await loadLeaderboard(courseName);
-        }
+        if (!isGuest) await loadLeaderboard(courseName);
       } catch (err) {
-        matContainer.innerHTML = '<p style="color:#dc2626;">Error: ' + err.message + '</p>';
+        document.getElementById('materialsContainer').innerHTML = '<p style="color:#dc2626;">Error: ' + err.message + '</p>';
       }
     };
 
-    window.openFullScreenExam = (chapterFilter) => {
-      if (isGuest) {
-        alert("Guest Preview Mode: Please Sign In or Create an Account to take practice exams.");
-        exitGuestMode('signup');
+    window.renderAdminChapterOrder = () => {
+      const listEl = document.getElementById('adminChapterOrderList');
+      if (!orderedChapters.length) {
+        listEl.innerHTML = "<p style='color:#64748b;'>No chapters found for this course yet.</p>";
         return;
       }
+      listEl.innerHTML = orderedChapters.map((ch, idx) =>
+        `<div class="draggable-item" draggable="true" data-ch="${ch}">
+          <span><strong>#${idx + 1}</strong> — ${ch}</span>
+          <span>☰ Drag</span>
+        </div>`
+      ).join('');
 
-      examSubmitted = false;
-      activeChapterName = chapterFilter === "ALL_MIXED" ? "All Mixed Chapters" : chapterFilter;
+      let draggedEl = null;
+      listEl.querySelectorAll('.draggable-item').forEach(item => {
+        item.addEventListener('dragstart', () => { draggedEl = item; item.classList.add('dragging'); });
+        item.addEventListener('dragend', () => { draggedEl = null; item.classList.remove('dragging'); });
+        item.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (draggedEl && draggedEl !== item) {
+            const rect = item.getBoundingClientRect();
+            const next = (e.clientY - rect.top) / (rect.bottom - rect.top) > 0.5;
+            listEl.insertBefore(draggedEl, next ? item.nextSibling : item);
+          }
+        });
+      });
+    };
 
-      if (chapterFilter === "ALL_MIXED") {
-        activeExamQuestions = [...allCourseQuestions].sort(() => Math.random() - 0.5);
-      } else {
-        activeExamQuestions = allCourseQuestions.filter(q => (q.chapter ? q.chapter.trim() : "General Chapter") === chapterFilter);
+    window.saveChapterOrder = async () => {
+      if (!currentStudentProfile) return;
+      const newOrder = [...document.querySelectorAll('#adminChapterOrderList .draggable-item')].map(el => el.dataset.ch);
+      const docId = currentStudentProfile.tradeCourse.replace(/[^a-zA-Z0-9]/g, "_");
+      try {
+        await setDoc(doc(db, "chapter_orders", docId), { course: currentStudentProfile.tradeCourse, order: newOrder });
+        orderedChapters = newOrder;
+        showStatus("Chapter order saved!", false, 'adminStatusMsg');
+      } catch (err) {
+        showStatus("Error: " + err.message, true, 'adminStatusMsg');
       }
+    };
+
+    function launchExamUI(title, subtitle, questions, defaultMinutes, mode, mixedIds = []) {
+      examSubmitted = false;
+      activeChapterName = title;
+      activeExamQuestions = questions;
+      activeExamMode = mode;
+      activeMixedIds = mixedIds;
 
       document.getElementById('dashboardLayout').style.display = 'none';
       document.getElementById('examFullscreenPage').style.display = 'block';
-      document.getElementById('examHeaderTitle').innerText = activeChapterName + " (" + currentStudentProfile.tradeCourse + ")";
-      document.getElementById('examHeaderSub').innerText = "Total Questions: " + activeExamQuestions.length + " MCQs";
+      document.getElementById('examHeaderTitle').innerText = title + " (" + currentStudentProfile.tradeCourse + ")";
+      document.getElementById('examHeaderSub').innerText = subtitle;
       document.getElementById('examSummaryDivider').style.display = 'none';
 
       const submitBtn = document.getElementById('submitFullExamBtn');
@@ -824,26 +1041,47 @@
 
       document.getElementById('customMinutesInput').disabled = false;
       document.getElementById('applyTimeBtn').disabled = false;
+      document.getElementById('customMinutesInput').value = defaultMinutes;
 
       const qList = document.getElementById('fullQuestionsList');
-      qList.innerHTML = "";
+      qList.innerHTML = questions.map((q, idx) => `
+        <div class="mcq-card" id="mcqCard_${idx}">
+          <p class="q-title">${idx + 1}. ${q.question}</p>
+          <label class="mcq-option" id="lbl_${idx}_A"><input type="radio" name="q_${idx}" value="A"> A) ${q.optA}</label>
+          <label class="mcq-option" id="lbl_${idx}_B"><input type="radio" name="q_${idx}" value="B"> B) ${q.optB}</label>
+          <label class="mcq-option" id="lbl_${idx}_C"><input type="radio" name="q_${idx}" value="C"> C) ${q.optC}</label>
+          <label class="mcq-option" id="lbl_${idx}_D"><input type="radio" name="q_${idx}" value="D"> D) ${q.optD}</label>
+          <div id="feedback_${idx}"></div>
+        </div>
+      `).join('');
 
-      activeExamQuestions.forEach((q, idx) => {
-        qList.innerHTML +=
-          '<div class="mcq-card" id="mcqCard_' + idx + '">' +
-            '<p class="q-title">' + (idx + 1) + '. ' + q.question + '</p>' +
-            '<label class="mcq-option" id="lbl_' + idx + '_A"><input type="radio" name="q_' + idx + '" value="A"> A) ' + q.optA + '</label>' +
-            '<label class="mcq-option" id="lbl_' + idx + '_B"><input type="radio" name="q_' + idx + '" value="B"> B) ' + q.optB + '</label>' +
-            '<label class="mcq-option" id="lbl_' + idx + '_C"><input type="radio" name="q_' + idx + '" value="C"> C) ' + q.optC + '</label>' +
-            '<label class="mcq-option" id="lbl_' + idx + '_D"><input type="radio" name="q_' + idx + '" value="D"> D) ' + q.optD + '</label>' +
-            '<div id="feedback_' + idx + '"></div>' +
-          '</div>';
-      });
-
-      const defaultMins = Math.max(1, activeExamQuestions.length);
-      document.getElementById('customMinutesInput').value = defaultMins;
-      startCountdown(defaultMins);
+      startCountdown(defaultMinutes);
       window.scrollTo(0, 0);
+    }
+
+    window.openFullScreenExam = (chapterFilter) => {
+      if (isGuest) { alert("Please Sign In to take exams."); exitGuestMode('signup'); return; }
+      const qs = allCourseQuestions.filter(q => (q.chapter ? q.chapter.trim() : "General Chapter") === chapterFilter);
+      launchExamUI(chapterFilter, `Total Questions: ${qs.length} MCQs`, qs, Math.max(1, qs.length), "chapter");
+    };
+
+    window.openMixedExam = (mode, count) => {
+      if (isGuest) { alert("Please Sign In to take exams."); exitGuestMode('signup'); return; }
+      let pool = [...allCourseQuestions];
+      if (mode === "set") {
+        let unseen = pool.filter(q => !seenMixedQuestionIds.has(q.id));
+        if (unseen.length === 0) {
+          seenMixedQuestionIds.clear();
+          unseen = [...pool];
+          alert("All questions in the bank were completed! Starting a fresh cycle.");
+        }
+        const selected = unseen.sort(() => Math.random() - 0.5).slice(0, count);
+        launchExamUI("Mixed Chapters Set", `Questions in this set: ${selected.length} MCQs`, selected, 20, "mixed_set", selected.map(s => s.id));
+      } else {
+        const selected = pool.sort(() => Math.random() - 0.5);
+        const mins = Math.max(20, selected.length);
+        launchExamUI("All Mixed Chapters (Full Bank)", `Total Questions: ${selected.length} MCQs`, selected, mins, "mixed_all", []);
+      }
     };
 
     document.getElementById('fullExamForm').addEventListener('submit', async (e) => {
@@ -864,7 +1102,6 @@
         const selected = document.querySelector('input[name="q_' + idx + '"]:checked');
         const chosenVal = selected ? selected.value : "None";
         const optMap = { A: q.optA, B: q.optB, C: q.optC, D: q.optD };
-
         document.querySelectorAll('input[name="q_' + idx + '"]').forEach(inp => inp.disabled = true);
 
         const correctLabel = document.getElementById('lbl_' + idx + '_' + q.correct);
@@ -880,7 +1117,7 @@
             if (wrongLabel) wrongLabel.classList.add('opt-wrong');
           }
           if (correctLabel) correctLabel.classList.add('opt-correct');
-          feedbackDiv.innerHTML = '<div class="answer-feedback feedback-wrong">✖ Your answer is incorrect. The correct answer is: ' + q.correct + ') ' + optMap[q.correct] + '</div>';
+          feedbackDiv.innerHTML = '<div class="answer-feedback feedback-wrong">✖ Incorrect. Correct answer: ' + q.correct + ') ' + optMap[q.correct] + '</div>';
 
           if (currentStudentProfile) {
             await setDoc(doc(db, "students", currentStudentProfile.uid, "wrong", q.id), {
@@ -894,13 +1131,21 @@
       }
 
       const total = activeExamQuestions.length;
-      const percentage = Math.round((score / total) * 100);
-
+      const percentage = total ? Math.round((score / total) * 100) : 0;
       const summaryBox = document.getElementById('examSummaryDivider');
       summaryBox.style.display = 'block';
-      document.getElementById('examSummaryScoreText').innerText = "Score: " + score + " out of " + total + " (" + percentage + "%)  |  Time Taken: " + elapsedSeconds + " seconds";
+      document.getElementById('examSummaryScoreText').innerText = `Score: ${score} out of ${total} (${percentage}%) | Time Taken: ${elapsedSeconds} seconds`;
 
       if (currentStudentProfile) {
+        if (activeExamMode === "mixed_set" && activeMixedIds.length) {
+          activeMixedIds.forEach(id => seenMixedQuestionIds.add(id));
+          const progId = `${currentStudentProfile.uid}_${currentStudentProfile.tradeCourse.replace(/[^a-zA-Z0-9]/g, "_")}`;
+          await setDoc(doc(db, "students", currentStudentProfile.uid, "mixed_progress", progId), {
+            course: currentStudentProfile.tradeCourse,
+            seenIds: [...seenMixedQuestionIds]
+          });
+        }
+
         await addDoc(collection(db, "exam_results"), {
           uid: currentStudentProfile.uid,
           name: currentStudentProfile.name,
@@ -908,9 +1153,7 @@
           districtTTC: currentStudentProfile.districtTTC,
           course: currentStudentProfile.tradeCourse,
           chapter: activeChapterName,
-          score: score,
-          total: total,
-          percentage: percentage,
+          score, total, percentage,
           seconds: elapsedSeconds,
           submittedAt: new Date().toLocaleString()
         });
@@ -919,9 +1162,7 @@
         try {
           await setDoc(doc(db, "leaderboard", boardId, "scores", currentStudentProfile.uid), {
             name: currentStudentProfile.name,
-            score: score,
-            total: total,
-            percentage: percentage,
+            score, total, percentage,
             seconds: elapsedSeconds
           });
         } catch (lbErr) {
@@ -942,19 +1183,17 @@
       try {
         const snap = await getDocs(collection(db, "leaderboard", boardId, "scores"));
         if (snap.empty) {
-          box.innerHTML = "<p style='color:#64748b;'>No scores on the leaderboard yet. Be the first to take the exam!</p>";
+          box.innerHTML = "<p style='color:#64748b;'>No scores on the leaderboard yet.</p>";
           return;
         }
-        let list = [];
+        const list = [];
         snap.forEach(d => list.push(d.data()));
-        list.sort((a, b) => b.percentage - a.percentage || a.seconds - b.seconds);
+        list.sort((a, b) => b.score - a.score || b.percentage - a.percentage || a.seconds - b.seconds);
 
-        let rows = "";
-        list.forEach((item, index) => {
-          const rowClass = index === 0 ? "rank-1" : "";
-          rows += '<tr class="' + rowClass + '"><td>#' + (index + 1) + '</td><td>' + item.name + '</td><td><strong>' + item.score + '/' + item.total + '</strong> (' + item.percentage + '%)</td><td>' + item.seconds + 's</td></tr>';
-        });
-        box.innerHTML = '<table><thead><tr><th>Rank</th><th>Student Name</th><th>Score</th><th>Time Taken</th></tr></thead><tbody>' + rows + '</tbody></table>';
+        const rows = list.map((item, idx) =>
+          `<tr class="${idx === 0 ? "rank-1" : ""}"><td>#${idx + 1}</td><td>${item.name}</td><td><strong>${item.score}/${item.total}</strong> (${item.percentage}%)</td><td>${item.seconds}s</td></tr>`
+        ).join('');
+        box.innerHTML = `<table><thead><tr><th>Rank</th><th>Student Name</th><th>Score</th><th>Time Taken</th></tr></thead><tbody>${rows}</tbody></table>`;
       } catch (err) {
         box.innerHTML = '<p style="color:#dc2626;">Could not load leaderboard: ' + err.message + '</p>';
       }
@@ -971,7 +1210,7 @@
         let html = "";
         snap.forEach(d => {
           const w = d.data();
-          html += '<div class="wrong-card"><span style="font-size:11.5px; color:#64748b;">Chapter: ' + (w.chapter || 'General') + '</span><br><strong>Q: ' + w.question + '</strong><br><span style="color:#dc2626; font-size:13px;">Your Answer: ' + w.yourAnswer + '</span> | <span style="color:#16a34a; font-size:13px; font-weight:600;">Correct Answer: ' + w.correctAnswer + '</span></div>';
+          html += `<div class="wrong-card"><span style="font-size:11.5px; color:#64748b;">Chapter: ${w.chapter || 'General'}</span><br><strong>Q: ${w.question}</strong><br><span style="color:#dc2626; font-size:13px;">Your Answer: ${w.yourAnswer}</span> | <span style="color:#16a34a; font-size:13px; font-weight:600;">Correct Answer: ${w.correctAnswer}</span></div>`;
         });
         box.innerHTML = html;
       } catch (err) {
@@ -981,20 +1220,17 @@
 
     async function loadStudentResults(uid) {
       const container = document.getElementById('studentResultsContainer');
-      const rQuery = query(collection(db, "exam_results"), where("uid", "==", uid));
-      const rSnap = await getDocs(rQuery);
-
+      const rSnap = await getDocs(query(collection(db, "exam_results"), where("uid", "==", uid)));
       if (rSnap.empty) {
         container.innerHTML = "<p style='color:#64748b;'>You haven't taken any practice exams yet.</p>";
         return;
       }
-
-      let rows = "";
+      const rows = [];
       rSnap.forEach(d => {
         const r = d.data();
-        rows += '<tr><td>' + (r.chapter || r.course) + '</td><td><strong>' + r.score + ' / ' + r.total + '</strong> (' + r.percentage + '%)</td><td>' + (r.seconds || '-') + 's</td><td>' + r.submittedAt + '</td></tr>';
+        rows.push(`<tr><td>${r.chapter || r.course}</td><td><strong>${r.score} / ${r.total}</strong> (${r.percentage}%)</td><td>${r.seconds || '-'}s</td><td>${r.submittedAt}</td></tr>`);
       });
-      container.innerHTML = '<table><thead><tr><th>Chapter / Exam</th><th>Score</th><th>Time</th><th>Date & Time</th></tr></thead><tbody>' + rows + '</tbody></table>';
+      container.innerHTML = `<table><thead><tr><th>Chapter / Exam</th><th>Score</th><th>Time</th><th>Date & Time</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
     }
 
     async function loadDashboard(user) {
@@ -1002,14 +1238,13 @@
       document.getElementById('guestBanner').style.display = 'none';
       document.getElementById('guestCourseBox').style.display = 'none';
       document.getElementById('logoutBtn').innerText = "Sign Out";
-
       resetDashboardToWelcome();
 
       try {
         const adminSnap = await getDoc(doc(db, "admins", user.uid));
         isAdminUser = adminSnap.exists();
         document.getElementById('openAdminBtn').style.display = isAdminUser ? 'block' : 'none';
-      } catch (e) {
+      } catch {
         isAdminUser = false;
         document.getElementById('openAdminBtn').style.display = 'none';
       }
@@ -1036,9 +1271,8 @@
     }
 
     onAuthStateChanged(auth, (user) => {
-      if (user) {
-        loadDashboard(user);
-      } else if (!isGuest) {
+      if (user) loadDashboard(user);
+      else if (!isGuest) {
         currentStudentProfile = null;
         isAdminUser = false;
         document.getElementById('adminOuter').style.display = 'none';
@@ -1051,21 +1285,18 @@
     document.getElementById('studentSignupForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('signupBtn');
-      btn.disabled = true;
-      btn.innerText = "Creating Account...";
-
-      const name = document.getElementById('fullName').value.trim();
-      const tradeCourse = document.getElementById('tradeCourse').value.trim();
-      const rollNumber = document.getElementById('rollNumber').value.trim();
-      const batch = document.getElementById('batchName').value.trim() || "N/A";
-      const districtTTC = document.getElementById('ttcDistrict').value.trim();
-      const email = document.getElementById('studentEmail').value.trim();
-      const password = document.getElementById('studentPassword').value;
-
+      btn.disabled = true; btn.innerText = "Creating Account...";
       try {
+        const email = document.getElementById('studentEmail').value.trim();
+        const password = document.getElementById('studentPassword').value;
         const cred = await createUserWithEmailAndPassword(auth, email, password);
         await setDoc(doc(db, "students", cred.user.uid), {
-          name, tradeCourse, rollNumber, batch, districtTTC, email,
+          name: document.getElementById('fullName').value.trim(),
+          tradeCourse: document.getElementById('tradeCourse').value.trim(),
+          rollNumber: document.getElementById('rollNumber').value.trim(),
+          batch: document.getElementById('batchName').value.trim() || "N/A",
+          districtTTC: document.getElementById('ttcDistrict').value.trim(),
+          email,
           createdAt: new Date().toISOString()
         });
         e.target.reset();
@@ -1073,26 +1304,19 @@
       } catch (err) {
         showStatus(err.message, true);
       } finally {
-        btn.disabled = false;
-        btn.innerText = "Create Account";
+        btn.disabled = false; btn.innerText = "Create Account";
       }
     });
 
     document.getElementById('studentLoginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('loginBtn');
-      btn.disabled = true;
-      btn.innerText = "Signing In...";
-
+      btn.disabled = true; btn.innerText = "Signing In...";
       try {
-        const cred = await signInWithEmailAndPassword(
-          auth,
-          document.getElementById('loginEmail').value.trim(),
-          document.getElementById('loginPassword').value
-        );
+        const cred = await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value);
         e.target.reset();
         await loadDashboard(cred.user);
-      } catch (err) {
+      } catch {
         showStatus("Invalid Gmail or Password.", true);
         btn.disabled = false;
       } finally {
@@ -1100,19 +1324,37 @@
       }
     });
 
-    window.firebaseSignOutUser = async () => {
-      await signOut(auth);
-      switchTab('login');
-    };
+    window.firebaseSignOutUser = async () => { await signOut(auth); switchTab('login'); };
+
+    document.getElementById('addSectionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('saveSecBtn');
+      btn.disabled = true; btn.innerText = "Saving...";
+      try {
+        const subs = document.getElementById('secSubs').value.split(',').map(s => s.trim()).filter(Boolean);
+        await addDoc(collection(db, "study_sections"), {
+          course: document.getElementById('secCourse').value.trim(),
+          name: document.getElementById('secName').value.trim(),
+          subCategories: subs
+        });
+        e.target.reset();
+        showStatus("Study section added!", false, 'adminStatusMsg');
+      } catch (err) {
+        showStatus("Error: " + err.message, true, 'adminStatusMsg');
+      } finally {
+        btn.disabled = false; btn.innerText = "Save Study Section";
+      }
+    });
 
     document.getElementById('addMaterialForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('saveMatBtn');
-      btn.disabled = true;
-      btn.innerText = "Saving...";
+      btn.disabled = true; btn.innerText = "Saving...";
       try {
         await addDoc(collection(db, "study_materials"), {
           course: document.getElementById('matCourse').value.trim(),
+          section: document.getElementById('matSection').value.trim() || "Modules",
+          subCategory: document.getElementById('matSubCategory').value.trim(),
           title: document.getElementById('matTitle').value.trim(),
           link: document.getElementById('matLink').value.trim(),
           addedAt: new Date().toISOString()
@@ -1122,16 +1364,14 @@
       } catch (err) {
         showStatus("Error: " + err.message, true, 'adminStatusMsg');
       } finally {
-        btn.disabled = false;
-        btn.innerText = "Save Study Material";
+        btn.disabled = false; btn.innerText = "Save Study Material";
       }
     });
 
     document.getElementById('addQuestionForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('saveQBtn');
-      btn.disabled = true;
-      btn.innerText = "Saving...";
+      btn.disabled = true; btn.innerText = "Saving...";
       try {
         await addDoc(collection(db, "questions"), {
           course: document.getElementById('qCourse').value.trim(),
@@ -1143,17 +1383,12 @@
           optD: document.getElementById('optD').value.trim(),
           correct: document.getElementById('qCorrect').value
         });
-        document.getElementById('qText').value = "";
-        document.getElementById('optA').value = "";
-        document.getElementById('optB').value = "";
-        document.getElementById('optC').value = "";
-        document.getElementById('optD').value = "";
+        ['qText', 'optA', 'optB', 'optC', 'optD'].forEach(id => document.getElementById(id).value = "");
         showStatus("MCQ Question added to Chapter!", false, 'adminStatusMsg');
       } catch (err) {
         showStatus("Error: " + err.message, true, 'adminStatusMsg');
       } finally {
-        btn.disabled = false;
-        btn.innerText = "Save MCQ to Question Bank";
+        btn.disabled = false; btn.innerText = "Save MCQ to Question Bank";
       }
     });
 
@@ -1162,23 +1397,18 @@
       box.innerHTML = "<p>Loading student scores...</p>";
       try {
         const snap = await getDocs(collection(db, "exam_results"));
-        if (snap.empty) {
-          box.innerHTML = "<p>No student exam results recorded yet.</p>";
-          return;
-        }
-        let rows = "";
+        if (snap.empty) { box.innerHTML = "<p>No student exam results recorded yet.</p>"; return; }
+        const rows = [];
         snap.forEach(d => {
           const r = d.data();
-          rows += '<tr><td>' + r.name + '</td><td>' + r.rollNumber + '</td><td>' + r.course + ' (' + (r.chapter || 'General') + ')</td><td>' + r.districtTTC + '</td><td><strong>' + r.score + '/' + r.total + ' (' + r.percentage + '%)</strong></td></tr>';
+          rows.push(`<tr><td>${r.name}</td><td>${r.rollNumber}</td><td>${r.course} (${r.chapter || 'General'})</td><td>${r.districtTTC}</td><td><strong>${r.score}/${r.total} (${r.percentage}%)</strong></td></tr>`);
         });
-        box.innerHTML = '<table><thead><tr><th>Name</th><th>Roll</th><th>Course & Chapter</th><th>TTC Center</th><th>Score</th></tr></thead><tbody>' + rows + '</tbody></table>';
+        box.innerHTML = `<table><thead><tr><th>Name</th><th>Roll</th><th>Course & Chapter</th><th>TTC Center</th><th>Score</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
       } catch (err) {
         box.innerHTML = '<p style="color:#dc2626;">Error: ' + err.message + '</p>';
       }
     };
   </script>
-
 </body>
 </html>
-
 
