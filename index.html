@@ -37,6 +37,10 @@
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     label { display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin-bottom: 5px; }
     input, select, textarea { width: 100%; padding: 9px 12px; border: 1.5px solid var(--border-color); border-radius: 8px; font-size: 13.5px; color: var(--text-main); background-color: #f8fafc; font-family: inherit; }
+    .pasword-field-wrap { position: relative; display: flex; align-items:center; }
+    .pasword-field-wrap input { padding-right: 42px; }
+    .password-toggle-btn { position: absolute; right: 10px; background: transparent; border: none; color: #64748b; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 4px; border-radius: 6px;}
+    .password-toggle-btn:hover { color: ver(--prinary); background: #eff6ff; }
     .submit-btn { width: 100%; padding: 10px 14px; background: var(--primary); color: #ffffff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 4px; }
     .submit-btn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
     .switch-link { text-align: center; margin-top: 12px; font-size: 12.5px; color: var(--text-muted); }
@@ -279,7 +283,7 @@
 
       <div class="welcome-study-screen" id="welcomeStudyScreen">
         <div class="welcome-study-icon">📖</div>
-        <h1>Enjoy Your Self-Study Time!</h1>
+        <h1>Enjoy Your Self-Study!</h1>
         <p>Select Study Materials, Practice Exam, or any option from the left menu.</p>
       </div>
 
@@ -497,6 +501,17 @@
       document.getElementById('signupTabBtn').classList.toggle('active', tab === 'signup');
       document.getElementById('loginSection').classList.toggle('active', tab === 'login');
       document.getElementById('signupSection').classList.toggle('active', tab === 'signup');
+    }
+     function togglePasswordVisibility(inputId, btnId) {
+      const input = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      if (!input || !btn) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.title = show ? 'Hide password' : 'Show password';
+      btn.innerHTML = show
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
     }
 
     function toggleStudentProfile() {
