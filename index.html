@@ -670,7 +670,7 @@
     const base = "https://" + host + "/firebasejs/10.8.0/";
     const { initializeApp } = await import(base + "firebase-app.js");
     const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail } = await import(base + "firebase-auth.js");
-    const { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, query, where } = await import(base + "firebase-firestore.js");
+    const { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, query, where, updateDoc, deleteDoc } = await import(base + "firebase-firestore.js");
 
     const app = initializeApp({
       apiKey: "AIzaSyBFqcV_3i47Nb5tOgjLtqQ2KO0EciKWtvk",
@@ -1024,11 +1024,51 @@
 
     window.firebaseSignOutUser = async () => { await signOut(auth); switchTab('login'); };
 
+         window.loadAdminSections = async () => {
+      const box = document.getElementById('adminSectionsList');
+      if (!box) return;
+      const snap = await getDocs(collection(db, "study_sections"));
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      box.innerHTML = list.map(s => `
+        <div class="list-card">
+          <div><h4>${s.name}</h4><span>${s.course}</span></div>
+          <div class="btn-group">
+            <button type="button" class="secondary-btn" onclick="window.editSection('${s.id}','${s.course}','${s.name}','${(s.subCategories||[]).join(', ')}')">Edit</button>
+            <button type="button" class="action-btn" style="background:#dc2626;" onclick="window.deleteSection('${s.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('') || "<p>No sections.</p>";
+    };
+
+    window.editSection = (id, course, name, subs) => {
+      editSectionId.value = id; secCourse.value = course; secName.value = name; secSubs.value = subs;
+      saveSectionBtn.innerText = "Update Section"; cancelSectionEditBtn.style.display = "inline-block";
+    };
+
+    window.cancelEditSection = () => {
+      addSectionForm.reset(); editSectionId.value = "";
+      saveSectionBtn.innerText = "Save Section"; cancelSectionEditBtn.style.display = "none";
+    };
+
+    window.deleteSection = async (id) => {
+      if (!confirm("Delete this section?")) return;
+      await deleteDoc(doc(db, "study_sections", id));
+      window.loadAdminSections();
+    };
+
     document.getElementById('addSectionForm').addEventListener('submit', async e => {
       e.preventDefault();
-      await addDoc(collection(db, "study_sections"), { course: document.getElementById('secCourse').value.trim(), name: document.getElementById('secName').value.trim(), subCategories: document.getElementById('secSubs').value.split(',').map(s => s.trim()).filter(Boolean) });
-      e.target.reset(); showStatus("Section saved!", false, 'adminStatusMsg');
+      const data = {
+        course: secCourse.value.trim(),
+        name: secName.value.trim(),
+        subCategories: secSubs.value.split(',').map(x => x.trim()).filter(Boolean)
+      };
+      if (editSectionId.value) await updateDoc(doc(db, "study_sections", editSectionId.value), data);
+      else await addDoc(collection(db, "study_sections"), data);
+      window.cancelEditSection();
+      window.loadAdminSections();
     });
+
 
     document.getElementById('addMaterialForm').addEventListener('submit', async e => {
       e.preventDefault();
