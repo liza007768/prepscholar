@@ -505,7 +505,7 @@
             <input type="hidden" id="editQId">
             <div class="form-row">
               <div class="form-group"><label>Course</label><input list="courseOptions" id="qCourse" required></div>
-              <div class="form-group"><label>Chapter</label><input type="text" id="qChapter" required></div>
+              <div class="form-group"><label>Chapter</label><input type="text" id="qChapter" list="chapterOption" required><datalist id="chapterOptions"></datalist></div>
             </div>
             <div class="form-group">
               <label>Where to Add This MCQ?</label>
@@ -871,6 +871,17 @@
       const defaults = ["Modules", "MCQ Question Bank", "Written Question Bank"];
       const allNames = [...new Set([...defaults, ...courseSections.map(s => s.name)])];
       dl.innerHTML = allNames.map(n => `<option value="${esc(n)}">`).join('');
+      const chDl = document.getElementById('chapterOptions');
+      if (chDl) {
+        const chList = [
+          ...new Set([
+            ...courseSections.map(s => s.name),
+            ...allCourseQuestions.map(q => (q.chapter || '').trim()).filter(Boolean),
+            ...allCourseWritten.map(w => (w.chapter || '').trim()).filter(Boolean)
+          ])
+        ];
+        chDl.innerHTML = chList.map(c => `<option value="${esc(c)}">`).join('');
+      }
     }
 
     function renderMaterialSections() {
@@ -895,14 +906,31 @@
 
       const cur = merged.find(s => s.name === activeSectionName) || defaults[0];
       const bar = document.getElementById('subSectionFilterBar');
-      if (cur.subCategories && cur.subCategories.length) {
+      const isMcqBank = activeSectionName.toLowerCase().includes("mcq question bank");
+      const isWrittenBank = activeSectionName.toLowerCase().includes("written question bank");
+
+      if (isMcqBank || isWrittenBank) {
+        const sourceItems = isMcqBank ? allCourseQuestions : allCourseWritten;
+        const chaptersFromItems = [...new Set(sourceItems.map(item => (item.chapter || "General Chapter").trim()))];
+        const extraSubs = (cur.subCategories || []).filter(s => !s.toLowerCase().includes("combined") && !s.toLowerCase().includes("mixed"));
+        const chapterList = [...new Set([...extraSubs, ...chaptersFromItems])];
+
+        bar.style.display = 'block';
+        bar.className = 'chapter-list-vertical';
+        bar.innerHTML =
+          `<button type="button" class="chapter-row-btn ${activeSubFilter === 'ALL' ? 'active' : ''}" onclick="window.setSubFilter('ALL')"><span>All Chapters (Combined)</span><span>→</span></button>` +
+          chapterList.map(ch =>
+            `<button type="button" class="chapter-row-btn ${activeSubFilter === ch ? 'active' : ''}" onclick="window.setSubFilter('${esc(ch)}')"><span>${esc(ch)}</span><span>→</span></button>`
+          ).join('');
+      } else if (cur.subCategories && cur.subCategories.length) {
         bar.style.display = 'flex';
+        bar.className = '';
         bar.innerHTML = `<button type="button" class="ghost-btn ${activeSubFilter === 'ALL' ? 'active' : ''}" onclick="window.setSubFilter('ALL')">All</button>` +
           cur.subCategories.map(s => `<button type="button" class="ghost-btn ${activeSubFilter === s ? 'active' : ''}" onclick="window.setSubFilter('${esc(s)}')">${esc(s)}</button>`).join('');
       } else {
         bar.style.display = 'none';
       }
-      renderMaterialsList();
+      renderMaterialsList(); 
     }
 
     function renderMaterialsList() {
@@ -910,21 +938,29 @@
       const secLower = activeSectionName.toLowerCase();
 
       // MCQ Question Bank view
-      if (secLower.includes("mcq question bank")) {
-        const bankQs = allCourseQuestions.filter(q => (q.target || "Both (Practice Exam & MCQ Bank)") !== "Practice Exam Only");
-        const isMixed = activeSubFilter.toLowerCase().includes("combined") || activeSubFilter.toLowerCase().includes("mixed");
-        if (bankQs.length) {
-          const listToShow = isMixed ? shuffleArray(bankQs) : bankQs;
-          const qHtml = listToShow.map((q, i) => `
-            <div class="list-card" style="display:block;">
-              <h4>${i + 1}. ${esc(q.question)}</h4>
-              <span>Chapter: ${esc(q.chapter || "General")} • Answer: <strong>${esc(q.correct)}</strong></span>
-              <p style="font-size:12.5px; color:#334155; margin-top:4px;">A) ${esc(q.optA)} &nbsp;|&nbsp; B) ${esc(q.optB)} &nbsp;|&nbsp; C) ${esc(q.optC)} &nbsp;|&nbsp; D) ${esc(q.optD)}</p>
-            </div>`).join('');
-          const matItems = courseMaterials.filter(m => (m.section || "Modules") === activeSectionName);
-          box.innerHTML = renderPdfItemsHtml(matItems) + `<h4 style="margin:10px 0 6px; font-size:14px;">${isMixed ? "Combined (Shuffled Mixed) MCQ Bank" : "MCQ Question Bank"} (${listToShow.length})</h4>` + qHtml;
-          return;
+       if (secLower.includes("mcq question bank")) {
+        let bankQs = allCourseQuestions.filter(q => (q.target || "Both (Practice Exam & MCQ Bank)") !== "Practice Exam Only");
+        if (activeSubFilter !== "ALL" && !activeSubFilter.toLowerCase().includes("combined") && !activeSubFilter.toLowerCase().includes("mixed")) {
+          bankQs = bankQs.filter(q => (q.chapter || "General Chapter").trim() === activeSubFilter);
         }
+        const isMixed = activeSubFilter.toLowerCase().includes("combined") || activeSubFilter.toLowerCase().includes("mixed");
+        const listToShow = isMixed ? shuffleArray(bankQs) : bankQs;
+        const qHtml = listToShow.map((q, i) => `
+          <div class="list-card" style="display:block;">
+            <h4>${i + 1}. ${esc(q.question)}</h4>
+            <div class="mcq-opts-grid">
+              <div>A) ${esc(q.optA)}</div>
+              <div>B) ${esc(q.optB)}</div>
+              <div>C) ${esc(q.optC)}</div>
+              <div>D) ${esc(q.optD)}</div>
+            </div>
+            <div class="mcq-ans-bottom">Answer: ${esc(q.correct)}</div>
+          </div>
+        `).join('');
+        const matItems = courseMaterials.filter(m => (m.section || "Modules") === activeSectionName);
+        box.innerHTML = renderPdfItemsHtml(matItems) + `<h4 style="margin:10px 0 6px; font-size:14px;">${isMixed ? "Combined (Shuffled Mixed) MCQ Bank" : esc(activeSubFilter === "ALL" ? "MCQ Question Bank" : activeSubFilter)} (${listToShow.length})</h4>` + qHtml;
+        return;
+       }
       }
 
       // Written Question Bank view
