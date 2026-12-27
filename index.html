@@ -1686,17 +1686,17 @@
     });
 
     window.loadAllResultsForAdmin = async () => {
-      const snap = await getDocs(collection(db, "exam_results"));
-      const rows = [];
-      snap.forEach(d => { 
-        const r = d.data(); 
-        rows.push(`<tr><td>${esc(r.name)}</td><td>${esc(r.rollNumber)}</td><td>${esc(r.course)} (${esc(r.chapter)})</td><td>${esc(r.districtTTC)}</td><td>${r.score}/${r.total} (${r.percentage}%)</td></tr>`); 
-      });
-      document.getElementById('allResultsTable').innerHTML = rows.length
-    ? `<table><thead><tr><th>Name</th><th>Roll</th><th>Chapter</th><th>District/TTC</th><th>Score</th></tr></thead><tbody>${rows.join('')}</tbody></table>`
+  const snap = await getDocs(collection(db, "exam_results"));
+  const rows = [];
+  snap.forEach((d) => {
+    const r = d.data();
+    rows.push(`<tr><td>${esc(r.name)}</td><td>${esc(r.rollNumber)}</td><td>${esc(r.course)}</td><td>${esc(r.districtTTC)}</td><td>${r.score}/${r.total} (${r.percentage}%)</td></tr>`);
+  });
+  document.getElementById('allResultsTable').innerHTML = rows.length
+    ? `<table><thead><tr><th>Name</th><th>Roll</th><th>Course</th><th>District/TTC</th><th>Score</th></tr></thead><tbody>${rows.join('')}</tbody></table>`
     : `<p>No results.</p>`;
-   };
+};
   </script>
-</body>
+ </body>
 </html>
 
