@@ -193,28 +193,28 @@
     #loginSection .password-toggle-btn { position: absolute !important; right: 10px !important; left: auto !important; top: 50% !important; transform: translateY(-50%) !important; z-index: 10 !important; }
     /* Global lock for ALL tabs: Study Materials, Practice Exam, Revise Wrong, Score, Leaderboard */
     @media (min-width: 769px) {
-    html,
-    body {
-     height: 100vh !important;
-     overflow: hidden !important;
-     margin: 0;
-    }
+     html,
+      body {
+       height: 100vh !important;
+       overflow: hidden !important;
+       margin: 0;
+      }
  
-    #dashboardLayout,
-    .dashboard-layout {
+     #dashboardLayout,
+     .dashboard-layout {
       display: flex !important;
       height: 100vh !important;
       max-height: 100vh !important;
       overflow: hidden !important;
      }
 
-    /* Left main branches panel: always pinned */
-    #dashboardLayout > :first-child,
-    .dashboard-layout > :first-child,
-    .dashboard-layout > aside,
-    .dashboard-layout .sidebar,
-    .dashboard-layout .left-sidebar,
-    .sidebar-panel {
+     /* Left main branches panel: always pinned */
+     #dashboardLayout > :first-child,
+     .dashboard-layout > :first-child,
+     .dashboard-layout > aside,
+     .dashboard-layout .sidebar,
+     .dashboard-layout .left-sidebar,
+     .sidebar-panel {
       height: 100vh !important;
       max-height: 100vh !important;
       overflow-y: auto !important;
@@ -236,7 +236,7 @@
       overflow-y: auto !important;
       -webkit-overflow-scrolling: touch;
      }
-   }
+    }
 
    /* Mobile: keep top header/nav pinned while scrolling sub-sections */
    @media (max-width: 768px) {
