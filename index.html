@@ -977,7 +977,6 @@
           box.innerHTML = renderPdfItemsHtml(matItems) + `<h4 style="margin:10px 0 6px; font-size:14px;">${isMixed ? "Combined (Shuffled Mixed) Written Bank" : "Written Question Bank"} (${listToShow.length})</h4>` + wHtml;
           return;
         }
-      }
 
       const items = courseMaterials.filter(m => (m.section || "Modules") === activeSectionName && (activeSubFilter === "ALL" || (m.subCategory || "") === activeSubFilter));
       if (!items.length) { box.innerHTML = `<p style="color:#64748b; font-size:13px;">No items in ${esc(activeSectionName)}.</p>`; return; }
