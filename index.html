@@ -961,7 +961,6 @@
         box.innerHTML = renderPdfItemsHtml(matItems) + `<h4 style="margin:10px 0 6px; font-size:14px;">${isMixed ? "Combined (Shuffled Mixed) MCQ Bank" : esc(activeSubFilter === "ALL" ? "MCQ Question Bank" : activeSubFilter)} (${listToShow.length})</h4>` + qHtml;
         return;
        }
-      }
 
       // Written Question Bank view
       if (secLower.includes("written question bank")) {
