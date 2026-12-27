@@ -191,6 +191,60 @@
     #loginSection .password-field-wrap { position: relative !important; display: block !important; width: 100% !important; }
     #loginSection .password-field-wrap input { width: 100% !important; padding-right: 44px !important; box-sizing: border-box !important; }
     #loginSection .password-toggle-btn { position: absolute !important; right: 10px !important; left: auto !important; top: 50% !important; transform: translateY(-50%) !important; z-index: 10 !important; }
+    /* Global lock for ALL tabs: Study Materials, Practice Exam, Revise Wrong, Score, Leaderboard */
+    @media (min-width: 769px) {
+    html,
+    body {
+     height: 100vh !important;
+     overflow: hidden !important;
+     margin: 0;
+    }
+ 
+    #dashboardLayout,
+    .dashboard-layout {
+      display: flex !important;
+      height: 100vh !important;
+      max-height: 100vh !important;
+      overflow: hidden !important;
+     }
+
+    /* Left main branches panel: always pinned */
+    #dashboardLayout > :first-child,
+    .dashboard-layout > :first-child,
+    .dashboard-layout > aside,
+    .dashboard-layout .sidebar,
+    .dashboard-layout .left-sidebar,
+    .sidebar-panel {
+      height: 100vh !important;
+      max-height: 100vh !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      flex-shrink: 0 !important;
+      position: sticky !important;
+      top: 0 !important;
+     }
+ 
+    /* Right content panel: scrolls independently for every tab & sub-section */
+    #dashboardLayout > :nth-child(2),
+    .dashboard-layout > :nth-child(2),
+    .dashboard-layout .right-content-area,
+    .dashboard-layout .main-content,
+    #materialsContainer,
+    #wrongAnswersContainer,
+    #examFullscreenPage {
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch;
+     }
+   }
+
+   /* Mobile: keep top header/nav pinned while scrolling sub-sections */
+   @media (max-width: 768px) {
+     #dashboardLayout,
+     .dashboard-layout {
+       overflow-x: clip !important;
+     }
+   }
   </style>
 </head>
 <body>
