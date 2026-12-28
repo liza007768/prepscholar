@@ -100,6 +100,17 @@
     .chapter-list-vertical { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
     .chapter-row-btn { width: 100%; text-align: left; padding: 11px 14px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 13.5px; font-weight: 700; color: #0f172a; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
     .chapter-row-btn.active { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+    .chapter-row-btn.active:not(.chapter-combined-btn) {
+      border-color: #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+      box-shadow: inset 4px 0 0 #2563eb;
+     }
+    .chapter-combined-btn {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #334155;
+     }
 
     .mcq-opts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: #334155; }
     .mcq-ans-bottom { margin-top: 8px; padding-top: 6px; border-top: 1px dashed #e2e8f0; font-size: 13px; font-weight: 700; color: #0f766e; }
@@ -364,9 +375,14 @@
 
       <!-- STUDY MATERIALS -->
       <div class="dash-panel" id="panelNotes">
-        <div class="content-header">
-          <h2>Study Materials & Resource Hub</h2>
-          <p id="notesSubHeader">Modules, Question Banks & PDF Notes</p>
+        <div class="content-header" id="notesContentHeader">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div>
+              <h2 id="notesMainTitle">Study Materials & Resource Hub</h2>
+              <p id="notesSubHeader">Modules, Question Banks & PDF Notes</p>
+            </div>
+            <button type="button" class="ghost-btn" id="bankBackBtn" style="display:none;" onclick="window.closeBankChapterView && window.closeBankChapterView()">← Back to Chapters</button>
+          </div>
         </div>
 
         <div id="materialsBrowseArea">
@@ -647,6 +663,7 @@
     let activeExamQuestions = [], activeChapterName = "", activeExamMode = "chapter", activeMixedIds = [];
     let timerInterval = null, examStartTime = 0, examSubmitted = false;
     let courseSections = [], courseMaterials = [], activeSectionName = "Modules", activeSubFilter = "ALL";
+    let activeBankChapterOpen = false;
     let activeQuizFilter = "ALL", writtenChaptersViewOpen = false;
     let seenMixedQuestionIds = new Set(), allWrongAnswers = [];
     let isPdfFullView = false, isHandlingPopState = false;
@@ -1072,105 +1089,129 @@ async function openAdminDashboard() {
       window.refreshAdminDropdowns();
     }
 
-function renderMaterialSections() {
-      const defaults = [
-        { name: "Modules", subCategories: [], targetArea: "Study Materials" },
-        { name: "MCQ Question Bank", subCategories: [], targetArea: "Study Materials" },
-        { name: "Written Question Bank", subCategories: [], targetArea: "Study Materials" }
+      function renderMaterialSections() {
+     const defaults = [
+       { name: "Modules", subCategories: [], targetArea: "Study Materials" },
+       { name: "MCQ Question Bank", subCategories: [], targetArea: "Study Materials" },
+       { name: "Written Question Bank", subCategories: [], targetArea: "Study Materials" }
       ];
-      const merged = [...defaults];
-      courseSections.forEach(s => {
-        if ((s.targetArea || "Study Materials") === "Study Materials") {
-          const idx = merged.findIndex(m => m.name.toLowerCase() === s.name.toLowerCase());
-          if (idx >= 0) merged[idx] = s;
-          else merged.push(s);
-        }
-      });
+    const merged = [...defaults];
+    courseSections.forEach(s => {
+    if ((s.targetArea || "Study Materials") === "Study Materials") {
+      const idx = merged.findIndex(m => m.name.toLowerCase() === s.name.toLowerCase());
+      if (idx >= 0) merged[idx] = s;
+      else merged.push(s);
+    }
+  });
 
-      document.getElementById('materialSectionsGrid').innerHTML = merged.map(sec => {
-        const active = activeSectionName === sec.name ? "active" : "";
-        return `<button type="button" class="section-card ${active}" data-action="select-mat-section" data-section="${esc(sec.name)}">${esc(sec.name)}</button>`;
-      }).join('');
+  const secGrid = document.getElementById('materialSectionsGrid');
+  const bar = document.getElementById('subSectionFilterBar');
+  const mainTitle = document.getElementById('notesMainTitle');
+  const subHeader = document.getElementById('notesSubHeader');
+  const backBtn = document.getElementById('bankBackBtn');
 
-      const cur = merged.find(s => s.name === activeSectionName) || defaults[0];
-      const bar = document.getElementById('subSectionFilterBar');
-      const secLower = activeSectionName.toLowerCase();
-      const isMcqBank = secLower.includes("mcq question bank");
-      const isWrittenBank = secLower.includes("written question bank");
+  secGrid.innerHTML = merged.map(sec => {
+    const active = activeSectionName === sec.name ? "active" : "";
+    return `<button type="button" class="section-card ${active}" data-action="select-mat-section" data-section="${esc(sec.name)}">${esc(sec.name)}</button>`;
+  }).join('');
 
-      if (isMcqBank || isWrittenBank) {
-        const sourceItems = isMcqBank ? allCourseQuestions : allCourseWritten;
-        const chaptersFromItems = [...new Set(sourceItems.map(item => (item.chapter || "General Chapter").trim()))];
-        const savedSubs = (cur.subCategories || []).filter(s => !s.toLowerCase().includes("combined") && !s.toLowerCase().includes("mixed"));
-        const chapterList = [...new Set([...savedSubs, ...chaptersFromItems])];
+  const cur = merged.find(s => s.name === activeSectionName) || defaults[0];
+  const secLower = activeSectionName.toLowerCase();
+  const isMcqBank = secLower.includes("mcq question bank");
+  const isWrittenBank = secLower.includes("written question bank");
+  const isBank = isMcqBank || isWrittenBank;
 
-        bar.style.display = 'block';
-        bar.className = 'chapter-list-vertical';
-        bar.innerHTML =
-          `<button type="button" class="chapter-row-btn ${activeSubFilter === 'ALL' ? 'active' : ''}" data-action="set-sub-filter" data-filter="ALL"><span>All Sub-sections (Combined)</span><span>→</span></button>` +
-          chapterList.map(ch =>
-            `<button type="button" class="chapter-row-btn ${activeSubFilter === ch ? 'active' : ''}" data-action="set-sub-filter" data-filter="${esc(ch)}"><span>${esc(ch)}</span><span>→</span></button>`
-          ).join('');
-      } else if (cur.subCategories && cur.subCategories.length) {
-        bar.style.display = 'block';
-        bar.className = 'chapter-list-vertical';
-        bar.innerHTML =
-          `<button type="button" class="chapter-row-btn ${activeSubFilter === 'ALL' ? 'active' : ''}" data-action="set-sub-filter" data-filter="ALL"><span>All Sub-sections</span><span>→</span></button>` +
-          cur.subCategories.map(s =>
-            `<button type="button" class="chapter-row-btn ${activeSubFilter === s ? 'active' : ''}" data-action="set-sub-filter" data-filter="${esc(s)}"><span>${esc(s)}</span><span>→</span></button>`
-          ).join('');
-      } else {
-        bar.style.display = 'none';
-      }
-      renderMaterialsList();
+  if (isBank && activeBankChapterOpen) {
+    secGrid.style.display = 'none';
+    bar.style.display = 'none';
+    backBtn.style.display = 'inline-block';
+    mainTitle.textContent = activeSubFilter === 'ALL' ? 'Combined Question Bank' : activeSubFilter;
+    subHeader.style.display = 'none';
+  } else {
+    secGrid.style.display = 'flex';
+    backBtn.style.display = 'none';
+    mainTitle.textContent = 'Study Materials & Resource Hub';
+    subHeader.style.display = 'block';
+  }
+
+  if (isBank && !activeBankChapterOpen) {
+    const sourceItems = isMcqBank ? allCourseQuestions : allCourseWritten;
+    const chaptersFromItems = [...new Set(sourceItems.map(item => (item.chapter || "General Chapter").trim()))];
+    const savedSubs = (cur.subCategories || []).filter(s => !s.toLowerCase().includes("combined") && !s.toLowerCase().includes("mixed"));
+    const chapterList = [...new Set([...savedSubs, ...chaptersFromItems])];
+
+    bar.style.display = 'block';
+    bar.className = 'chapter-list-vertical';
+    bar.innerHTML =
+      chapterList.map(ch =>
+        `<button type="button" class="chapter-row-btn ${activeSubFilter === ch ? 'active' : ''}" data-action="set-sub-filter" data-filter="${esc(ch)}"><span>${esc(ch)}</span><span>→</span></button>`
+      ).join('') +
+      `<button type="button" class="chapter-row-btn chapter-combined-btn" data-action="set-sub-filter" data-filter="ALL"><span>All Sub-sections (Combined)</span><span>→</span></button>`;
+  } else if (!isBank && cur.subCategories && cur.subCategories.length) {
+    bar.style.display = 'block';
+    bar.className = 'chapter-list-vertical';
+    bar.innerHTML =
+      cur.subCategories.map(s =>
+        `<button type="button" class="chapter-row-btn ${activeSubFilter === s ? 'active' : ''}" data-action="set-sub-filter" data-filter="${esc(s)}"><span>${esc(s)}</span><span>→</span></button>`
+      ).join('') +
+      `<button type="button" class="chapter-row-btn chapter-combined-btn ${activeSubFilter === 'ALL' ? 'active' : ''}" data-action="set-sub-filter" data-filter="ALL"><span>All Sub-sections</span><span>→</span></button>`;
+    } else if (!isBank) {
+      bar.style.display = 'none';
     }
 
+    renderMaterialsList();
+   }
+ 
+
     function renderMaterialsList() {
-      const box = document.getElementById('materialsContainer');
-      const secLower = activeSectionName.toLowerCase();
+     const box = document.getElementById('materialsContainer');
+     const secLower = activeSectionName.toLowerCase();
+     const isMcqBank = secLower.includes("mcq question bank");
+     const isWrittenBank = secLower.includes("written question bank");
 
-      if (secLower.includes("mcq question bank")) {
-        let bankQs = allCourseQuestions.filter(q => (q.target || "Both (Practice Exam & MCQ Bank)") !== "Practice Exam Only");
-        if (activeSubFilter !== "ALL") {
-          bankQs = bankQs.filter(q => (q.chapter || "General Chapter").trim() === activeSubFilter);
-        }
-        const qHtml = bankQs.map((q, i) => `
-          <div class="list-card" style="display:block;">
-            <h4>${i + 1}. ${esc(q.question)}</h4>
-            <div class="mcq-opts-grid">
-              <div>A) ${esc(q.optA)}</div>
-              <div>B) ${esc(q.optB)}</div>
-              <div>C) ${esc(q.optC)}</div>
-              <div>D) ${esc(q.optD)}</div>
-            </div>
-            <div class="mcq-ans-bottom">Answer: ${esc(q.correct)}</div>
-          </div>
-        `).join('');
-        const matItems = courseMaterials.filter(m => (m.section || "Modules") === activeSectionName);
-        box.innerHTML = renderPdfItemsHtml(matItems) + `<h4 style="margin:10px 0 6px; font-size:14px;">${esc(activeSubFilter === "ALL" ? "MCQ Question Bank" : activeSubFilter)} (${bankQs.length})</h4>` + (qHtml || `<p style="color:#64748b; font-size:13px;">No MCQs in this sub-section yet.</p>`);
-        return;
-      }
+     if (isMcqBank) {
+       if (!activeBankChapterOpen) { box.innerHTML = ""; return; }
+       let bankQs = allCourseQuestions.filter(q => (q.target || "Both (Practice Exam & MCQ Bank)") !== "Practice Exam Only");
+       if (activeSubFilter !== "ALL") {
+        bankQs = bankQs.filter(q => (q.chapter || "General Chapter").trim() === activeSubFilter);
+     }
+     const qHtml = bankQs.map((q, i) => `
+        <div class="list-card" style="display:block;">
+          <h4>${i + 1}. ${esc(q.question)}</h4>
+          <div class="mcq-opts-grid">
+          <div>A) ${esc(q.optA)}</div>
+          <div>B) ${esc(q.optB)}</div>
+          <div>C) ${esc(q.optC)}</div>
+          <div>D) ${esc(q.optD)}</div>
+        </div>
+        <div class="mcq-ans-bottom">Answer: ${esc(q.correct)}</div>
+      </div>
+    `).join('');
+    const matItems = courseMaterials.filter(m => (m.section || "Modules") === activeSectionName);
+    box.innerHTML = renderPdfItemsHtml(matItems) + (qHtml || `<p style="color:#64748b; font-size:13px;">No MCQs in this chapter yet.</p>`);
+    return;
+  }
 
-      if (secLower.includes("written question bank")) {
-        let wList = allCourseWritten;
-        if (activeSubFilter !== "ALL") {
-          wList = wList.filter(w => (w.chapter || "General Chapter").trim() === activeSubFilter);
-        }
-        const wHtml = wList.map((w, i) => `
-          <div class="list-card" style="display:block;">
-            <h4>${i + 1}. ${esc(w.question)}</h4>
-            <span>Sub-section: ${esc(w.chapter || "General")}</span>
-            <p style="font-size:12.5px; color:#14532d; margin-top:4px;"><strong>Model Answer:</strong> ${esc(w.answer)}</p>
-          </div>`).join('');
-        const matItems = courseMaterials.filter(m => (m.section || "Modules") === activeSectionName);
-        box.innerHTML = renderPdfItemsHtml(matItems) + `<h4 style="margin:10px 0 6px; font-size:14px;">${esc(activeSubFilter === "ALL" ? "Written Question Bank" : activeSubFilter)} (${wList.length})</h4>` + (wHtml || `<p style="color:#64748b; font-size:13px;">No written questions in this sub-section yet.</p>`);
-        return;
-      }
+   if (isWrittenBank) {
+     if (!activeBankChapterOpen) { box.innerHTML = ""; return; }
+     let wList = allCourseWritten;
+     if (activeSubFilter !== "ALL") {
+       wList = wList.filter(w => (w.chapter || "General Chapter").trim() === activeSubFilter);
+     }
+     const wHtml = wList.map((w, i) => `
+       <div class="list-card" style="display:block;">
+         <h4>${i + 1}. ${esc(w.question)}</h4>
+         <p style="font-size:12.5px; color:#14532d; margin-top:6px;"><strong>Answer:</strong> ${esc(w.answer)}</p>
+       </div>`).join('');
+      const matItems = courseMaterials.filter(m => (m.section || "Modules") === activeSectionName);
+      box.innerHTML = renderPdfItemsHtml(matItems) + (wHtml || `<p style="color:#64748b; font-size:13px;">No written questions in this chapter yet.</p>`);
+      return;
+    }
 
       const items = courseMaterials.filter(m => (m.section || "Modules") === activeSectionName && (activeSubFilter === "ALL" || (m.subCategory || "") === activeSubFilter));
       if (!items.length) { box.innerHTML = `<p style="color:#64748b; font-size:13px;">No items in ${esc(activeSectionName)}.</p>`; return; }
       box.innerHTML = renderPdfItemsHtml(items);
-    }
+   }
 
     function renderPdfItemsHtml(items) {
       return items.map((m, idx) => {
@@ -1184,8 +1225,25 @@ function renderMaterialSections() {
       }).join('');
     }
 
-    window.selectMaterialSection = (s) => { activeSectionName = s; activeSubFilter = "ALL"; closePdfViewer(); renderMaterialSections(); };
-    window.setSubFilter = (s) => { activeSubFilter = s; renderMaterialsList(); };
+  window.selectMaterialSection = (s) => {
+  activeSectionName = s;
+  activeSubFilter = "ALL";
+  activeBankChapterOpen = false;
+  closePdfViewer();
+  renderMaterialSections();
+};
+window.setSubFilter = (s) => {
+  activeSubFilter = s;
+  const secLower = activeSectionName.toLowerCase();
+  if (secLower.includes("mcq question bank") || secLower.includes("written question bank")) {
+    activeBankChapterOpen = true;
+  }
+  renderMaterialSections();
+};
+window.closeBankChapterView = () => {
+  activeBankChapterOpen = false;
+  renderMaterialSections();
+};
 
     window.renderPracticeExamArea = () => {
       const chapContainer = document.getElementById('chaptersContainer');
