@@ -95,7 +95,7 @@
     .ghost-btn { padding: 5px 10px; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .ghost-btn.active { background: #dbeafe; border-color: #2563eb; color: #1d4ed8; }
 
-    /* STUDY SECTIONS (COMPACT) */
+    /* STUDY SECTIONS */
     .section-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .chapter-list-vertical { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
     .chapter-row-btn { width: 100%; text-align: left; padding: 11px 14px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 13.5px; font-weight: 700; color: #0f172a; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
@@ -115,22 +115,26 @@
     .pdf-viewer-head h4 { font-size: 13.5px; }
     .pdf-frame { width: 100%; height: 78vh; border: none; background: #f8fafc; }
 
-    /* HIERARCHICAL TREE */
-    .mixed-tree { display: none; margin: 6px 0 12px 18px; padding-left: 14px; border-left: 2px solid #93c5fd; }
-    .mixed-tree.open { display: block; animation: fadeIn 0.2s ease; }
-    .mixed-branch { position: relative; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .mixed-branch::before { content: ""; position: absolute; left: -14px; top: 50%; width: 14px; height: 2px; background: #93c5fd; }
+    .mixed-branch { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .custom-count-input { width: 78px; padding: 5px 8px; font-size: 12.5px; background: #fff; }
 
     .score-group-card { border: 1px solid #cbd5e1; border-radius: 10px; background: #ffffff; margin-bottom: 12px; overflow: hidden; }
     .score-group-head { background: #eff6ff; padding: 8px 12px; font-size: 13.5px; font-weight: 700; color: #1e40af; border-bottom: 1px solid #bfdbfe; display: flex; justify-content: space-between; }
 
+    /* DRAG & DROP SUB-SECTION MANAGER */
     .draggable-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
-    .draggable-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; cursor: grab; font-size: 13px; }
+    .draggable-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; cursor: grab; font-size: 13px; }
+    .draggable-item.dragging { opacity: 0.55; border-style: dashed; background: #eff6ff; }
+    .drag-handle { font-size: 16px; color: #475569; user-select: none; cursor: grab; }
+    .sub-manager-box { margin-top: 10px; padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; }
+    .sub-row-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 7px; margin-bottom: 6px; cursor: grab; }
+    .sub-row-item.dragging { opacity: 0.5; border-style: dashed; background: #eff6ff; }
 
     .admin-sub-box { margin-top: 18px; padding-top: 14px; border-top: 1.5px dashed #cbd5e1; }
     .admin-sub-box h4 { font-size: 14px; color: #0f172a; margin-bottom: 8px; }
     .recent-badge { display: inline-block; background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px; margin-bottom: 4px; }
+    .sub-pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .sub-pill { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
 
     @media (max-width: 768px) {
       .left-sidebar { width: 132px; min-width: 132px; padding: 10px 6px; }
@@ -140,7 +144,6 @@
       .right-content-area { padding: 12px 10px; }
       .content-header h2 { font-size: 15px; }
       .list-card { padding: 9px 10px; }
-      .mixed-tree { margin-left: 8px; padding-left: 10px; }
     }
 
     /* 3. FULL-SCREEN EXAM PAGE */
@@ -273,7 +276,7 @@
     </div>
   </div>
 
-  <!-- 2. DASHBOARD -->
+<!-- 2. DASHBOARD -->
   <div class="dashboard-layout" id="dashboardLayout">
     <aside class="left-sidebar">
       <div>
@@ -314,7 +317,7 @@
 
     <main class="right-content-area">
       <div id="guestCourseBox" style="display:none; margin-bottom:10px;">
-        <select id="previewCourseSelect" onchange="loadCourseContent(this.value)">
+        <select id="previewCourseSelect" onchange="window.loadCourseContent && window.loadCourseContent(this.value)">
           <option value="Computer Operation Level-1">Computer Operation Level-1</option>
           <option value="Computer Operation Level-2">Computer Operation Level-2</option>
           <option value="Computer Operation Level-3">Computer Operation Level-3</option>
@@ -338,7 +341,7 @@
 
         <div id="materialsBrowseArea">
           <div class="section-grid" id="materialSectionsGrid"></div>
-          <div id="subSectionFilterBar" style="display:none; margin-bottom:10px; gap:6px; flex-wrap:wrap;"></div>
+          <div id="subSectionFilterBar" style="display:none; margin-bottom:10px;"></div>
           <div id="materialsContainer"></div>
         </div>
 
@@ -358,9 +361,10 @@
       <div class="dash-panel" id="panelQuiz">
         <div class="content-header">
           <h2>Practice Exam & Chapters</h2>
-          <p>Chapters ordered by Admin • Written Exams • Wrong Answers Practice</p>
+          <p>Direct Chapter Exams • Written Exam Chapters • Wrong Answers Practice</p>
         </div>
         <div class="section-grid" id="quizCustomSectionsGrid"></div>
+        <div id="quizSubSectionFilterBar" style="display:none; margin-bottom:10px;"></div>
         <div id="chaptersContainer"></div>
       </div>
 
@@ -372,10 +376,10 @@
         </div>
         <div class="section-grid" id="wrongCustomSectionsGrid"></div>
         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
-          <select id="wrongChapterFilter" style="max-width:260px;" onchange="renderFilteredWrongAnswers()">
+          <select id="wrongChapterFilter" style="max-width:260px;" onchange="window.renderFilteredWrongAnswers && window.renderFilteredWrongAnswers()">
             <option value="ALL">All Chapters</option>
           </select>
-          <button type="button" class="action-btn" onclick="window.startWrongAnswersExam()">Practice Wrong Answers Exam</button>
+          <button type="button" class="action-btn" data-action="start-wrong-exam">Practice Wrong Answers Exam</button>
         </div>
         <div id="wrongAnswersContainer"></div>
       </div>
@@ -416,7 +420,7 @@
         <div id="fullQuestionsList"></div>
         <button type="submit" class="submit-btn" id="submitFullExamBtn">Submit Exam</button>
       </form>
-       <div class="exam-summary-divider" id="examSummaryDivider">
+      <div class="exam-summary-divider" id="examSummaryDivider">
         <h2>Exam Completed!</h2>
         <p id="examSummaryScoreText" style="margin:10px 0 14px; font-weight:600;"></p>
         <button type="button" class="action-btn" onclick="exitFullScreenExam()">← Return</button>
@@ -432,21 +436,21 @@
         <button type="button" class="logout-side-btn" style="width:auto;" onclick="closeAdminDashboard()">← Back</button>
       </div>
       <div class="admin-tabs">
-        <button type="button" class="side-nav-btn active" style="width:auto;" id="admTabSections" onclick="switchAdminTab('sections')">Sections (All)</button>
+        <button type="button" class="side-nav-btn active" style="width:auto;" id="admTabSections" onclick="switchAdminTab('sections')">Sections & Sub-sections</button>
         <button type="button" class="side-nav-btn" style="width:auto;" id="admTabMaterial" onclick="switchAdminTab('material')">PDF Material</button>
         <button type="button" class="side-nav-btn" style="width:auto;" id="admTabQuestion" onclick="switchAdminTab('question')">MCQ Bank</button>
         <button type="button" class="side-nav-btn" style="width:auto;" id="admTabWritten" onclick="switchAdminTab('written')">Written Q&A</button>
-        <button type="button" class="side-nav-btn" style="width:auto;" id="admTabOrder" onclick="switchAdminTab('order')">⇅ Chapter Order</button>
+        <button type="button" class="side-nav-btn" style="width:auto;" id="admTabOrder" onclick="switchAdminTab('order')">⇅ Drag Chapter Order</button>
         <button type="button" class="side-nav-btn" style="width:auto;" id="admTabScores" onclick="switchAdminTab('scores')">📊 Results</button>
       </div>
 
       <div style="padding:18px 20px;">
-        <!-- GLOBAL SECTIONS -->
+        <!-- GLOBAL SECTIONS + SUB-SECTIONS -->
         <div class="dash-panel active" id="admPanelSections">
           <form id="addSectionForm">
             <input type="hidden" id="editSecId">
             <div class="form-row">
-              <div class="form-group"><label>Course</label><input list="courseOptions" id="secCourse" required></div>
+              <div class="form-group"><label>Course</label><input list="courseOptions" id="secCourse" required onchange="window.refreshAdminDropdowns && window.refreshAdminDropdowns()"></div>
               <div class="form-group">
                 <label>Target Panel / Where to Add Section</label>
                 <select id="secTargetArea" required>
@@ -459,16 +463,22 @@
               </div>
             </div>
             <div class="form-row">
-              <div class="form-group"><label>Section Name</label><input type="text" id="secName" required></div>
-              <div class="form-group"><label>Sub-categories (comma separated)</label><input type="text" id="secSubs" placeholder="Chapter-wise Bank, Combined Bank"></div>
+              <div class="form-group">
+                <label>Section Name</label>
+                <input type="text" id="secName" list="sectionNameOptions" placeholder="e.g. MCQ Question Bank / Modules" required>
+              </div>
+              <div class="form-group">
+                <label>Sub-sections / Chapters (comma separated)</label>
+                <input type="text" id="secSubs" placeholder="e.g. Chapter-1, Abbreviation & Full Form">
+              </div>
             </div>
             <div class="btn-group">
-              <button type="submit" class="submit-btn" id="saveSecBtn" style="width:auto; padding:10px 18px;">Save Section</button>
+              <button type="submit" class="submit-btn" id="saveSecBtn" style="width:auto; padding:10px 18px;">Save Section & Sub-sections</button>
               <button type="button" class="ghost-btn" id="cancelSecEditBtn" style="display:none;" onclick="window.resetSectionForm()">Cancel Edit</button>
             </div>
           </form>
           <div class="admin-sub-box">
-            <h4>Manage Existing Sections (Edit / Delete)</h4>
+            <h4>Manage Sections & Sub-sections (Drag to Reorder, Add / Edit / Remove)</h4>
             <div id="adminSectionsList">Loading...</div>
           </div>
         </div>
@@ -478,11 +488,17 @@
           <form id="addMaterialForm">
             <input type="hidden" id="editMatId">
             <div class="form-row">
-              <div class="form-group"><label>Course</label><input list="courseOptions" id="matCourse" required></div>
-              <div class="form-group"><label>Section</label><input type="text" id="matSection" list="sectionNameOptions" value="Modules" required></div>
+              <div class="form-group"><label>Course</label><input list="courseOptions" id="matCourse" required onchange="window.refreshAdminDropdowns && window.refreshAdminDropdowns()"></div>
+              <div class="form-group"><label>Section</label><input type="text" id="matSection" list="sectionNameOptions" value="Modules" required onchange="window.refreshAdminDropdowns && window.refreshAdminDropdowns()"></div>
             </div>
             <div class="form-row">
-              <div class="form-group"><label>Sub-category (optional)</label><input type="text" id="matSubCategory"></div>
+              <div class="form-group">
+                <label>Sub-section (Select or Type)</label>
+                <select id="matSubSelect" onchange="document.getElementById('matSubCategory').value = this.value || document.getElementById('matSubCategory').value" style="margin-bottom:6px;">
+                  <option value="">-- Pick saved sub-section --</option>
+                </select>
+                <input type="text" id="matSubCategory" placeholder="Or type sub-section name">
+              </div>
               <div class="form-group"><label>Title</label><input type="text" id="matTitle" required></div>
             </div>
             <div class="form-group"><label>Google Drive PDF Link</label><input type="url" id="matLink" required></div>
@@ -503,8 +519,14 @@
           <form id="addQuestionForm">
             <input type="hidden" id="editQId">
             <div class="form-row">
-              <div class="form-group"><label>Course</label><input list="courseOptions" id="qCourse" required></div>
-              <div class="form-group"><label>Chapter</label><input type="text" id="qChapter" list="chapterOptions" required><datalist id="chapterOptions"></datalist></div>
+              <div class="form-group"><label>Course</label><input list="courseOptions" id="qCourse" required onchange="window.refreshAdminDropdowns && window.refreshAdminDropdowns()"></div>
+              <div class="form-group">
+                <label>Chapter / Sub-section (Select from Bank Chapters)</label>
+                <select id="qChapterSelect" onchange="document.getElementById('qChapter').value = this.value || document.getElementById('qChapter').value" style="margin-bottom:6px;">
+                  <option value="">-- Select saved chapter --</option>
+                </select>
+                <input type="text" id="qChapter" list="chapterOptions" placeholder="Or type new chapter" required>
+              </div>
             </div>
             <div class="form-group">
               <label>Where to Add This MCQ?</label>
@@ -544,10 +566,16 @@
           <form id="addWrittenForm">
             <input type="hidden" id="editWId">
             <div class="form-row">
-              <div class="form-group"><label>Course</label><input list="courseOptions" id="wCourse" required></div>
-              <div class="form-group"><label>Chapter</label><input type="text" id="wChapter" required></div>
+              <div class="form-group"><label>Course</label><input list="courseOptions" id="wCourse" required onchange="window.refreshAdminDropdowns && window.refreshAdminDropdowns()"></div>
+              <div class="form-group">
+                <label>Chapter / Sub-section (Select from Written Chapters)</label>
+                <select id="wChapterSelect" onchange="document.getElementById('wChapter').value = this.value || document.getElementById('wChapter').value" style="margin-bottom:6px;">
+                  <option value="">-- Select saved chapter --</option>
+                </select>
+                <input type="text" id="wChapter" list="chapterOptions" placeholder="Or type new chapter" required>
+              </div>
             </div>
-            <div class="form-group"><label>Section (optional, e.g. Written Question Bank)</label><input type="text" id="wSection" list="sectionNameOptions" value="Written Question Bank"></div>
+            <div class="form-group"><label>Section (optional, e.g. Written Question Bank)</label><input type="text" id="wSection" list="sectionNameOptions" value="Written Question Bank" onchange="window.refreshAdminDropdowns && window.refreshAdminDropdowns()"></div>
             <div class="form-group"><label>Written Question</label><textarea id="wQuestion" rows="2" required></textarea></div>
             <div class="form-group"><label>Model Answer / Solution</label><textarea id="wAnswer" rows="4" required></textarea></div>
             <div class="btn-group">
@@ -562,8 +590,9 @@
         </div>
 
         <div class="dash-panel" id="admPanelOrder">
+          <p style="font-size:12.5px; color:#475569; margin-bottom:8px;">Drag any chapter up or down with ☰, then click Save Chapter Order.</p>
           <div class="draggable-list" id="adminChapterOrderList"></div>
-          <button type="button" class="submit-btn" onclick="window.saveChapterOrder()">Save Chapter Order</button>
+          <button type="button" class="submit-btn" data-action="save-chapter-order">Save Chapter Order</button>
         </div>
 
         <div class="dash-panel" id="admPanelScores">
@@ -574,22 +603,24 @@
       </div>
     </div>
   </div>
-
-  <datalist id="sectionNameOptions">
+ <datalist id="sectionNameOptions">
     <option value="Modules">
     <option value="MCQ Question Bank">
     <option value="Written Question Bank">
+    <option value="Practice Exam">
   </datalist>
+  <datalist id="chapterOptions"></datalist>
 
   <script>
-    let isGuest = false, isAdminUser = false, currentStudentProfile = null;
+    let isGuest = false, isAdminUser = false, currentStudentProfile = null, currentAuthUser = null;
     let allCourseQuestions = [], allCourseWritten = [], orderedChapters = [];
     let activeExamQuestions = [], activeChapterName = "", activeExamMode = "chapter", activeMixedIds = [];
     let timerInterval = null, examStartTime = 0, examSubmitted = false;
     let courseSections = [], courseMaterials = [], activeSectionName = "Modules", activeSubFilter = "ALL";
+    let activeQuizFilter = "ALL", writtenChaptersViewOpen = false;
     let seenMixedQuestionIds = new Set(), allWrongAnswers = [];
-    let isPdfFullView = false;
-    let isHandlingPopState = false;
+    let isPdfFullView = false, isHandlingPopState = false;
+    const pdfRegistry = new Map();
 
     function shuffleArray(arr) {
       const a = [...arr];
@@ -671,6 +702,7 @@
 
     function switchDashTab(tab, record = true) {
       isPdfFullView = false;
+      writtenChaptersViewOpen = false;
       document.getElementById('pdfViewerPanel').classList.remove('open');
       document.getElementById('materialsBrowseArea').style.display = 'block';
       document.getElementById('welcomeStudyScreen').style.display = 'none';
@@ -679,22 +711,45 @@
         document.getElementById('nav' + cap).classList.toggle('active', t === tab);
         document.getElementById('panel' + cap).classList.toggle('active', t === tab);
       });
+      if (tab === 'quiz' && window.renderPracticeExamArea) window.renderPracticeExamArea();
       if (record) pushAppHistory({ view: 'tab', tab });
     }
 
-    function switchAdminTab(tab) {
+    function showAdminNotice(msg, isError = false) {
+      const box = document.getElementById('adminStatusMsg');
+      if (!box) return;
+      box.style.display = 'block';
+      box.style.backgroundColor = isError ? '#fee2e2' : '#dcfce7';
+      box.style.color = isError ? '#991b1b' : '#166534';
+      box.innerText = msg;
+    }
+
+    async function switchAdminTab(tab) {
       document.getElementById('adminStatusMsg').style.display = 'none';
       ['sections', 'material', 'question', 'written', 'order', 'scores'].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         document.getElementById('admTab' + cap).classList.toggle('active', t === tab);
         document.getElementById('admPanel' + cap).classList.toggle('active', t === tab);
       });
-      if (tab === 'sections' && window.renderAdminSectionsList) window.renderAdminSectionsList();
-      if (tab === 'material' && window.renderAdminMaterialsList) window.renderAdminMaterialsList();
-      if (tab === 'question' && window.renderAdminMcqList) window.renderAdminMcqList();
-      if (tab === 'written' && window.renderAdminWrittenList) window.renderAdminWrittenList();
-      if (tab === 'order' && window.renderAdminChapterOrder) window.renderAdminChapterOrder();
-      if (tab === 'scores' && window.loadAllResultsForAdmin) window.loadAllResultsForAdmin();
+      try {
+        if (tab === 'sections' && window.renderAdminSectionsList) await window.renderAdminSectionsList();
+        if (tab === 'material') {
+          if (window.refreshAdminDropdowns) window.refreshAdminDropdowns();
+          if (window.renderAdminMaterialsList) await window.renderAdminMaterialsList();
+        }
+        if (tab === 'question') {
+          if (window.refreshAdminDropdowns) window.refreshAdminDropdowns();
+          if (window.renderAdminMcqList) await window.renderAdminMcqList();
+        }
+        if (tab === 'written') {
+          if (window.refreshAdminDropdowns) window.refreshAdminDropdowns();
+          if (window.renderAdminWrittenList) await window.renderAdminWrittenList();
+        }
+        if (tab === 'order' && window.renderAdminChapterOrder) window.renderAdminChapterOrder();
+        if (tab === 'scores' && window.loadAllResultsForAdmin) await window.loadAllResultsForAdmin();
+      } catch (err) {
+        showAdminNotice("Failed to load tab data: " + (err.message || err), true);
+      }
     }
 
     function extractDriveId(url) {
@@ -704,15 +759,17 @@
     function getDrivePreview(url) { const id = extractDriveId(url); return id ? `https://drive.google.com/file/d/${id}/preview` : url; }
     function getDriveDownload(url) { const id = extractDriveId(url); return id ? `https://drive.google.com/uc?export=download&id=${id}` : url; }
 
-    function openPdfInViewer(title, rawUrl) {
+    function openPdfById(pdfId) {
       if (isGuest) return alert("Please Sign In to open PDF notes!");
+      const item = pdfRegistry.get(pdfId);
+      if (!item) return;
       isPdfFullView = true;
       document.getElementById('materialsBrowseArea').style.display = 'none';
-      document.getElementById('pdfViewerTitle').innerText = title;
-      document.getElementById('pdfViewerFrame').src = getDrivePreview(rawUrl);
-      document.getElementById('pdfViewerDownloadBtn').href = getDriveDownload(rawUrl);
+      document.getElementById('pdfViewerTitle').innerText = item.title;
+      document.getElementById('pdfViewerFrame').src = getDrivePreview(item.link);
+      document.getElementById('pdfViewerDownloadBtn').href = getDriveDownload(item.link);
       document.getElementById('pdfViewerPanel').classList.add('open');
-      pushAppHistory({ view: 'pdf', title });
+      pushAppHistory({ view: 'pdf', title: item.title });
     }
 
     function closePdfViewer() {
@@ -720,11 +777,6 @@
       document.getElementById('pdfViewerPanel').classList.remove('open');
       document.getElementById('pdfViewerFrame').src = "";
       document.getElementById('materialsBrowseArea').style.display = 'block';
-    }
-
-    function toggleTree(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.toggle('open');
     }
 
     function enterGuestMode() {
@@ -746,8 +798,15 @@
       else if (window.firebaseSignOutUser) window.firebaseSignOutUser();
     }
 
-    function openAdminDashboard() {
-      if (!isAdminUser) return;
+    async function openAdminDashboard() {
+      if (!isAdminUser && window.verifyAdminAccess) {
+        try { isAdminUser = await window.verifyAdminAccess(); } catch (e) {}
+      }
+      if (!isAdminUser) {
+        alert("Admin access is not enabled for this logged-in account (UID missing in Firestore admins collection).");
+        return;
+      }
+      document.getElementById('examFullscreenPage').style.display = 'none';
       document.getElementById('dashboardLayout').style.display = 'none';
       document.getElementById('adminOuter').style.display = 'flex';
       pushAppHistory({ view: 'admin' });
@@ -757,9 +816,8 @@
     async function closeAdminDashboard() {
       document.getElementById('adminOuter').style.display = 'none';
       document.getElementById('dashboardLayout').style.display = 'flex';
-      if (currentStudentProfile && currentStudentProfile.tradeCourse && window.loadCourseContent) {
-        await window.loadCourseContent(currentStudentProfile.tradeCourse);
-      }
+      const course = currentStudentProfile?.tradeCourse || document.getElementById('previewCourseSelect')?.value;
+      if (course && window.loadCourseContent) await window.loadCourseContent(course);
     }
 
     function startCountdown(minutes) {
@@ -796,7 +854,26 @@
     const checkLogin = () => { loginSubmitBtn.disabled = !(loginEmailInput.value.trim() && loginPasswordInput.value.trim()); };
     loginEmailInput.addEventListener('input', checkLogin);
     loginPasswordInput.addEventListener('input', checkLogin);
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      if (action === 'chapter-exam' && window.openFullScreenExam) window.openFullScreenExam(btn.dataset.chapter || '');
+      else if (action === 'written-chapter-exam' && window.openWrittenChapterExam) window.openWrittenChapterExam(btn.dataset.chapter || '');
+      else if (action === 'open-written-chapters') { writtenChaptersViewOpen = true; if (window.renderPracticeExamArea) window.renderPracticeExamArea(); }
+      else if (action === 'close-written-chapters') { writtenChaptersViewOpen = false; if (window.renderPracticeExamArea) window.renderPracticeExamArea(); }
+      else if (action === 'set-quiz-filter') { activeQuizFilter = btn.dataset.filter || 'ALL'; writtenChaptersViewOpen = false; if (window.renderPracticeExamArea) window.renderPracticeExamArea(); }
+      else if (action === 'mixed-exam' && window.openMixedExam) window.openMixedExam(btn.dataset.mode || '', Number(btn.dataset.count || 0));
+      else if (action === 'custom-mcq-bank' && window.startCustomMcqBank) window.startCustomMcqBank();
+      else if (action === 'start-wrong-exam' && window.startWrongAnswersExam) window.startWrongAnswersExam();
+      else if (action === 'open-pdf') openPdfById(btn.dataset.pdfId || '');
+      else if (action === 'select-mat-section' && window.selectMaterialSection) window.selectMaterialSection(btn.dataset.section || 'Modules');
+      else if (action === 'set-sub-filter' && window.setSubFilter) window.setSubFilter(btn.dataset.filter || 'ALL');
+      else if (action === 'save-chapter-order' && window.saveChapterOrder) window.saveChapterOrder();
+    });
   </script>
+
   <script type="module">
     const host = "www." + "gstatic.com";
     const base = "https://" + host + "/firebasejs/10.8.0/";
@@ -827,6 +904,13 @@
       box.innerText = msg;
     }
 
+    window.verifyAdminAccess = async () => {
+      const user = auth.currentUser || currentAuthUser;
+      if (!user) return false;
+      const snap = await getDoc(doc(db, "admins", user.uid));
+      return snap.exists();
+    };
+
     window.sendResetPassword = async () => {
       const email = document.getElementById('loginEmail').value.trim();
       if (!email) return showStatus("Enter your Gmail first, then click Forgot Password.", true);
@@ -835,6 +919,58 @@
         showStatus("Password reset link sent to " + email, false);
       } catch (err) {
         showStatus(err.message, true);
+      }
+    };
+
+    function getSubsForSection(course, sectionName) {
+      const c = (course || '').trim().toLowerCase();
+      const s = (sectionName || '').trim().toLowerCase();
+      const list = [];
+      courseSections.forEach(sec => {
+        const sameCourse = !c || (sec.course || '').trim().toLowerCase() === c;
+        const sameSec = !s || (sec.name || '').trim().toLowerCase() === s;
+        if (sameCourse && sameSec && Array.isArray(sec.subCategories)) {
+          sec.subCategories.forEach(sub => { if (sub && !list.includes(sub)) list.push(sub); });
+        }
+      });
+      return list;
+    }
+
+    function fillSelectOptions(selectId, items, placeholder) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = `<option value="">${esc(placeholder)}</option>` + items.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+      if (items.includes(cur)) sel.value = cur;
+    }
+
+    window.refreshAdminDropdowns = () => {
+      const qCourse = document.getElementById('qCourse')?.value || currentStudentProfile?.tradeCourse || '';
+      const qSubs = [
+        ...getSubsForSection(qCourse, 'MCQ Question Bank'),
+        ...getSubsForSection(qCourse, 'Practice Exam'),
+        ...allCourseQuestions.map(q => (q.chapter || '').trim()).filter(Boolean)
+      ];
+      fillSelectOptions('qChapterSelect', [...new Set(qSubs)], '-- Select MCQ Bank Chapter --');
+
+      const wCourse = document.getElementById('wCourse')?.value || currentStudentProfile?.tradeCourse || '';
+      const wSection = document.getElementById('wSection')?.value || 'Written Question Bank';
+      const wSubs = [
+        ...getSubsForSection(wCourse, wSection),
+        ...getSubsForSection(wCourse, 'Written Question Bank'),
+        ...allCourseWritten.map(w => (w.chapter || '').trim()).filter(Boolean)
+      ];
+      fillSelectOptions('wChapterSelect', [...new Set(wSubs)], '-- Select Written Chapter --');
+
+      const matCourse = document.getElementById('matCourse')?.value || currentStudentProfile?.tradeCourse || '';
+      const matSection = document.getElementById('matSection')?.value || 'Modules';
+      const matSubs = getSubsForSection(matCourse, matSection);
+      fillSelectOptions('matSubSelect', matSubs, '-- Select Sub-section --');
+
+      const chDl = document.getElementById('chapterOptions');
+      if (chDl) {
+        const allCh = [...new Set([...qSubs, ...wSubs, ...matSubs])];
+        chDl.innerHTML = allCh.map(c => `<option value="${esc(c)}">`).join('');
       }
     };
 
@@ -853,28 +989,17 @@
       });
 
       const dl = document.getElementById('sectionNameOptions');
-      const defaults = ["Modules", "MCQ Question Bank", "Written Question Bank"];
+      const defaults = ["Modules", "MCQ Question Bank", "Written Question Bank", "Practice Exam"];
       const allNames = [...new Set([...defaults, ...courseSections.map(s => s.name)])];
       dl.innerHTML = allNames.map(n => `<option value="${esc(n)}">`).join('');
-
-      const chDl = document.getElementById('chapterOptions');
-      if (chDl) {
-        const chList = [
-          ...new Set([
-            ...courseSections.map(s => s.name),
-            ...allCourseQuestions.map(q => (q.chapter || '').trim()).filter(Boolean),
-            ...allCourseWritten.map(w => (w.chapter || '').trim()).filter(Boolean)
-          ])
-        ];
-        chDl.innerHTML = chList.map(c => `<option value="${esc(c)}">`).join('');
-      }
+      window.refreshAdminDropdowns();
     }
 
-    function renderMaterialSections() {
+function renderMaterialSections() {
       const defaults = [
         { name: "Modules", subCategories: [], targetArea: "Study Materials" },
-        { name: "MCQ Question Bank", subCategories: ["Chapter-wise Bank", "Combined (Mixed) Bank"], targetArea: "Study Materials" },
-        { name: "Written Question Bank", subCategories: ["Chapter-wise Bank", "Combined (Mixed) Bank"], targetArea: "Study Materials" }
+        { name: "MCQ Question Bank", subCategories: [], targetArea: "Study Materials" },
+        { name: "Written Question Bank", subCategories: [], targetArea: "Study Materials" }
       ];
       const merged = [...defaults];
       courseSections.forEach(s => {
@@ -887,32 +1012,36 @@
 
       document.getElementById('materialSectionsGrid').innerHTML = merged.map(sec => {
         const active = activeSectionName === sec.name ? "active" : "";
-        return `<button type="button" class="section-card ${active}" onclick="window.selectMaterialSection('${esc(sec.name)}')">${esc(sec.name)}</button>`;
+        return `<button type="button" class="section-card ${active}" data-action="select-mat-section" data-section="${esc(sec.name)}">${esc(sec.name)}</button>`;
       }).join('');
 
       const cur = merged.find(s => s.name === activeSectionName) || defaults[0];
       const bar = document.getElementById('subSectionFilterBar');
-      const isMcqBank = activeSectionName.toLowerCase().includes("mcq question bank");
-      const isWrittenBank = activeSectionName.toLowerCase().includes("written question bank");
+      const secLower = activeSectionName.toLowerCase();
+      const isMcqBank = secLower.includes("mcq question bank");
+      const isWrittenBank = secLower.includes("written question bank");
 
       if (isMcqBank || isWrittenBank) {
         const sourceItems = isMcqBank ? allCourseQuestions : allCourseWritten;
         const chaptersFromItems = [...new Set(sourceItems.map(item => (item.chapter || "General Chapter").trim()))];
-        const extraSubs = (cur.subCategories || []).filter(s => !s.toLowerCase().includes("combined") && !s.toLowerCase().includes("mixed"));
-        const chapterList = [...new Set([...extraSubs, ...chaptersFromItems])];
+        const savedSubs = (cur.subCategories || []).filter(s => !s.toLowerCase().includes("combined") && !s.toLowerCase().includes("mixed"));
+        const chapterList = [...new Set([...savedSubs, ...chaptersFromItems])];
 
         bar.style.display = 'block';
         bar.className = 'chapter-list-vertical';
         bar.innerHTML =
-          `<button type="button" class="chapter-row-btn ${activeSubFilter === 'ALL' ? 'active' : ''}" onclick="window.setSubFilter('ALL')"><span>All Chapters (Combined)</span><span>→</span></button>` +
+          `<button type="button" class="chapter-row-btn ${activeSubFilter === 'ALL' ? 'active' : ''}" data-action="set-sub-filter" data-filter="ALL"><span>All Sub-sections (Combined)</span><span>→</span></button>` +
           chapterList.map(ch =>
-            `<button type="button" class="chapter-row-btn ${activeSubFilter === ch ? 'active' : ''}" onclick="window.setSubFilter('${esc(ch)}')"><span>${esc(ch)}</span><span>→</span></button>`
+            `<button type="button" class="chapter-row-btn ${activeSubFilter === ch ? 'active' : ''}" data-action="set-sub-filter" data-filter="${esc(ch)}"><span>${esc(ch)}</span><span>→</span></button>`
           ).join('');
       } else if (cur.subCategories && cur.subCategories.length) {
-        bar.style.display = 'flex';
-        bar.className = '';
-        bar.innerHTML = `<button type="button" class="ghost-btn ${activeSubFilter === 'ALL' ? 'active' : ''}" onclick="window.setSubFilter('ALL')">All</button>` +
-          cur.subCategories.map(s => `<button type="button" class="ghost-btn ${activeSubFilter === s ? 'active' : ''}" onclick="window.setSubFilter('${esc(s)}')">${esc(s)}</button>`).join('');
+        bar.style.display = 'block';
+        bar.className = 'chapter-list-vertical';
+        bar.innerHTML =
+          `<button type="button" class="chapter-row-btn ${activeSubFilter === 'ALL' ? 'active' : ''}" data-action="set-sub-filter" data-filter="ALL"><span>All Sub-sections</span><span>→</span></button>` +
+          cur.subCategories.map(s =>
+            `<button type="button" class="chapter-row-btn ${activeSubFilter === s ? 'active' : ''}" data-action="set-sub-filter" data-filter="${esc(s)}"><span>${esc(s)}</span><span>→</span></button>`
+          ).join('');
       } else {
         bar.style.display = 'none';
       }
@@ -925,12 +1054,10 @@
 
       if (secLower.includes("mcq question bank")) {
         let bankQs = allCourseQuestions.filter(q => (q.target || "Both (Practice Exam & MCQ Bank)") !== "Practice Exam Only");
-        if (activeSubFilter !== "ALL" && !activeSubFilter.toLowerCase().includes("combined") && !activeSubFilter.toLowerCase().includes("mixed")) {
+        if (activeSubFilter !== "ALL") {
           bankQs = bankQs.filter(q => (q.chapter || "General Chapter").trim() === activeSubFilter);
         }
-        const isMixed = activeSubFilter.toLowerCase().includes("combined") || activeSubFilter.toLowerCase().includes("mixed");
-        const listToShow = isMixed ? shuffleArray(bankQs) : bankQs;
-        const qHtml = listToShow.map((q, i) => `
+        const qHtml = bankQs.map((q, i) => `
           <div class="list-card" style="display:block;">
             <h4>${i + 1}. ${esc(q.question)}</h4>
             <div class="mcq-opts-grid">
@@ -943,28 +1070,24 @@
           </div>
         `).join('');
         const matItems = courseMaterials.filter(m => (m.section || "Modules") === activeSectionName);
-        box.innerHTML = renderPdfItemsHtml(matItems) + `<h4 style="margin:10px 0 6px; font-size:14px;">${isMixed ? "Combined (Shuffled Mixed) MCQ Bank" : esc(activeSubFilter === "ALL" ? "MCQ Question Bank" : activeSubFilter)} (${listToShow.length})</h4>` + qHtml;
+        box.innerHTML = renderPdfItemsHtml(matItems) + `<h4 style="margin:10px 0 6px; font-size:14px;">${esc(activeSubFilter === "ALL" ? "MCQ Question Bank" : activeSubFilter)} (${bankQs.length})</h4>` + (qHtml || `<p style="color:#64748b; font-size:13px;">No MCQs in this sub-section yet.</p>`);
         return;
       }
 
       if (secLower.includes("written question bank")) {
-        const isMixed = activeSubFilter.toLowerCase().includes("combined") || activeSubFilter.toLowerCase().includes("mixed");
         let wList = allCourseWritten;
-        if (activeSubFilter !== "ALL" && !isMixed) {
+        if (activeSubFilter !== "ALL") {
           wList = wList.filter(w => (w.chapter || "General Chapter").trim() === activeSubFilter);
         }
-        if (wList.length) {
-          const listToShow = isMixed ? shuffleArray(wList) : wList;
-          const wHtml = listToShow.map((w, i) => `
-            <div class="list-card" style="display:block;">
-              <h4>${i + 1}. ${esc(w.question)}</h4>
-              <span>Chapter: ${esc(w.chapter || "General")}</span>
-              <p style="font-size:12.5px; color:#14532d; margin-top:4px;"><strong>Model Answer:</strong> ${esc(w.answer)}</p>
-            </div>`).join('');
-          const matItems = courseMaterials.filter(m => (m.section || "Modules") === activeSectionName);
-          box.innerHTML = renderPdfItemsHtml(matItems) + `<h4 style="margin:10px 0 6px; font-size:14px;">${isMixed ? "Combined (Shuffled Mixed) Written Bank" : "Written Question Bank"} (${listToShow.length})</h4>` + wHtml;
-          return;
-        }
+        const wHtml = wList.map((w, i) => `
+          <div class="list-card" style="display:block;">
+            <h4>${i + 1}. ${esc(w.question)}</h4>
+            <span>Sub-section: ${esc(w.chapter || "General")}</span>
+            <p style="font-size:12.5px; color:#14532d; margin-top:4px;"><strong>Model Answer:</strong> ${esc(w.answer)}</p>
+          </div>`).join('');
+        const matItems = courseMaterials.filter(m => (m.section || "Modules") === activeSectionName);
+        box.innerHTML = renderPdfItemsHtml(matItems) + `<h4 style="margin:10px 0 6px; font-size:14px;">${esc(activeSubFilter === "ALL" ? "Written Question Bank" : activeSubFilter)} (${wList.length})</h4>` + (wHtml || `<p style="color:#64748b; font-size:13px;">No written questions in this sub-section yet.</p>`);
+        return;
       }
 
       const items = courseMaterials.filter(m => (m.section || "Modules") === activeSectionName && (activeSubFilter === "ALL" || (m.subCategory || "") === activeSubFilter));
@@ -973,12 +1096,13 @@
     }
 
     function renderPdfItemsHtml(items) {
-      return items.map(m => {
-        const t = esc(m.title || "PDF"), l = esc(m.link || "");
+      return items.map((m, idx) => {
+        const pdfId = m.id || `pdf_${idx}_${Date.now()}`;
+        pdfRegistry.set(pdfId, { title: m.title || "PDF", link: m.link || "" });
         const srcHtml = m.source ? `<span class="source-note">Source / Collected from: ${esc(m.source)}</span>` : "";
         const btns = isGuest
           ? `<button type="button" class="action-btn" style="background:#64748b;" onclick="alert('Sign In required')">🔒 Sign In</button>`
-          : `<div class="btn-group"><button type="button" class="action-btn" onclick="openPdfInViewer('${t}','${l}')">Open File</button><a href="${getDriveDownload(m.link)}" target="_blank" rel="noopener noreferrer" class="secondary-btn">Download File</a></div>`;
+          : `<div class="btn-group"><button type="button" class="action-btn" data-action="open-pdf" data-pdf-id="${esc(pdfId)}">Open File</button><a href="${esc(getDriveDownload(m.link))}" target="_blank" rel="noopener noreferrer" class="secondary-btn">Download File</a></div>`;
         return `<div class="list-card"><div><h4>${esc(m.title)}</h4><span>${esc(m.section || "Modules")}${m.subCategory ? " • " + esc(m.subCategory) : ""}</span>${srcHtml}</div>${btns}</div>`;
       }).join('');
     }
@@ -986,142 +1110,200 @@
     window.selectMaterialSection = (s) => { activeSectionName = s; activeSubFilter = "ALL"; closePdfViewer(); renderMaterialSections(); };
     window.setSubFilter = (s) => { activeSubFilter = s; renderMaterialsList(); };
 
-    window.loadCourseContent = async (courseName) => {
-      if (!courseName) return;
-      document.getElementById('notesSubHeader').innerText = "Modules, Question Banks & PDF Notes for " + courseName;
-
-      const secSnap = await getDocs(query(collection(db, "study_sections"), where("course", "==", courseName)));
-      courseSections = []; secSnap.forEach(d => courseSections.push({ id: d.id, ...d.data() }));
-      renderCustomSectionsForPanels();
-
-      const matSnap = await getDocs(query(collection(db, "study_materials"), where("course", "==", courseName)));
-      courseMaterials = []; matSnap.forEach(d => courseMaterials.push({ id: d.id, ...d.data() }));
-
-      const qSnap = await getDocs(query(collection(db, "questions"), where("course", "==", courseName)));
-      allCourseQuestions = []; const chapterMap = {};
-      qSnap.forEach(d => {
-        const data = { id: d.id, ...d.data() }; allCourseQuestions.push(data);
-        if ((data.target || "Both (Practice Exam & MCQ Bank)") !== "MCQ Question Bank Only") {
-          const ch = (data.chapter || "General Chapter").trim();
-          (chapterMap[ch] = chapterMap[ch] || []).push(data);
+    window.renderPracticeExamArea = () => {
+      const chapContainer = document.getElementById('chaptersContainer');
+      const filterBar = document.getElementById('quizSubSectionFilterBar');
+      const chapterMap = {};
+      allCourseQuestions.forEach(q => {
+        if ((q.target || "Both (Practice Exam & MCQ Bank)") !== "MCQ Question Bank Only") {
+          const ch = (q.chapter || "General Chapter").trim();
+          (chapterMap[ch] = chapterMap[ch] || []).push(q);
         }
       });
-
-      const wSnap = await getDocs(query(collection(db, "written_questions"), where("course", "==", courseName)));
-      allCourseWritten = []; const writtenChapterMap = {};
-      wSnap.forEach(d => {
-        const data = { id: d.id, ...d.data() }; allCourseWritten.push(data);
-        const ch = (data.chapter || "General Chapter").trim();
-        (writtenChapterMap[ch] = writtenChapterMap[ch] || []).push(data);
+      const writtenChapterMap = {};
+      allCourseWritten.forEach(w => {
+        const ch = (w.chapter || "General Chapter").trim();
+        (writtenChapterMap[ch] = writtenChapterMap[ch] || []).push(w);
       });
 
-      renderMaterialSections();
+      const quizSecSubs = courseSections
+        .filter(s => (s.targetArea || "Study Materials") === "Practice Exam")
+        .flatMap(s => s.subCategories || []);
+      const allQuizChapters = [...new Set([...orderedChapters, ...Object.keys(chapterMap), ...quizSecSubs])];
 
-      const orderDoc = await getDoc(doc(db, "chapter_orders", courseName.replace(/[^a-zA-Z0-9]/g, "_")));
-      const saved = orderDoc.exists() && Array.isArray(orderDoc.data().order) ? orderDoc.data().order : [];
-      const keys = Object.keys(chapterMap);
-      orderedChapters = [...saved.filter(c => keys.includes(c)), ...keys.filter(c => !saved.includes(c))];
-
-      if (currentStudentProfile) {
-        const progDoc = await getDoc(doc(db, "students", currentStudentProfile.uid, "mixed_progress", `${currentStudentProfile.uid}_${courseName.replace(/[^a-zA-Z0-9]/g, "_")}`));
-        seenMixedQuestionIds = new Set(progDoc.exists() && Array.isArray(progDoc.data().seenIds) ? progDoc.data().seenIds : []);
+      if (allQuizChapters.length) {
+        filterBar.style.display = 'flex';
+        filterBar.style.gap = '6px';
+        filterBar.style.flexWrap = 'wrap';
+        filterBar.innerHTML =
+          `<button type="button" class="ghost-btn ${activeQuizFilter === 'ALL' ? 'active' : ''}" data-action="set-quiz-filter" data-filter="ALL">All Chapters</button>` +
+          allQuizChapters.map(ch =>
+            `<button type="button" class="ghost-btn ${activeQuizFilter === ch ? 'active' : ''}" data-action="set-quiz-filter" data-filter="${esc(ch)}">${esc(ch)}</button>`
+          ).join('');
+      } else {
+        filterBar.style.display = 'none';
       }
 
-      const chapContainer = document.getElementById('chaptersContainer');
-      if (!Object.keys(chapterMap).length && !allCourseWritten.length && !allWrongAnswers.length) {
+      if (writtenChaptersViewOpen) {
+        const wChs = Object.keys(writtenChapterMap);
+        chapContainer.innerHTML = `
+          <div class="list-card" style="background:#f0fdfa; border-color:#99f6e4;">
+            <div><h4>✍️ Written Exam Chapters</h4><span>Select a chapter to open full-screen written questions</span></div>
+            <button type="button" class="ghost-btn" data-action="close-written-chapters">← Back to Exams</button>
+          </div>
+          ${wChs.length ? wChs.map(ch => `
+            <div class="list-card">
+              <div><h4>📖 ${esc(ch)}</h4><span>${writtenChapterMap[ch].length} Written Questions</span></div>
+              <button type="button" class="secondary-btn" data-action="written-chapter-exam" data-chapter="${esc(ch)}">Start Exam</button>
+            </div>
+          `).join('') : `<p style="color:#64748b; font-size:13px;">No written chapters added yet.</p>`}
+        `;
+        return;
+      }
+
+      if (!allQuizChapters.length && !allCourseWritten.length && !allWrongAnswers.length) {
         chapContainer.innerHTML = `<p style="color:#64748b; font-size:13px;">No questions added yet.</p>`;
         return;
       }
 
-      let html = orderedChapters.map(ch =>
-        `<div class="list-card"><div><h4>📖 ${esc(ch)}</h4><span>${chapterMap[ch].length} MCQs</span></div><button type="button" class="action-btn" onclick="openFullScreenExam('${esc(ch)}')">Start Chapter Exam</button></div>`
-      ).join('');
+      const chaptersToRender = activeQuizFilter === 'ALL' ? allQuizChapters : [activeQuizFilter];
+      let html = chaptersToRender.map(ch => {
+        const count = (chapterMap[ch] || []).length;
+        return `<div class="list-card"><div><h4>📖 ${esc(ch)}</h4><span>${count} MCQs</span></div><button type="button" class="action-btn" data-action="chapter-exam" data-chapter="${esc(ch)}">Start Exam</button></div>`;
+      }).join('');
 
-      const wChapters = Object.keys(writtenChapterMap);
-      if (wChapters.length) {
-        html += `
-          <div class="list-card" style="border-color:#99f6e4; background:#f0fdfa;">
-            <div><h4>✍️ Written Exam (Chapter-wise Tree)</h4><span>${wChapters.length} Chapters • ${allCourseWritten.length} Questions</span></div>
-            <button type="button" class="secondary-btn" onclick="toggleTree('writtenExamTree')">Expand Written Tree</button>
-          </div>
-          <div class="mixed-tree" id="writtenExamTree">
-            ${wChapters.map(ch => `
-              <div class="mixed-branch">
-                <div><h4>${esc(ch)}</h4><span>${writtenChapterMap[ch].length} Written Questions</span></div>
-                <button type="button" class="secondary-btn" onclick="openWrittenChapterExam('${esc(ch)}')">Start</button>
-              </div>
-            `).join('')}
-            <div class="mixed-branch">
-              <div><h4>All Written Questions (Shuffled Mixed)</h4><span>${allCourseWritten.length} Questions</span></div>
-              <button type="button" class="secondary-btn" onclick="openMixedExam('written_all', ${allCourseWritten.length})">Start</button>
-            </div>
-          </div>
-        `;
-      }
-
-      const practiceMcqs = allCourseQuestions.filter(q => (q.target || "Both (Practice Exam & MCQ Bank)") !== "MCQ Question Bank Only");
+      const wChaptersCount = Object.keys(writtenChapterMap).length;
       html += `
-        <div class="list-card" style="border-color:#93c5fd; background:#eff6ff;">
-          <div><h4>🔀 All Mixed Chapters Model Test</h4><span>${practiceMcqs.length} MCQs • ${allCourseWritten.length} Written</span></div>
-          <button type="button" class="action-btn" onclick="toggleTree('mixedTree')">Expand Tree</button>
-        </div>
-        <div class="mixed-tree" id="mixedTree">
-          <div class="mixed-branch">
-            <div><h4>MCQ Test — Set-wise (20 MCQs)</h4><span>Time 20 min • Shuffled</span></div>
-            <button type="button" class="action-btn" onclick="openMixedExam('mcq_set', 20)">Start</button>
-          </div>
-          <div class="mixed-branch">
-            <div><h4>Written Test — Set-wise (10 Questions)</h4><span>Time 10 min • Shuffled</span></div>
-            <button type="button" class="secondary-btn" onclick="openMixedExam('written_set', 10)">Start</button>
-          </div>
-          <div class="mixed-branch">
-            <div><h4>Full MCQ Question Bank (Shuffled)</h4><span>Select count (1 min/MCQ auto) or blank for all</span></div>
-            <div class="btn-group">
-              <input type="number" id="customMcqCount" class="custom-count-input" min="1" max="${practiceMcqs.length}" placeholder="Count">
-              <button type="button" class="action-btn" onclick="startCustomMcqBank()">Start</button>
-            </div>
-          </div>
-          <div class="mixed-branch">
-            <div><h4>Full Written Test (Shuffled)</h4><span>All ${allCourseWritten.length} written questions</span></div>
-            <button type="button" class="secondary-btn" onclick="openMixedExam('written_all', ${allCourseWritten.length})">Start</button>
-          </div>
+        <div class="list-card" style="border-color:#99f6e4; background:#f0fdfa; margin-top:10px;">
+          <div><h4>✍️ Written Exam</h4><span>${wChaptersCount} Chapters • ${allCourseWritten.length} Questions</span></div>
+          <button type="button" class="secondary-btn" data-action="open-written-chapters">Start Exam</button>
         </div>
       `;
 
+      const practiceMcqs = allCourseQuestions.filter(q => (q.target || "Both (Practice Exam & MCQ Bank)") !== "MCQ Question Bank Only");
       html += `
+        <div class="mixed-branch" style="margin-top:10px;">
+          <div><h4>🔀 Combined MCQ Set (20 MCQs)</h4><span>Shuffled mixed chapters</span></div>
+          <button type="button" class="action-btn" data-action="mixed-exam" data-mode="mcq_set" data-count="20">Start Exam</button>
+        </div>
+        <div class="mixed-branch">
+          <div><h4>📚 Custom MCQ Bank Test</h4><span>Blank = all (${practiceMcqs.length})</span></div>
+          <div class="btn-group">
+            <input type="number" id="customMcqCount" class="custom-count-input" min="1" max="${practiceMcqs.length}" placeholder="Count">
+            <button type="button" class="action-btn" data-action="custom-mcq-bank">Start Exam</button>
+          </div>
+        </div>
         <div class="list-card" style="border-color:#fca5a5; background:#fef2f2; margin-top:10px;">
-          <div><h4>❌ Wrong Answers Practice Exam</h4><span>Only questions you answered wrongly before (${allWrongAnswers.length} pending)</span></div>
-          <button type="button" class="danger-btn" onclick="window.startWrongAnswersExam()">Start Wrong Exam</button>
+          <div><h4>❌ Wrong Answers Practice Exam</h4><span>${allWrongAnswers.length} pending questions</span></div>
+          <button type="button" class="danger-btn" data-action="start-wrong-exam">Start Exam</button>
         </div>
       `;
 
       chapContainer.innerHTML = html;
-      if (!isGuest) await loadLeaderboard(courseName);
     };
+
+    window.loadCourseContent = async (courseName) => {
+      if (!courseName) return;
+      const chapContainer = document.getElementById('chaptersContainer');
+      document.getElementById('notesSubHeader').innerText = "Modules, Question Banks & PDF Notes for " + courseName;
+
+      try {
+        const secSnap = await getDocs(query(collection(db, "study_sections"), where("course", "==", courseName)));
+        courseSections = []; secSnap.forEach(d => courseSections.push({ id: d.id, ...d.data() }));
+        renderCustomSectionsForPanels();
+
+        const matSnap = await getDocs(query(collection(db, "study_materials"), where("course", "==", courseName)));
+        courseMaterials = []; matSnap.forEach(d => courseMaterials.push({ id: d.id, ...d.data() }));
+
+        const qSnap = await getDocs(query(collection(db, "questions"), where("course", "==", courseName)));
+        allCourseQuestions = []; const chapterMap = {};
+        qSnap.forEach(d => {
+          const data = { id: d.id, ...d.data() }; allCourseQuestions.push(data);
+          if ((data.target || "Both (Practice Exam & MCQ Bank)") !== "MCQ Question Bank Only") {
+            const ch = (data.chapter || "General Chapter").trim();
+            (chapterMap[ch] = chapterMap[ch] || []).push(data);
+          }
+        });
+
+        const wSnap = await getDocs(query(collection(db, "written_questions"), where("course", "==", courseName)));
+        allCourseWritten = [];
+        wSnap.forEach(d => allCourseWritten.push({ id: d.id, ...d.data() }));
+
+        renderMaterialSections();
+        window.refreshAdminDropdowns();
+
+        const orderDoc = await getDoc(doc(db, "chapter_orders", courseName.replace(/[^a-zA-Z0-9]/g, "_")));
+        const saved = orderDoc.exists() && Array.isArray(orderDoc.data().order) ? orderDoc.data().order : [];
+        const sectionSubs = courseSections.flatMap(s => Array.isArray(s.subCategories) ? s.subCategories : []);
+        const keys = [...new Set([...Object.keys(chapterMap), ...sectionSubs])];
+        orderedChapters = [...saved.filter(c => keys.includes(c)), ...keys.filter(c => !saved.includes(c))];
+
+        if (currentStudentProfile) {
+          const progDoc = await getDoc(doc(db, "students", currentStudentProfile.uid, "mixed_progress", `${currentStudentProfile.uid}_${courseName.replace(/[^a-zA-Z0-9]/g, "_")}`));
+          seenMixedQuestionIds = new Set(progDoc.exists() && Array.isArray(progDoc.data().seenIds) ? progDoc.data().seenIds : []);
+        }
+
+        window.renderPracticeExamArea();
+        if (!isGuest) await loadLeaderboard(courseName);
+      } catch (err) {
+        chapContainer.innerHTML = `<p style="color:#dc2626; font-size:13px;">Could not load course content: ${esc(err.message || err)}</p>`;
+      }
+    };
+
+    function enableDragReorder(container, itemSelector, onChange) {
+      let dragged = null;
+      container.querySelectorAll(itemSelector).forEach(el => {
+        el.addEventListener('dragstart', (e) => {
+          e.stopPropagation();
+          dragged = el;
+          el.classList.add('dragging');
+        });
+        el.addEventListener('dragend', (e) => {
+          e.stopPropagation();
+          el.classList.remove('dragging');
+          dragged = null;
+          if (onChange) onChange();
+        });
+        el.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!dragged || dragged === el || dragged.parentElement !== el.parentElement) return;
+          const rect = el.getBoundingClientRect();
+          const after = (e.clientY - rect.top) / rect.height > 0.5;
+          el.parentElement.insertBefore(dragged, after ? el.nextSibling : el);
+        });
+      });
+    }
 
     window.renderAdminChapterOrder = () => {
       const listEl = document.getElementById('adminChapterOrderList');
-      listEl.innerHTML = orderedChapters.map((ch, i) => `<div class="draggable-item" draggable="true" data-ch="${esc(ch)}"><span>#${i + 1} ${esc(ch)}</span><span>☰</span></div>`).join('');
-      let drag = null;
-      listEl.querySelectorAll('.draggable-item').forEach(el => {
-        el.addEventListener('dragstart', () => { drag = el; });
-        el.addEventListener('dragover', e => {
-          e.preventDefault();
-          if (drag && drag !== el) listEl.insertBefore(drag, (e.clientY - el.getBoundingClientRect().top) / el.offsetHeight > 0.5 ? el.nextSibling : el);
+      const items = orderedChapters.length ? orderedChapters : [...new Set(courseSections.flatMap(s => s.subCategories || []))];
+      listEl.innerHTML = items.map((ch, i) => `
+        <div class="draggable-item" draggable="true" data-ch="${esc(ch)}">
+          <span>#${i + 1} ${esc(ch)}</span>
+          <span class="drag-handle" title="Drag up/down">☰</span>
+        </div>
+      `).join('');
+      enableDragReorder(listEl, '.draggable-item', () => {
+        listEl.querySelectorAll('.draggable-item').forEach((el, idx) => {
+          const span = el.querySelector('span');
+          if (span) span.textContent = `#${idx + 1} ${el.dataset.ch}`;
         });
       });
     };
 
     window.saveChapterOrder = async () => {
-      if (!currentStudentProfile || !currentStudentProfile.tradeCourse) return;
+      const course = currentStudentProfile?.tradeCourse || document.getElementById('secCourse')?.value || document.getElementById('previewCourseSelect')?.value;
+      if (!course) return;
       const order = [...document.querySelectorAll('#adminChapterOrderList .draggable-item')].map(el => el.dataset.ch);
-      await setDoc(doc(db, "chapter_orders", currentStudentProfile.tradeCourse.replace(/[^a-zA-Z0-9]/g, "_")), { course: currentStudentProfile.tradeCourse, order });
+      await setDoc(doc(db, "chapter_orders", course.replace(/[^a-zA-Z0-9]/g, "_")), { course, order });
       orderedChapters = order;
-      showStatus("Order saved!", false, 'adminStatusMsg');
+      showStatus("Chapter order saved!", false, 'adminStatusMsg');
     };
 
     function launchExamUI(title, qs, mins, mode, mixedIds = []) {
       examSubmitted = false; activeChapterName = title; activeExamQuestions = qs; activeExamMode = mode; activeMixedIds = mixedIds;
+      document.getElementById('adminOuter').style.display = 'none';
       document.getElementById('dashboardLayout').style.display = 'none';
       document.getElementById('examFullscreenPage').style.display = 'block';
       document.getElementById('examHeaderTitle').innerText = title;
@@ -1145,15 +1327,17 @@
       window.scrollTo(0, 0);
     }
 
-    window.openFullScreenExam = (ch) => {
+window.openFullScreenExam = (ch) => {
       if (isGuest) return alert("Sign In required");
       const qs = allCourseQuestions.filter(q => (q.chapter || "General Chapter").trim() === ch && (q.target || "Both (Practice Exam & MCQ Bank)") !== "MCQ Question Bank Only");
+      if (!qs.length) return alert(`No MCQ questions found for "${ch}".`);
       launchExamUI(ch, qs, Math.max(1, qs.length), "chapter");
     };
 
     window.openWrittenChapterExam = (ch) => {
       if (isGuest) return alert("Sign In required");
       const qs = allCourseWritten.filter(q => (q.chapter || "General Chapter").trim() === ch);
+      if (!qs.length) return alert(`No written questions found for "${ch}".`);
       launchExamUI(`Written: ${ch}`, qs, Math.max(5, qs.length * 2), "written_chapter");
     };
 
@@ -1161,7 +1345,11 @@
       if (isGuest) return alert("Sign In required");
       if (!allWrongAnswers.length) return alert("Great job! You have no wrong answers to revise.");
       const wrongIds = new Set(allWrongAnswers.map(w => w.id));
-      const qs = allCourseQuestions.filter(q => wrongIds.has(q.id));
+      let qs = allCourseQuestions.filter(q => wrongIds.has(q.id));
+      if (!qs.length) {
+        const wrongTexts = new Set(allWrongAnswers.map(w => (w.question || "").trim()));
+        qs = allCourseQuestions.filter(q => wrongTexts.has((q.question || "").trim()));
+      }
       if (!qs.length) return alert("No matching MCQ questions found for your wrong answers list.");
       launchExamUI("Wrong Answers Revision Exam", shuffleArray(qs), Math.max(1, qs.length), "wrong_revision");
     };
@@ -1169,6 +1357,7 @@
     window.startCustomMcqBank = () => {
       if (isGuest) return alert("Sign In required");
       const pool = allCourseQuestions.filter(q => (q.target || "Both (Practice Exam & MCQ Bank)") !== "MCQ Question Bank Only");
+      if (!pool.length) return alert("No MCQ questions available.");
       const val = parseInt(document.getElementById('customMcqCount').value, 10);
       const count = val && val > 0 ? Math.min(val, pool.length) : pool.length;
       const qs = shuffleArray(pool).slice(0, count);
@@ -1179,16 +1368,11 @@
       if (isGuest) return alert("Sign In required");
       if (mode === "mcq_set") {
         const pool = allCourseQuestions.filter(q => (q.target || "Both (Practice Exam & MCQ Bank)") !== "MCQ Question Bank Only");
+        if (!pool.length) return alert("No MCQ questions available.");
         let unseen = pool.filter(q => !seenMixedQuestionIds.has(q.id));
         if (!unseen.length) { seenMixedQuestionIds.clear(); unseen = [...pool]; }
         const sel = shuffleArray(unseen).slice(0, count);
         launchExamUI("Combined MCQ Set Test", sel, 20, "mcq_set", sel.map(s => s.id));
-      } else if (mode === "written_set") {
-        const sel = shuffleArray(allCourseWritten).slice(0, count);
-        launchExamUI("Combined Written Set Test", sel, 10, "written_set");
-      } else if (mode === "written_all") {
-        const sel = shuffleArray(allCourseWritten);
-        launchExamUI("Combined Full Written Test", sel, Math.max(10, sel.length), "written_all");
       }
     };
 
@@ -1306,6 +1490,7 @@
 
     async function loadDashboard(user) {
       isGuest = false;
+      currentAuthUser = user;
       document.getElementById('guestCourseBox').style.display = 'none';
       const adminSnap = await getDoc(doc(db, "admins", user.uid));
       isAdminUser = adminSnap.exists();
@@ -1336,8 +1521,10 @@
     }
 
     onAuthStateChanged(auth, u => {
+      currentAuthUser = u || null;
       if (u) loadDashboard(u);
       else if (!isGuest) {
+        isAdminUser = false;
         document.getElementById('dashboardLayout').style.display = 'none';
         document.getElementById('authOuter').style.display = 'flex';
       }
@@ -1372,30 +1559,114 @@
 
     window.firebaseSignOutUser = async () => { await signOut(auth); switchTab('login'); };
 
-  
-// ========== ADMIN: GLOBAL SECTIONS ==========
+    // ========== ADMIN: GLOBAL SECTIONS & LIVE SUB-SECTION CRUD + DRAG ==========
     window.resetSectionForm = () => {
       document.getElementById('addSectionForm').reset();
       document.getElementById('editSecId').value = "";
-      document.getElementById('saveSecBtn').innerText = "Save Section";
+      document.getElementById('saveSecBtn').innerText = "Save Section & Sub-sections";
       document.getElementById('cancelSecEditBtn').style.display = "none";
+    };
+
+    async function persistSectionSubs(secId, newSubs) {
+      const s = (window._admSectionsCache || []).find(x => x.id === secId);
+      if (!s) return;
+      const cleaned = [...new Set(newSubs.map(x => String(x || '').trim()).filter(Boolean))];
+      await setDoc(doc(db, "study_sections", secId), {
+        course: s.course,
+        targetArea: s.targetArea || "Study Materials",
+        name: s.name,
+        subCategories: cleaned
+      });
+      showStatus("Sub-sections updated!", false, 'adminStatusMsg');
+      await window.renderAdminSectionsList();
+    }
+
+    window.addSubToSection = async (secId) => {
+      const input = document.getElementById(`newSubInput_${secId}`);
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) return alert("Enter a sub-section / chapter name first.");
+      const s = (window._admSectionsCache || []).find(x => x.id === secId);
+      if (!s) return;
+      const next = [...(s.subCategories || []), val];
+      await persistSectionSubs(secId, next);
+    };
+
+    window.editSubInSection = async (secId, index) => {
+      const s = (window._admSectionsCache || []).find(x => x.id === secId);
+      if (!s) return;
+      const subs = [...(s.subCategories || [])];
+      const currentName = subs[index] || "";
+      const updated = prompt("Edit sub-section / chapter name:", currentName);
+      if (updated === null) return;
+      const trimmed = updated.trim();
+      if (!trimmed) return alert("Name cannot be empty.");
+      subs[index] = trimmed;
+      await persistSectionSubs(secId, subs);
+    };
+
+    window.removeSubFromSection = async (secId, index) => {
+      const s = (window._admSectionsCache || []).find(x => x.id === secId);
+      if (!s) return;
+      const subs = [...(s.subCategories || [])];
+      const targetName = subs[index];
+      if (!confirm(`Remove sub-section "${targetName}"?`)) return;
+      subs.splice(index, 1);
+      await persistSectionSubs(secId, subs);
     };
 
     window.renderAdminSectionsList = async () => {
       const box = document.getElementById('adminSectionsList');
       const snap = await getDocs(collection(db, "study_sections"));
       const list = []; snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-      if (!list.length) { box.innerHTML = "<p style='color:#64748b; font-size:13px;'>No custom sections added yet.</p>"; return; }
-      box.innerHTML = list.map(s => `
-        <div class="list-card">
-          <div><h4>${esc(s.name)}</h4><span>${esc(s.course)} • Panel: <strong>${esc(s.targetArea || "Study Materials")}</strong>${(s.subCategories && s.subCategories.length) ? " • Subs: " + esc(s.subCategories.join(", ")) : ""}</span></div>
-          <div class="btn-group">
-            <button type="button" class="ghost-btn" onclick="window.editSection('${s.id}')">Edit</button>
-            <button type="button" class="danger-btn" onclick="window.deleteSection('${s.id}')">Delete</button>
-          </div>
-        </div>
-      `).join('');
+      courseSections = list;
       window._admSectionsCache = list;
+      window.refreshAdminDropdowns();
+      if (!list.length) { box.innerHTML = "<p style='color:#64748b; font-size:13px;'>No custom sections added yet.</p>"; return; }
+
+      box.innerHTML = list.map(s => {
+        const subs = Array.isArray(s.subCategories) ? s.subCategories : [];
+        return `
+          <div class="list-card" style="display:block;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div>
+                <h4>${esc(s.name)}</h4>
+                <span>${esc(s.course)} • Panel: <strong>${esc(s.targetArea || "Study Materials")}</strong></span>
+              </div>
+              <div class="btn-group">
+                <button type="button" class="ghost-btn" onclick="window.editSection('${esc(s.id)}')">Edit Section</button>
+                <button type="button" class="danger-btn" onclick="window.deleteSection('${esc(s.id)}')">Delete Section</button>
+              </div>
+            </div>
+
+ <div class="sub-manager-box">
+              <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
+                <input type="text" id="newSubInput_${esc(s.id)}" placeholder="Add new sub-section / chapter (e.g. Chapter-2)" style="flex:1; min-width:200px; padding:6px 10px; font-size:12.5px;">
+                <button type="button" class="action-btn" onclick="window.addSubToSection('${esc(s.id)}')">+ Add</button>
+              </div>
+              <div class="sub-sortable-list" data-sec-id="${esc(s.id)}">
+                ${subs.length ? subs.map((sub, i) => `
+                  <div class="sub-row-item" draggable="true" data-sub-name="${esc(sub)}">
+                    <span><span class="drag-handle">☰</span> <strong>#${i + 1}</strong> ${esc(sub)}</span>
+                    <div class="btn-group">
+                      <button type="button" class="ghost-btn" onclick="window.editSubInSection('${esc(s.id)}', ${i})">Edit</button>
+                      <button type="button" class="danger-btn" onclick="window.removeSubFromSection('${esc(s.id)}', ${i})">Remove</button>
+                    </div>
+                  </div>
+                `).join('') : `<p style="font-size:12px; color:#64748b;">No sub-sections yet.</p>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.querySelectorAll('.sub-sortable-list').forEach(subList => {
+        const secId = subList.dataset.secId;
+        enableDragReorder(subList, '.sub-row-item', async () => {
+          const newOrder = [...subList.querySelectorAll('.sub-row-item')].map(el => el.dataset.subName);
+          await persistSectionSubs(secId, newOrder);
+        });
+      });
     };
 
     window.editSection = (id) => {
@@ -1429,7 +1700,7 @@
       if (id) await setDoc(doc(db, "study_sections", id), payload);
       else await addDoc(collection(db, "study_sections"), payload);
       window.resetSectionForm();
-      showStatus(id ? "Section updated!" : "Section saved!", false, 'adminStatusMsg');
+      showStatus(id ? "Section updated!" : "Section & sub-sections saved!", false, 'adminStatusMsg');
       window.renderAdminSectionsList();
     });
 
@@ -1452,12 +1723,12 @@
           <div>
             ${idx === 0 ? '<span class="recent-badge">Latest Added</span><br>' : ''}
             <h4>${esc(m.title)}</h4>
-            <span>${esc(m.course)} • ${esc(m.section || "Modules")}</span>
+            <span>${esc(m.course)} • ${esc(m.section || "Modules")}${m.subCategory ? " • " + esc(m.subCategory) : ""}</span>
             ${m.source ? `<span class="source-note">Source: ${esc(m.source)}</span>` : ""}
           </div>
           <div class="btn-group">
-            <button type="button" class="ghost-btn" onclick="window.editMat('${m.id}')">Edit</button>
-            <button type="button" class="danger-btn" onclick="window.deleteMat('${m.id}')">Delete</button>
+            <button type="button" class="ghost-btn" onclick="window.editMat('${esc(m.id)}')">Edit</button>
+            <button type="button" class="danger-btn" onclick="window.deleteMat('${esc(m.id)}')">Delete</button>
           </div>
         </div>
       `).join('');
@@ -1470,7 +1741,9 @@
       document.getElementById('editMatId').value = m.id;
       document.getElementById('matCourse').value = m.course || "";
       document.getElementById('matSection').value = m.section || "Modules";
+      window.refreshAdminDropdowns();
       document.getElementById('matSubCategory').value = m.subCategory || "";
+      document.getElementById('matSubSelect').value = m.subCategory || "";
       document.getElementById('matTitle').value = m.title || "";
       document.getElementById('matLink').value = m.link || "";
       document.getElementById('matSource').value = m.source || "";
@@ -1488,10 +1761,11 @@
     document.getElementById('addMaterialForm').addEventListener('submit', async e => {
       e.preventDefault();
       const id = document.getElementById('editMatId').value;
+      const subVal = document.getElementById('matSubCategory').value.trim() || document.getElementById('matSubSelect').value.trim();
       const payload = {
         course: document.getElementById('matCourse').value.trim(),
         section: document.getElementById('matSection').value.trim(),
-        subCategory: document.getElementById('matSubCategory').value.trim(),
+        subCategory: subVal,
         title: document.getElementById('matTitle').value.trim(),
         link: document.getElementById('matLink').value.trim(),
         source: document.getElementById('matSource').value.trim()
@@ -1525,8 +1799,8 @@
             <span>${esc(q.course)} • ${esc(q.chapter)} • Target: ${esc(q.target || "Both")} • Ans: <strong>${esc(q.correct)}</strong></span>
           </div>
           <div class="btn-group">
-            <button type="button" class="ghost-btn" onclick="window.editMcq('${q.id}')">Edit</button>
-            <button type="button" class="danger-btn" onclick="window.deleteMcq('${q.id}')">Delete</button>
+            <button type="button" class="ghost-btn" onclick="window.editMcq('${esc(q.id)}')">Edit</button>
+            <button type="button" class="danger-btn" onclick="window.deleteMcq('${esc(q.id)}')">Delete</button>
           </div>
         </div>
       `).join('');
@@ -1538,7 +1812,9 @@
       if (!q) return;
       document.getElementById('editQId').value = q.id;
       document.getElementById('qCourse').value = q.course || "";
+      window.refreshAdminDropdowns();
       document.getElementById('qChapter').value = q.chapter || "";
+      document.getElementById('qChapterSelect').value = q.chapter || "";
       document.getElementById('qTarget').value = q.target || "Both (Practice Exam & MCQ Bank)";
       document.getElementById('qText').value = q.question || "";
       document.getElementById('optA').value = q.optA || "";
@@ -1560,9 +1836,10 @@
     document.getElementById('addQuestionForm').addEventListener('submit', async e => {
       e.preventDefault();
       const id = document.getElementById('editQId').value;
+      const chVal = document.getElementById('qChapter').value.trim() || document.getElementById('qChapterSelect').value.trim();
       const payload = {
         course: document.getElementById('qCourse').value.trim(),
-        chapter: document.getElementById('qChapter').value.trim(),
+        chapter: chVal,
         target: document.getElementById('qTarget').value.trim(),
         question: document.getElementById('qText').value.trim(),
         optA: document.getElementById('optA').value.trim(),
@@ -1601,8 +1878,8 @@
             <span>${esc(w.course)} • ${esc(w.chapter)}</span>
           </div>
           <div class="btn-group">
-            <button type="button" class="ghost-btn" onclick="window.editWritten('${w.id}')">Edit</button>
-            <button type="button" class="danger-btn" onclick="window.deleteWritten('${w.id}')">Delete</button>
+            <button type="button" class="ghost-btn" onclick="window.editWritten('${esc(w.id)}')">Edit</button>
+            <button type="button" class="danger-btn" onclick="window.deleteWritten('${esc(w.id)}')">Delete</button>
           </div>
         </div>
       `).join('');
@@ -1614,8 +1891,10 @@
       if (!w) return;
       document.getElementById('editWId').value = w.id;
       document.getElementById('wCourse').value = w.course || "";
-      document.getElementById('wChapter').value = w.chapter || "";
       document.getElementById('wSection').value = w.section || "Written Question Bank";
+      window.refreshAdminDropdowns();
+      document.getElementById('wChapter').value = w.chapter || "";
+      document.getElementById('wChapterSelect').value = w.chapter || "";
       document.getElementById('wQuestion').value = w.question || "";
       document.getElementById('wAnswer').value = w.answer || "";
       document.getElementById('saveWBtn').innerText = "Update Written Q&A";
@@ -1632,9 +1911,10 @@
     document.getElementById('addWrittenForm').addEventListener('submit', async e => {
       e.preventDefault();
       const id = document.getElementById('editWId').value;
+      const chVal = document.getElementById('wChapter').value.trim() || document.getElementById('wChapterSelect').value.trim();
       const payload = {
         course: document.getElementById('wCourse').value.trim(),
-        chapter: document.getElementById('wChapter').value.trim(),
+        chapter: chVal,
         section: document.getElementById('wSection').value.trim(),
         question: document.getElementById('wQuestion').value.trim(),
         answer: document.getElementById('wAnswer').value.trim()
@@ -1660,5 +1940,3 @@
   </script>
 </body>
 </html>
-
-
