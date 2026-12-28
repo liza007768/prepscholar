@@ -234,6 +234,31 @@
     @media (max-width: 768px) {
       #dashboardLayout, .dashboard-layout { overflow-x: clip !important; }
     }
+.exam-hub-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.exam-hub-card {
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+.exam-hub-card:hover {
+  border-color: #2563eb;
+  background: #f8fafc;
+}
+.exam-hub-title { font-weight: 600; font-size: 15px; color: #0f172a; }
+.exam-hub-sub { font-size: 12.5px; color: #64748b; margin-top: 2px; }
+
   </style>
 </head>
 <body>
@@ -405,7 +430,7 @@
       <!-- PRACTICE EXAM -->
       <div class="dash-panel" id="panelQuiz">
         <div class="content-header">
-          <h2>Practice Exam & Chapters</h2>
+          <h2>Practice Exam</h2>
           <p>Direct Chapter Exams • Written Exam Chapters • Wrong Answers Practice</p>
         </div>
         <div class="section-grid" id="quizCustomSectionsGrid"></div>
@@ -708,6 +733,19 @@ if (document.getElementById('panelNotes')?.classList.contains('active') && isBan
     return;
   }
 }
+
+        const panelQuiz = document.getElementById('panelQuiz');
+  if (
+    panelQuiz &&
+    panelQuiz.classList.contains('active') &&
+    typeof practiceExamMode !== "undefined" &&
+    practiceExamMode
+  ) {
+    if (typeof window.openPracticeExamMode === "function") {
+      window.openPracticeExamMode(null);
+      return;
+    }
+  }
 
       if (document.getElementById('examFullscreenPage').style.display === 'block') { exitFullScreenExam(); return; }
       if (isPdfFullView) { closePdfViewer(); return; }
@@ -1250,98 +1288,180 @@ window.closeBankChapterView = () => {
   renderMaterialSections();
 };
 
-    window.renderPracticeExamArea = () => {
-      const chapContainer = document.getElementById('chaptersContainer');
-      const filterBar = document.getElementById('quizSubSectionFilterBar');
-      const chapterMap = {};
-      allCourseQuestions.forEach(q => {
-        if ((q.target || "Both (Practice Exam & MCQ Bank)") !== "MCQ Question Bank Only") {
-          const ch = (q.chapter || "General Chapter").trim();
-          (chapterMap[ch] = chapterMap[ch] || []).push(q);
-        }
-      });
-      const writtenChapterMap = {};
-      allCourseWritten.forEach(w => {
-        const ch = (w.chapter || "General Chapter").trim();
-        (writtenChapterMap[ch] = writtenChapterMap[ch] || []).push(w);
-      });
+   let practiceExamMode = null; // null | 'mcq_chapters' | 'written_chapters' | 'combined_mcq' | 'combined_written' | 'custom' | 'wrong_review'
+let practiceExamChapterOpen = false;
+let practiceSelectedChapter = "";
 
-      const quizSecSubs = courseSections
-        .filter(s => (s.targetArea || "Study Materials") === "Practice Exam")
-        .flatMap(s => s.subCategories || []);
-      const allQuizChapters = [...new Set([...orderedChapters, ...Object.keys(chapterMap), ...quizSecSubs])];
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
-      if (allQuizChapters.length) {
-        filterBar.style.display = 'flex';
-        filterBar.style.gap = '6px';
-        filterBar.style.flexWrap = 'wrap';
-        filterBar.innerHTML =
-          `<button type="button" class="ghost-btn ${activeQuizFilter === 'ALL' ? 'active' : ''}" data-action="set-quiz-filter" data-filter="ALL">All Chapters</button>` +
-          allQuizChapters.map(ch =>
-            `<button type="button" class="ghost-btn ${activeQuizFilter === ch ? 'active' : ''}" data-action="set-quiz-filter" data-filter="${esc(ch)}">${esc(ch)}</button>`
-          ).join('');
-      } else {
-        filterBar.style.display = 'none';
-      }
+window.openPracticeExamMode = (mode) => {
+  practiceExamMode = mode;
+  practiceExamChapterOpen = false;
+  practiceSelectedChapter = "";
+  window.renderPracticeExamArea();
+};
 
-      if (writtenChaptersViewOpen) {
-        const wChs = Object.keys(writtenChapterMap);
-        chapContainer.innerHTML = `
-          <div class="list-card" style="background:#f0fdfa; border-color:#99f6e4;">
-            <div><h4>✍️ Written Exam Chapters</h4><span>Select a chapter to open full-screen written questions</span></div>
-            <button type="button" class="ghost-btn" data-action="close-written-chapters">← Back to Exams</button>
-          </div>
-          ${wChs.length ? wChs.map(ch => `
-            <div class="list-card">
-              <div><h4>📖 ${esc(ch)}</h4><span>${writtenChapterMap[ch].length} Written Questions</span></div>
-              <button type="button" class="secondary-btn" data-action="written-chapter-exam" data-chapter="${esc(ch)}">Start Exam</button>
+window.openPracticeChapterExam = (type, chapterName) => {
+  practiceExamMode = type === "written" ? "written_chapters" : "mcq_chapters";
+  practiceSelectedChapter = chapterName;
+  practiceExamChapterOpen = true;
+  if (typeof window.startChapterPracticeExam === "function") {
+    window.startChapterPracticeExam(type, chapterName);
+  } else {
+    window.renderPracticeExamArea();
+  }
+};
+
+window.renderPracticeExamArea = () => {
+  const chapContainer = document.getElementById('chaptersContainer');
+  const filterBar = document.getElementById('quizSubSectionFilterBar');
+  if (filterBar) {
+    filterBar.innerHTML = "";
+    filterBar.style.display = "none";
+  }
+  if (!chapContainer) return;
+
+  const mcqPool = (allCourseQuestions || []).filter(
+    q => (q.target || "Both (Practice Exam & MCQ Bank)") !== "MCQ Question Bank Only"
+  );
+  const writtenPool = allCourseWritten || [];
+
+  const getChapters = (items) => {
+    const set = new Set(
+      items
+        .map(item => (item.chapter || "General Chapter").trim())
+        .filter(ch =>
+          ch &&
+          !/^all\s*chapters?$/i.test(ch) &&
+          !/^mcq\s*question\s*bank$/i.test(ch) &&
+          !/^written\s*question\s*bank$/i.test(ch)
+        )
+    );
+    return [...set];
+  };
+
+  if (!practiceExamMode) {
+    const menuItems = [
+      { mode: "mcq_chapters", title: "MCQ Exam", sub: "Chapter-wise multiple choice exams" },
+      { mode: "written_chapters", title: "Written Exam", sub: "Chapter-wise written exams (1.5 min/question)" },
+      { mode: "combined_mcq", title: "Combined MCQ Set", sub: "Shuffled MCQs mixed across all chapters" },
+      { mode: "combined_written", title: "Combined Written Exam", sub: "Shuffled written questions mixed across all chapters" },
+      { mode: "custom", title: "Custom Exam", sub: "Choose chapters, MCQ/Written, question count & timer" },
+      { mode: "wrong_review", title: "Review Incorrect Answers", sub: "Practice exam made from your previously missed questions" }
+    ];
+
+    chapContainer.innerHTML = `
+      <div class="exam-hub-vertical">
+        ${menuItems.map(m => `
+          <button type="button" class="exam-hub-card" onclick="window.openPracticeExamMode('${m.mode}')">
+            <div>
+              <div class="exam-hub-title">${esc(m.title)}</div>
+              <div class="exam-hub-sub">${esc(m.sub)}</div>
             </div>
-          `).join('') : `<p style="color:#64748b; font-size:13px;">No written chapters added yet.</p>`}
-        `;
-        return;
-      }
+            <span>→</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+    return;
+  }
 
-      if (!allQuizChapters.length && !allCourseWritten.length && !allWrongAnswers.length) {
-        chapContainer.innerHTML = `<p style="color:#64748b; font-size:13px;">No questions added yet.</p>`;
-        return;
-      }
+  const titleMap = {
+    mcq_chapters: "MCQ Exam",
+    written_chapters: "Written Exam",
+    combined_mcq: "Combined MCQ Set",
+    combined_written: "Combined Written Exam",
+    custom: "Custom Exam",
+    wrong_review: "Review Incorrect Answers"
+  };
 
-      const chaptersToRender = activeQuizFilter === 'ALL' ? allQuizChapters : [activeQuizFilter];
-      let html = chaptersToRender.map(ch => {
-        const count = (chapterMap[ch] || []).length;
-        return `<div class="list-card"><div><h4>📖 ${esc(ch)}</h4><span>${count} MCQs</span></div><button type="button" class="action-btn" data-action="chapter-exam" data-chapter="${esc(ch)}">Start Exam</button></div>`;
-      }).join('');
+  const headerHtml = `
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+      <h3 style="margin:0;">${esc(titleMap[practiceExamMode] || "Practice Exam")}</h3>
+      <button type="button" class="ghost-btn" onclick="window.openPracticeExamMode(null)">← Back</button>
+    </div>
+  `;
 
-      const wChaptersCount = Object.keys(writtenChapterMap).length;
-      html += `
-        <div class="list-card" style="border-color:#99f6e4; background:#f0fdfa; margin-top:10px;">
-          <div><h4>✍️ Written Exam</h4><span>${wChaptersCount} Chapters • ${allCourseWritten.length} Questions</span></div>
-          <button type="button" class="secondary-btn" data-action="open-written-chapters">Start Exam</button>
+  if (practiceExamMode === "mcq_chapters" || practiceExamMode === "written_chapters") {
+    const isWritten = practiceExamMode === "written_chapters";
+    const chapters = getChapters(isWritten ? writtenPool : mcqPool);
+
+    chapContainer.innerHTML = headerHtml + `
+      <div class="exam-hub-vertical">
+        ${chapters.length
+          ? chapters.map((ch, idx) => `
+              <button type="button" class="exam-hub-card" onclick="window.openPracticeChapterExam('${isWritten ? "written" : "mcq"}', '${esc(ch)}')">
+                <div class="exam-hub-title">${idx + 1}. ${esc(ch)}</div>
+                <span>Start →</span>
+              </button>
+            `).join('')
+          : `<p style="color:#64748b;">No chapters available yet.</p>`
+        }
+      </div>
+    `;
+    return;
+  }
+
+  if (practiceExamMode === "combined_mcq" || practiceExamMode === "combined_written") {
+    const isWritten = practiceExamMode === "combined_written";
+    const mixed = shuffleArray(isWritten ? writtenPool : mcqPool);
+    const suggestedMinutes = isWritten ? Math.max(1, Math.ceil(mixed.length * 1.5)) : Math.max(1, mixed.length);
+
+    chapContainer.innerHTML = headerHtml + `
+      <div class="list-card" style="display:block;">
+        <p style="margin:0 0 10px;">Total Questions: <strong>${mixed.length}</strong> | Suggested Time: <strong>${suggestedMinutes} min</strong></p>
+        <button type="button" class="primary-btn" onclick="window.startCombinedPracticeExam('${isWritten ? "written" : "mcq"}')">Start Mixed Exam</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (practiceExamMode === "custom") {
+    const allChapters = getChapters([...mcqPool, ...writtenPool]);
+    chapContainer.innerHTML = headerHtml + `
+      <div class="list-card" style="display:block;">
+        <label style="display:block; margin-bottom:8px;">Type:
+          <select id="customExamType">
+            <option value="mcq">MCQ</option>
+            <option value="written">Written</option>
+          </select>
+        </label>
+        <label style="display:block; margin-bottom:8px;">Number of Questions:
+          <input type="number" id="customExamCount" min="1" max="200" value="15" />
+        </label>
+        <label style="display:block; margin-bottom:8px;">Timer (minutes):
+          <input type="number" id="customExamTimer" min="1" max="300" value="20" />
+        </label>
+        <div style="margin:10px 0;">
+          <strong>Select Chapters:</strong>
+          ${allChapters.map(ch => `
+            <label style="display:block; margin-top:4px;">
+              <input type="checkbox" class="custom-ch-cb" value="${esc(ch)}" checked /> ${esc(ch)}
+            </label>
+          `).join('')}
         </div>
-      `;
+        <button type="button" class="primary-btn" onclick="window.launchCustomPracticeExam()">Start Custom Exam</button>
+      </div>
+    `;
+    return;
+  }
 
-      const practiceMcqs = allCourseQuestions.filter(q => (q.target || "Both (Practice Exam & MCQ Bank)") !== "MCQ Question Bank Only");
-      html += `
-        <div class="mixed-branch" style="margin-top:10px;">
-          <div><h4>🔀 Combined MCQ Set (20 MCQs)</h4><span>Shuffled mixed chapters</span></div>
-          <button type="button" class="action-btn" data-action="mixed-exam" data-mode="mcq_set" data-count="20">Start Exam</button>
-        </div>
-        <div class="mixed-branch">
-          <div><h4>📚 Custom MCQ Bank Test</h4><span>Blank = all (${practiceMcqs.length})</span></div>
-          <div class="btn-group">
-            <input type="number" id="customMcqCount" class="custom-count-input" min="1" max="${practiceMcqs.length}" placeholder="Count">
-            <button type="button" class="action-btn" data-action="custom-mcq-bank">Start Exam</button>
-          </div>
-        </div>
-        <div class="list-card" style="border-color:#fca5a5; background:#fef2f2; margin-top:10px;">
-          <div><h4>❌ Wrong Answers Practice Exam</h4><span>${allWrongAnswers.length} pending questions</span></div>
-          <button type="button" class="danger-btn" data-action="start-wrong-exam">Start Exam</button>
-        </div>
-      `;
-
-      chapContainer.innerHTML = html;
-    };
-
+  const wrongList = Array.isArray(window.wrongAnswersList) ? window.wrongAnswersList : [];
+  chapContainer.innerHTML = headerHtml + `
+    <div class="list-card" style="display:block;">
+      <p style="margin:0 0 10px;">Saved Incorrect Questions: <strong>${wrongList.length}</strong></p>
+      <button type="button" class="primary-btn" ${wrongList.length ? "" : "disabled"} onclick="window.startWrongAnswersExam()">Start Review Exam</button>
+    </div>
+  `;
+};
+ 
     window.loadCourseContent = async (courseName) => {
       if (!courseName) return;
       const chapContainer = document.getElementById('chaptersContainer');
