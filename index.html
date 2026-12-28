@@ -798,20 +798,48 @@
       else if (window.firebaseSignOutUser) window.firebaseSignOutUser();
     }
 
-    async function openAdminDashboard() {
-      if (!isAdminUser && window.verifyAdminAccess) {
-        try { isAdminUser = await window.verifyAdminAccess(); } catch (e) {}
-      }
-      if (!isAdminUser) {
-        alert("Admin access is not enabled for this logged-in account (UID missing in Firestore admins collection).");
-        return;
-      }
-      document.getElementById('examFullscreenPage').style.display = 'none';
-      document.getElementById('dashboardLayout').style.display = 'none';
-      document.getElementById('adminOuter').style.display = 'flex';
-      pushAppHistory({ view: 'admin' });
-      switchAdminTab('sections');
+    function showAppToast(msg, isError = false) {
+  let el = document.getElementById('appDebugToast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'appDebugToast';
+    el.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:99999;max-width:340px;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.18);';
+    document.body.appendChild(el);
+  }
+  el.style.background = isError ? '#fee2e2' : '#dcfce7';
+  el.style.color = isError ? '#991b1b' : '#166534';
+  el.style.border = isError ? '1px solid #fca5a5' : '1px solid #86efac';
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+
+async function openAdminDashboard() {
+  try {
+    if (window.verifyAdminAccess) {
+      isAdminUser = await window.verifyAdminAccess();
     }
+    if (!isAdminUser) {
+      const msg = "Admin access পাওয়া যায়নি। Firestore-এ admins/{uid} ডকুমেন্ট আছে কি না চেক করুন।";
+      showAppToast(msg, true);
+      alert(msg);
+      return;
+    }
+    document.getElementById('examFullscreenPage').style.display = 'none';
+    document.getElementById('dashboardLayout').style.display = 'none';
+    const adm = document.getElementById('adminOuter');
+    adm.style.setProperty('display', 'flex', 'important');
+    pushAppHistory({ view: 'admin' });
+    if (typeof switchAdminTab === 'function') {
+      await switchAdminTab('sections');
+    }
+  } catch (err) {
+    const msg = "Admin Panel খুলতে সমস্যা হয়েছে: " + (err && err.message ? err.message : err);
+    showAppToast(msg, true);
+    alert(msg);
+  }
+}
 
     async function closeAdminDashboard() {
       document.getElementById('adminOuter').style.display = 'none';
@@ -859,19 +887,38 @@
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
       const action = btn.dataset.action;
-      if (action === 'chapter-exam' && window.openFullScreenExam) window.openFullScreenExam(btn.dataset.chapter || '');
-      else if (action === 'written-chapter-exam' && window.openWrittenChapterExam) window.openWrittenChapterExam(btn.dataset.chapter || '');
-      else if (action === 'open-written-chapters') { writtenChaptersViewOpen = true; if (window.renderPracticeExamArea) window.renderPracticeExamArea(); }
-      else if (action === 'close-written-chapters') { writtenChaptersViewOpen = false; if (window.renderPracticeExamArea) window.renderPracticeExamArea(); }
-      else if (action === 'set-quiz-filter') { activeQuizFilter = btn.dataset.filter || 'ALL'; writtenChaptersViewOpen = false; if (window.renderPracticeExamArea) window.renderPracticeExamArea(); }
-      else if (action === 'mixed-exam' && window.openMixedExam) window.openMixedExam(btn.dataset.mode || '', Number(btn.dataset.count || 0));
-      else if (action === 'custom-mcq-bank' && window.startCustomMcqBank) window.startCustomMcqBank();
-      else if (action === 'start-wrong-exam' && window.startWrongAnswersExam) window.startWrongAnswersExam();
-      else if (action === 'open-pdf') openPdfById(btn.dataset.pdfId || '');
-      else if (action === 'select-mat-section' && window.selectMaterialSection) window.selectMaterialSection(btn.dataset.section || 'Modules');
-      else if (action === 'set-sub-filter' && window.setSubFilter) window.setSubFilter(btn.dataset.filter || 'ALL');
-      else if (action === 'save-chapter-order' && window.saveChapterOrder) window.saveChapterOrder();
-    });
+      if (action === 'chapter-exam') {
+        const ch = btn.dataset.chapter || '';
+        if (typeof window.openFullScreenExam === 'function') window.openFullScreenExam(ch);
+        else if (typeof showAppToast === 'function') showAppToast("Exam module এখনো লোড হয়নি, পেজ রিফ্রেশ করুন।", true);
+      } else if (action === 'written-chapter-exam' && window.openWrittenChapterExam) {
+        window.openWrittenChapterExam(btn.dataset.chapter || '');
+      } else if (action === 'open-written-chapters') {
+        writtenChaptersViewOpen = true;
+        if (window.renderPracticeExamArea) window.renderPracticeExamArea();
+      } else if (action === 'close-written-chapters') {
+        writtenChaptersViewOpen = false;
+        if (window.renderPracticeExamArea) window.renderPracticeExamArea();
+      } else if (action === 'set-quiz-filter') {
+        activeQuizFilter = btn.dataset.filter || 'ALL';
+        writtenChaptersViewOpen = false;
+        if (window.renderPracticeExamArea) window.renderPracticeExamArea();
+      } else if (action === 'mixed-exam' && window.openMixedExam) {
+        window.openMixedExam(btn.dataset.mode || 'mcq_set', Number(btn.dataset.count || 20));
+      } else if (action === 'custom-mcq-bank' && window.startCustomMcqBank) {
+        window.startCustomMcqBank();
+      } else if (action === 'start-wrong-exam' && window.startWrongAnswersExam) {
+        window.startWrongAnswersExam();
+      } else if (action === 'open-pdf') {
+        openPdfById(btn.dataset.pdfId || '');
+      } else if (action === 'select-mat-section' && window.selectMaterialSection) {
+        window.selectMaterialSection(btn.dataset.section || 'Modules');
+      } else if (action === 'set-sub-filter' && window.setSubFilter) {
+        window.setSubFilter(btn.dataset.filter || 'ALL');
+      } else if (action === 'save-chapter-order' && window.saveChapterOrder) {
+        window.saveChapterOrder();
+      }
+    });  
   </script>
 
   <script type="module">
