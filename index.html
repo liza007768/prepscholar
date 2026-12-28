@@ -381,7 +381,6 @@
               <h2 id="notesMainTitle">Study Materials & Resource Hub</h2>
               <p id="notesSubHeader">Modules, Question Banks & PDF Notes</p>
             </div>
-            <button type="button" class="ghost-btn" id="bankBackBtn" style="display:none;" onclick="window.closeBankChapterView && window.closeBankChapterView()">← Back to Chapters</button>
           </div>
         </div>
 
@@ -701,6 +700,15 @@
     });
 
     function navigateBack() {
+    const secLower = (typeof activeSectionName === "string" ? activeSectionName : "").toLowerCase();
+const isBank = secLower.includes("mcq question bank") || secLower.includes("written question bank");
+if (document.getElementById('panelNotes')?.classList.contains('active') && isBank && typeof activeBankChapterOpen !== "undefined" && activeBankChapterOpen) {
+  if (typeof window.closeBankChapterView === "function") {
+    window.closeBankChapterView();
+    return;
+  }
+}
+
       if (document.getElementById('examFullscreenPage').style.display === 'block') { exitFullScreenExam(); return; }
       if (isPdfFullView) { closePdfViewer(); return; }
       if (document.getElementById('adminOuter').style.display === 'flex') { closeAdminDashboard(); return; }
@@ -1108,7 +1116,6 @@ async function openAdminDashboard() {
   const bar = document.getElementById('subSectionFilterBar');
   const mainTitle = document.getElementById('notesMainTitle');
   const subHeader = document.getElementById('notesSubHeader');
-  const backBtn = document.getElementById('bankBackBtn');
 
   secGrid.innerHTML = merged.map(sec => {
     const active = activeSectionName === sec.name ? "active" : "";
@@ -1124,12 +1131,10 @@ async function openAdminDashboard() {
   if (isBank && activeBankChapterOpen) {
     secGrid.style.display = 'none';
     bar.style.display = 'none';
-    backBtn.style.display = 'inline-block';
     mainTitle.textContent = activeSubFilter === 'ALL' ? 'Combined Question Bank' : activeSubFilter;
     subHeader.style.display = 'none';
   } else {
     secGrid.style.display = 'flex';
-    backBtn.style.display = 'none';
     mainTitle.textContent = 'Study Materials & Resource Hub';
     subHeader.style.display = 'block';
   }
