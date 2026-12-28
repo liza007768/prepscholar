@@ -181,15 +181,45 @@
     #loginSection .password-toggle-btn { position: absolute !important; right: 10px !important; left: auto !important; top: 50% !important; transform: translateY(-50%) !important; z-index: 10 !important; }
 
     @media (min-width: 769px) {
-      html, body { height: 100vh !important; overflow: hidden !important; margin: 0; }
-      #dashboardLayout, .dashboard-layout { display: flex !important; height: 100vh !important; max-height: 100vh !important; overflow: hidden !important; }
-      #dashboardLayout > :first-child, .dashboard-layout > :first-child, .dashboard-layout > aside, .dashboard-layout .sidebar, .dashboard-layout .left-sidebar, .sidebar-panel {
-        height: 100vh !important; max-height: 100vh !important; overflow-y: auto !important; overflow-x: hidden !important; flex-shrink: 0 !important; position: sticky !important; top: 0 !important;
-      }
-      #dashboardLayout > :nth-child(2), .dashboard-layout > :nth-child(2), .dashboard-layout .right-content-area, .dashboard-layout .main-content, #materialsContainer, #wrongAnswersContainer, #examFullscreenPage {
-        min-height: 0 !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch;
-      }
-    }
+  html, body {
+    height: 100vh !important;
+    overflow: hidden !important;
+    margin: 0;
+  }
+
+  #dashboardLayout, .dashboard-layout {
+    height: 100vh !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+  }
+
+  #dashboardLayout > :first-child,
+  .dashboard-layout > :first-child,
+  .dashboard-layout > aside,
+  .dashboard-layout .sidebar,
+  .dashboard-layout .left-sidebar,
+  .sidebar-panel {
+    height: 100vh !important;
+    max-height: 100vh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    flex-shrink: 0 !important;
+    position: sticky !important;
+    top: 0 !important;
+  }
+
+  #dashboardLayout > :nth-child(2),
+  .dashboard-layout > :nth-child(2),
+  .dashboard-layout .right-content-area,
+  .dashboard-layout .main-content,
+  #materialsContainer,
+  #wrongAnswersContainer,
+  #examFullscreenPage {
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+ }
     @media (max-width: 768px) {
       #dashboardLayout, .dashboard-layout { overflow-x: clip !important; }
     }
