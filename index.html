@@ -259,6 +259,29 @@
 .exam-hub-title { font-weight: 600; font-size: 15px; color: #0f172a; }
 .exam-hub-sub { font-size: 12.5px; color: #64748b; margin-top: 2px; }
 
+  
+    .mobile-content-back { display:none; }
+    @media (max-width: 768px) {
+      .dashboard-layout { display:flex; flex-direction:column; min-height:100vh; }
+      .left-sidebar { width:100%; min-width:0; min-height:auto; height:auto; padding:8px; border-right:0; border-bottom:1px solid #e2e8f0; }
+      .sidebar-top-row { flex-direction:row; align-items:center; margin-bottom:8px; }
+      .side-menu { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+      .sidebar-footer { flex-direction:row; }
+      .sidebar-footer button { flex:1; }
+      .right-content-area { width:100%; min-height:0; padding:12px 10px; overflow:visible; }
+      .dashboard-layout:has(.dash-panel.active) .left-sidebar { display:none; }
+      .dashboard-layout:has(.dash-panel.active) .right-content-area { min-height:100vh; }
+      .mobile-content-back { display:none; }
+      .dashboard-layout:has(.dash-panel.active) .mobile-content-back { display:block; width:max-content; padding:7px 12px; margin-bottom:10px; border:1px solid #cbd5e1; border-radius:7px; background:#fff; color:#0f172a; font-size:13px; font-weight:600; cursor:pointer; }
+      .exam-fullscreen-page { min-height:100vh; padding-bottom:20px; }
+      .exam-topbar { position:sticky; top:0; padding:8px; }
+      .exam-body-container { width:100%; max-width:none; margin:10px auto; padding:0 8px; }
+      .mcq-card { padding:12px 10px; }
+      .pdf-frame { height:80vh; }
+      .admin-wrapper { max-width:100%; }
+      .admin-tabs { overflow-x:auto; flex-wrap:nowrap; }
+    }
+
   </style>
 </head>
 <body>
@@ -287,15 +310,15 @@
 
       <div class="form-container">
         <div class="form-section active" id="loginSection">
-          <form id="studentLoginForm">
+          <form id="studentLoginForm" autocomplete="off">
             <div class="form-group">
               <label for="loginEmail">Student / Admin Gmail</label>
-              <input type="email" id="loginEmail" placeholder="Enter your registered Gmail" required>
+              <input type="email" id="loginEmail" name="portal-login-email" placeholder="Enter your registered Gmail" required autocomplete="off" autocapitalize="none" spellcheck="false">
             </div>
             <div class="form-group">
               <label for="loginPassword">Password</label>
               <div class="password-field-wrap">
-                <input type="password" id="loginPassword" placeholder="Enter your portal password" required>
+                <input type="password" id="loginPassword" name="portal-login-password" placeholder="Enter your portal password" required autocomplete="new-password">
                 <button type="button" class="password-toggle-btn" id="toggleLoginPasswordBtn" aria-label="Show or hide password" title="Show password" onclick="togglePasswordVisibility('loginPassword', 'toggleLoginPasswordBtn')">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
@@ -312,7 +335,7 @@
         </div>
 
         <div class="form-section" id="signupSection">
-          <form id="studentSignupForm">
+          <form id="studentSignupForm" autocomplete="off">
             <div class="form-group"><label for="fullName">Name</label><input type="text" id="fullName" required></div>
             <div class="form-group">
               <label for="tradeCourse">Trade / Course</label>
@@ -330,8 +353,8 @@
               <div class="form-group"><label for="batchName">Batch</label><input type="text" id="batchName" placeholder="e.g. Batch-01"></div>
             </div>
             <div class="form-group"><label for="ttcDistrict">Technical Training Center</label><input type="text" id="ttcDistrict" required></div>
-            <div class="form-group"><label for="studentEmail">Student Gmail</label><input type="email" id="studentEmail" required></div>
-            <div class="form-group"><label for="studentPassword">Password (min 6)</label><input type="password" id="studentPassword" required minlength="6"></div>
+            <div class="form-group"><label for="studentEmail">Student Gmail</label><input type="email" id="studentEmail" name="new-student-email" required autocomplete="off" autocapitalize="none"></div>
+            <div class="form-group"><label for="studentPassword">Password (min 6)</label><input type="password" id="studentPassword" name="new-student-password" required minlength="6" autocomplete="new-password"></div>
             <button type="submit" class="submit-btn" id="signupBtn">Create Account</button>
           </form>
           <div class="switch-link">Already have an account? <a onclick="switchTab('login')">Sign In</a></div>
@@ -382,6 +405,7 @@
     </aside>
 
     <main class="right-content-area">
+      <button type="button" class="mobile-content-back" onclick="navigateBack()">← Back</button>
       <div id="guestCourseBox" style="display:none; margin-bottom:10px;">
         <select id="previewCourseSelect" onchange="window.loadCourseContent && window.loadCourseContent(this.value)">
           <option value="Computer Operation Level-1">Computer Operation Level-1</option>
@@ -537,18 +561,14 @@
                 <label>Section Name</label>
                 <input type="text" id="secName" list="sectionNameOptions" placeholder="e.g. MCQ Question Bank / Modules" required>
               </div>
-              <div class="form-group">
-                <label>Sub-sections / Chapters (comma separated)</label>
-                <input type="text" id="secSubs" placeholder="e.g. Chapter-1, Abbreviation & Full Form">
-              </div>
             </div>
             <div class="btn-group">
-              <button type="submit" class="submit-btn" id="saveSecBtn" style="width:auto; padding:10px 18px;">Save Section & Sub-sections</button>
+              <button type="submit" class="submit-btn" id="saveSecBtn" style="width:auto; padding:10px 18px;">Save Section</button>
               <button type="button" class="ghost-btn" id="cancelSecEditBtn" style="display:none;" onclick="window.resetSectionForm()">Cancel Edit</button>
             </div>
           </form>
           <div class="admin-sub-box">
-            <h4>Manage Sections & Sub-sections (Drag to Reorder, Add / Edit / Remove)</h4>
+            <h4>Manage Sections (Add / Edit / Remove)</h4>
             <div id="adminSectionsList">Loading...</div>
           </div>
         </div>
@@ -805,6 +825,9 @@ if (document.getElementById('panelNotes')?.classList.contains('active') && isBan
         document.getElementById('panel' + cap).classList.toggle('active', t === tab);
       });
       if (tab === 'quiz' && window.renderPracticeExamArea) window.renderPracticeExamArea();
+      if (isGuest && tab === 'wrong') document.getElementById('wrongAnswersContainer').innerHTML = '<p style="color:#64748b;">Sign in to see your incorrect answers.</p>';
+      if (isGuest && tab === 'results') document.getElementById('studentResultsContainer').innerHTML = '<p style="color:#64748b;">Sign in to see your scores.</p>';
+      if (isGuest && tab === 'leaderboard') document.getElementById('leaderboardContainer').innerHTML = '<p style="color:#64748b;">Sign in to view the leaderboard.</p>';
       if (record) pushAppHistory({ view: 'tab', tab });
     }
 
@@ -853,7 +876,6 @@ if (document.getElementById('panelNotes')?.classList.contains('active') && isBan
     function getDriveDownload(url) { const id = extractDriveId(url); return id ? `https://drive.google.com/uc?export=download&id=${id}` : url; }
 
     function openPdfById(pdfId) {
-      if (isGuest) return alert("Please Sign In to open PDF notes!");
       const item = pdfRegistry.get(pdfId);
       if (!item) return;
       isPdfFullView = true;
@@ -881,8 +903,18 @@ if (document.getElementById('panelNotes')?.classList.contains('active') && isBan
       document.getElementById('guestCourseBox').style.display = 'block';
       document.getElementById('sideName').innerText = "Guest";
       document.getElementById('logoutBtn').innerText = "Exit";
+      document.getElementById('sideRoll').innerText = '-';
+      document.getElementById('sideBatch').innerText = '-';
+      document.getElementById('sideCourse').innerText = '-';
+      document.getElementById('sideEmail').innerText = '-';
+      document.getElementById('sideTTC').innerText = '-';
       resetDashboardToWelcome(true);
-      if (window.loadCourseContent) window.loadCourseContent(document.getElementById('previewCourseSelect').value);
+      if (window.loadCourseContent) {
+        window.loadCourseContent(document.getElementById('previewCourseSelect').value).catch(err => {
+          console.error('Guest course load failed:', err);
+          showAppToast('Guest preview খুলেছে, কিন্তু কোর্সের ডেটা লোড হয়নি। Firebase Firestore read permission পরীক্ষা করুন।', true);
+        });
+      }
     }
 
     function handleLogoutClick() {
@@ -966,6 +998,8 @@ async function openAdminDashboard() {
     function exitFullScreenExam() {
       clearInterval(timerInterval);
       document.getElementById('examFullscreenPage').style.display = 'none';
+      document.getElementById('liveExamTimer').style.display = '';
+      document.getElementById('customMinutesInput').parentElement.style.display = '';
       document.getElementById('dashboardLayout').style.display = 'flex';
     }
 
@@ -1038,6 +1072,7 @@ async function openAdminDashboard() {
 
     function showStatus(msg, isError = true, boxId = 'statusMessage') {
       const box = document.getElementById(boxId);
+      if (!box) { console.error('Status element not found:', boxId, msg); return; }
       box.style.display = 'block';
       box.style.backgroundColor = isError ? '#fee2e2' : '#dcfce7';
       box.style.color = isError ? '#991b1b' : '#166534';
@@ -1169,7 +1204,7 @@ async function openAdminDashboard() {
   if (isBank && activeBankChapterOpen) {
     secGrid.style.display = 'none';
     bar.style.display = 'none';
-    mainTitle.textContent = activeSubFilter === 'ALL' ? 'Combined Question Bank' : activeSubFilter;
+    mainTitle.textContent = activeSubFilter === 'ALL' ? 'Full Question Bank' : activeSubFilter;
     subHeader.style.display = 'none';
   } else {
     secGrid.style.display = 'flex';
@@ -1180,16 +1215,21 @@ async function openAdminDashboard() {
   if (isBank && !activeBankChapterOpen) {
     const sourceItems = isMcqBank ? allCourseQuestions : allCourseWritten;
     const chaptersFromItems = [...new Set(sourceItems.map(item => (item.chapter || "General Chapter").trim()))];
-    const savedSubs = (cur.subCategories || []).filter(s => !s.toLowerCase().includes("combined") && !s.toLowerCase().includes("mixed"));
-    const chapterList = [...new Set([...savedSubs, ...chaptersFromItems])];
+    const chapterList = [...new Set(chaptersFromItems)].sort((a, b) => {
+      const ai = orderedChapters.indexOf(a), bi = orderedChapters.indexOf(b);
+      if (ai < 0 && bi < 0) return a.localeCompare(b);
+      if (ai < 0) return 1;
+      if (bi < 0) return -1;
+      return ai - bi;
+    });
 
     bar.style.display = 'block';
     bar.className = 'chapter-list-vertical';
     bar.innerHTML =
-      chapterList.map(ch =>
-        `<button type="button" class="chapter-row-btn ${activeSubFilter === ch ? 'active' : ''}" data-action="set-sub-filter" data-filter="${esc(ch)}"><span>${esc(ch)}</span><span>→</span></button>`
+      chapterList.map((ch, idx) =>
+        `<button type="button" class="chapter-row-btn ${activeSubFilter === ch ? 'active' : ''}" data-action="set-sub-filter" data-filter="${esc(ch)}"><span>${idx + 1}. ${esc(ch)}</span><span>→</span></button>`
       ).join('') +
-      `<button type="button" class="chapter-row-btn chapter-combined-btn" data-action="set-sub-filter" data-filter="ALL"><span>All Sub-sections (Combined)</span><span>→</span></button>`;
+      `<button type="button" class="chapter-row-btn chapter-combined-btn" data-action="set-sub-filter" data-filter="ALL"><span>Full Question Bank</span><span>→</span></button>`;
   } else if (!isBank && cur.subCategories && cur.subCategories.length) {
     bar.style.display = 'block';
     bar.className = 'chapter-list-vertical';
@@ -1197,7 +1237,7 @@ async function openAdminDashboard() {
       cur.subCategories.map(s =>
         `<button type="button" class="chapter-row-btn ${activeSubFilter === s ? 'active' : ''}" data-action="set-sub-filter" data-filter="${esc(s)}"><span>${esc(s)}</span><span>→</span></button>`
       ).join('') +
-      `<button type="button" class="chapter-row-btn chapter-combined-btn ${activeSubFilter === 'ALL' ? 'active' : ''}" data-action="set-sub-filter" data-filter="ALL"><span>All Sub-sections</span><span>→</span></button>`;
+      `<button type="button" class="chapter-row-btn chapter-combined-btn ${activeSubFilter === 'ALL' ? 'active' : ''}" data-action="set-sub-filter" data-filter="ALL"><span>Full Question Bank</span><span>→</span></button>`;
     } else if (!isBank) {
       bar.style.display = 'none';
     }
@@ -1261,9 +1301,7 @@ async function openAdminDashboard() {
         const pdfId = m.id || `pdf_${idx}_${Date.now()}`;
         pdfRegistry.set(pdfId, { title: m.title || "PDF", link: m.link || "" });
         const srcHtml = m.source ? `<span class="source-note">Source / Collected from: ${esc(m.source)}</span>` : "";
-        const btns = isGuest
-          ? `<button type="button" class="action-btn" style="background:#64748b;" onclick="alert('Sign In required')">🔒 Sign In</button>`
-          : `<div class="btn-group"><button type="button" class="action-btn" data-action="open-pdf" data-pdf-id="${esc(pdfId)}">Open File</button><a href="${esc(getDriveDownload(m.link))}" target="_blank" rel="noopener noreferrer" class="secondary-btn">Download File</a></div>`;
+        const btns = `<div class="btn-group"><button type="button" class="action-btn" data-action="open-pdf" data-pdf-id="${esc(pdfId)}">Open File</button><a href="${esc(getDriveDownload(m.link))}" target="_blank" rel="noopener noreferrer" class="secondary-btn">Download File</a></div>`;
         return `<div class="list-card"><div><h4>${esc(m.title)}</h4><span>${esc(m.section || "Modules")}${m.subCategory ? " • " + esc(m.subCategory) : ""}</span>${srcHtml}</div>${btns}</div>`;
       }).join('');
     }
@@ -1312,11 +1350,8 @@ window.openPracticeChapterExam = (type, chapterName) => {
   practiceExamMode = type === "written" ? "written_chapters" : "mcq_chapters";
   practiceSelectedChapter = chapterName;
   practiceExamChapterOpen = true;
-  if (typeof window.startChapterPracticeExam === "function") {
-    window.startChapterPracticeExam(type, chapterName);
-  } else {
-    window.renderPracticeExamArea();
-  }
+  if (type === "written") window.openWrittenChapterExam(chapterName);
+  else window.openFullScreenExam(chapterName);
 };
 
 window.renderPracticeExamArea = () => {
@@ -1344,7 +1379,14 @@ window.renderPracticeExamArea = () => {
           !/^written\s*question\s*bank$/i.test(ch)
         )
     );
-    return [...set];
+    const values = [...set];
+    return values.sort((a, b) => {
+      const ai = orderedChapters.indexOf(a), bi = orderedChapters.indexOf(b);
+      if (ai < 0 && bi < 0) return a.localeCompare(b);
+      if (ai < 0) return 1;
+      if (bi < 0) return -1;
+      return ai - bi;
+    });
   };
 
   if (!practiceExamMode) {
@@ -1382,12 +1424,7 @@ window.renderPracticeExamArea = () => {
     wrong_review: "Review Incorrect Answers"
   };
 
-  const headerHtml = `
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
-      <h3 style="margin:0;">${esc(titleMap[practiceExamMode] || "Practice Exam")}</h3>
-      <button type="button" class="ghost-btn" onclick="window.openPracticeExamMode(null)">← Back</button>
-    </div>
-  `;
+  const headerHtml = `<div style="margin-bottom:12px;"><h3 style="margin:0;">${esc(titleMap[practiceExamMode] || "Practice Exam")}</h3></div>`;
 
   if (practiceExamMode === "mcq_chapters" || practiceExamMode === "written_chapters") {
     const isWritten = practiceExamMode === "written_chapters";
@@ -1489,13 +1526,19 @@ window.renderPracticeExamArea = () => {
         allCourseWritten = [];
         wSnap.forEach(d => allCourseWritten.push({ id: d.id, ...d.data() }));
 
+        const stableCreatedSort = (a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0);
+        allCourseQuestions.sort(stableCreatedSort);
+        allCourseWritten.sort(stableCreatedSort);
+        courseMaterials.sort(stableCreatedSort);
         renderMaterialSections();
         window.refreshAdminDropdowns();
 
         const orderDoc = await getDoc(doc(db, "chapter_orders", courseName.replace(/[^a-zA-Z0-9]/g, "_")));
         const saved = orderDoc.exists() && Array.isArray(orderDoc.data().order) ? orderDoc.data().order : [];
-        const sectionSubs = courseSections.flatMap(s => Array.isArray(s.subCategories) ? s.subCategories : []);
-        const keys = [...new Set([...Object.keys(chapterMap), ...sectionSubs])];
+        const keys = [...new Set([
+          ...allCourseQuestions.map(q => (q.chapter || '').trim()).filter(Boolean),
+          ...allCourseWritten.map(w => (w.chapter || '').trim()).filter(Boolean)
+        ])];
         orderedChapters = [...saved.filter(c => keys.includes(c)), ...keys.filter(c => !saved.includes(c))];
 
         if (currentStudentProfile) {
@@ -1537,7 +1580,11 @@ window.renderPracticeExamArea = () => {
 
     window.renderAdminChapterOrder = () => {
       const listEl = document.getElementById('adminChapterOrderList');
-      const items = orderedChapters.length ? orderedChapters : [...new Set(courseSections.flatMap(s => s.subCategories || []))];
+      const discovered = [...new Set([
+        ...allCourseQuestions.map(q => (q.chapter || '').trim()).filter(Boolean),
+        ...allCourseWritten.map(w => (w.chapter || '').trim()).filter(Boolean)
+      ])];
+      const items = [...orderedChapters.filter(ch => discovered.includes(ch)), ...discovered.filter(ch => !orderedChapters.includes(ch))];
       listEl.innerHTML = items.map((ch, i) => `
         <div class="draggable-item" draggable="true" data-ch="${esc(ch)}">
           <span>#${i + 1} ${esc(ch)}</span>
@@ -1566,6 +1613,8 @@ window.renderPracticeExamArea = () => {
       document.getElementById('adminOuter').style.display = 'none';
       document.getElementById('dashboardLayout').style.display = 'none';
       document.getElementById('examFullscreenPage').style.display = 'block';
+      document.getElementById('liveExamTimer').style.display = '';
+      document.getElementById('customMinutesInput').parentElement.style.display = '';
       document.getElementById('examHeaderTitle').innerText = title;
       document.getElementById('examHeaderSub').innerText = `${qs.length} Questions`;
       document.getElementById('examSummaryDivider').style.display = 'none';
@@ -1587,18 +1636,90 @@ window.renderPracticeExamArea = () => {
       window.scrollTo(0, 0);
     }
 
-window.openFullScreenExam = (ch) => {
-      if (isGuest) return alert("Sign In required");
+let pendingExamPreview = null;
+    function showExamPreview(title, qs, minutes, mode) {
+      pendingExamPreview = { title, qs, minutes, mode };
+      document.getElementById('dashboardLayout').style.display = 'none';
+      const page = document.getElementById('examFullscreenPage');
+      page.style.display = 'block';
+      document.getElementById('examHeaderTitle').innerText = title;
+      document.getElementById('examHeaderSub').innerText = `${qs.length} Questions • Preview`;
+      document.getElementById('liveExamTimer').style.display = 'none';
+      document.getElementById('customMinutesInput').parentElement.style.display = 'none';
+      document.getElementById('examSummaryDivider').style.display = 'none';
+      document.getElementById('submitFullExamBtn').style.display = 'none';
+      const written = mode.startsWith('written');
+      document.getElementById('fullQuestionsList').innerHTML = qs.map((q, i) => written
+        ? `<div class="mcq-card"><p class="q-title">${i + 1}. ${esc(q.question)}</p><p style="color:#64748b;font-size:12px">Written question</p></div>`
+        : `<div class="mcq-card"><p class="q-title">${i + 1}. ${esc(q.question)}</p><div>A) ${esc(q.optA)}</div><div>B) ${esc(q.optB)}</div><div>C) ${esc(q.optC)}</div><div>D) ${esc(q.optD)}</div></div>`).join('') +
+        `<div class="mcq-card" style="text-align:center"><button type="button" class="submit-btn" onclick="window.beginExamFromPreview()">Start Exam</button></div>`;
+      window.scrollTo(0, 0);
+    }
+    window.beginExamFromPreview = () => {
+      if (!pendingExamPreview) return;
+      const p = pendingExamPreview; pendingExamPreview = null;
+      launchExamUI(p.title, p.qs, p.minutes, p.mode);
+    };
+
+    function showGuestExamPreview(title, qs, isWritten) {
+      document.getElementById('dashboardLayout').style.display = 'none';
+      const page = document.getElementById('examFullscreenPage');
+      page.style.display = 'block';
+      document.getElementById('examHeaderTitle').innerText = title;
+      document.getElementById('examHeaderSub').innerText = `${qs.length} Questions • Preview only`;
+      document.getElementById('liveExamTimer').style.display = 'none';
+      document.getElementById('customMinutesInput').parentElement.style.display = 'none';
+      document.getElementById('submitFullExamBtn').style.display = 'none';
+      document.getElementById('examSummaryDivider').style.display = 'none';
+      document.getElementById('fullQuestionsList').innerHTML = qs.map((q, i) => isWritten
+        ? `<div class="mcq-card"><p class="q-title">${i + 1}. ${esc(q.question)}</p><details><summary>Show Model Answer</summary><p>${esc(q.answer || '')}</p></details></div>`
+        : `<div class="mcq-card"><p class="q-title">${i + 1}. ${esc(q.question)}</p><div>A) ${esc(q.optA)}</div><div>B) ${esc(q.optB)}</div><div>C) ${esc(q.optC)}</div><div>D) ${esc(q.optD)}</div><div class="mcq-ans-bottom">Answer: ${esc(q.correct)}</div></div>`).join('') +
+        `<div class="mcq-card" style="text-align:center"><p style="margin-bottom:10px">Preview only. Create an account or sign in to take this exam.</p><button type="button" class="submit-btn" onclick="window.exitGuestPreviewToSignup()">Start Exam</button></div>`;
+      window.scrollTo(0, 0);
+    }
+    window.exitGuestPreviewToSignup = () => {
+      document.getElementById('examFullscreenPage').style.display = 'none';
+      document.getElementById('dashboardLayout').style.display = 'none';
+      isGuest = false;
+      document.getElementById('authOuter').style.display = 'flex';
+      switchTab('signup');
+    };
+
+    window.openFullScreenExam = (ch) => {
       const qs = allCourseQuestions.filter(q => (q.chapter || "General Chapter").trim() === ch && (q.target || "Both (Practice Exam & MCQ Bank)") !== "MCQ Question Bank Only");
       if (!qs.length) return alert(`No MCQ questions found for "${ch}".`);
-      launchExamUI(ch, qs, Math.max(1, qs.length), "chapter");
+      if (isGuest) return showGuestExamPreview(ch, qs, false);
+      showExamPreview(ch, qs, Math.max(1, qs.length), "chapter");
     };
 
     window.openWrittenChapterExam = (ch) => {
-      if (isGuest) return alert("Sign In required");
       const qs = allCourseWritten.filter(q => (q.chapter || "General Chapter").trim() === ch);
       if (!qs.length) return alert(`No written questions found for "${ch}".`);
-      launchExamUI(`Written: ${ch}`, qs, Math.max(5, qs.length * 2), "written_chapter");
+      if (isGuest) return showGuestExamPreview(`Written: ${ch}`, qs, true);
+      showExamPreview(`Written: ${ch}`, qs, Math.max(5, qs.length * 2), "written_chapter");
+    };
+
+    window.startCombinedPracticeExam = (type) => {
+      const isWritten = type === 'written';
+      const pool = isWritten ? allCourseWritten : allCourseQuestions.filter(q => (q.target || "Both (Practice Exam & MCQ Bank") !== "MCQ Question Bank Only");
+      if (!pool.length) return alert('No questions available for this exam.');
+      const mixed = shuffleArray(pool);
+      const title = isWritten ? 'Combined Full Written Question Bank' : 'Combined Full MCQ Question Bank';
+      if (isGuest) return showGuestExamPreview(title, mixed, isWritten);
+      launchExamUI(title, mixed, isWritten ? Math.max(1, Math.ceil(mixed.length * 1.5)) : Math.max(1, mixed.length), isWritten ? 'written_combined' : 'mcq_combined');
+    };
+
+    window.launchCustomPracticeExam = () => {
+      const type = document.getElementById('customExamType')?.value || 'mcq';
+      const count = Math.max(1, parseInt(document.getElementById('customExamCount')?.value || '15', 10));
+      const minutes = Math.max(1, parseInt(document.getElementById('customExamTimer')?.value || '20', 10));
+      const selected = [...document.querySelectorAll('.custom-ch-cb:checked')].map(el => el.value);
+      const source = type === 'written' ? allCourseWritten : allCourseQuestions.filter(q => (q.target || "Both (Practice Exam & MCQ Bank") !== "MCQ Question Bank Only");
+      const pool = source.filter(q => !selected.length || selected.includes((q.chapter || 'General Chapter').trim()));
+      if (!pool.length) return alert('No questions match the selected chapters.');
+      const qs = shuffleArray(pool).slice(0, count);
+      if (isGuest) return showGuestExamPreview('Custom Exam Preview', qs, type === 'written');
+      launchExamUI('Custom Exam', qs, minutes, type === 'written' ? 'written_custom' : 'mcq_custom');
     };
 
     window.startWrongAnswersExam = () => {
@@ -1752,27 +1873,43 @@ window.openFullScreenExam = (ch) => {
       isGuest = false;
       currentAuthUser = user;
       document.getElementById('guestCourseBox').style.display = 'none';
-      const adminSnap = await getDoc(doc(db, "admins", user.uid));
-      isAdminUser = adminSnap.exists();
+      isAdminUser = false;
+      currentStudentProfile = null;
+
+      // A denied admin-profile read must not prevent a valid Firebase user from opening the portal.
+      try {
+        const adminSnap = await getDoc(doc(db, "admins", user.uid));
+        isAdminUser = adminSnap.exists();
+      } catch (err) {
+        console.error('Admin role lookup failed:', err);
+        showAppToast('Admin role যাচাই করা যায়নি। Firestore admins read permission পরীক্ষা করুন।', true);
+      }
       document.getElementById('openAdminBtn').style.display = isAdminUser ? 'block' : 'none';
 
-      const snap = await getDoc(doc(db, "students", user.uid));
-      if (snap.exists()) {
-        const d = snap.data();
-        currentStudentProfile = { uid: user.uid, ...d };
-        ['Name', 'Roll', 'Batch', 'Course', 'Email', 'TTC'].forEach(k => {
-          document.getElementById('side' + k).innerText = d[k === 'Course' ? 'tradeCourse' : k === 'TTC' ? 'districtTTC' : k.toLowerCase()] || '-';
-        });
-        await loadWrongAnswers(user.uid);
-        await loadStudentResults(user.uid);
-        if (d.tradeCourse) await window.loadCourseContent(d.tradeCourse);
-      } else {
-        currentStudentProfile = null;
-        document.getElementById('sideEmail').innerText = user.email || '-';
-        if (isAdminUser) {
-          document.getElementById('guestCourseBox').style.display = 'block';
-          await window.loadCourseContent(document.getElementById('previewCourseSelect').value);
+      try {
+        const snap = await getDoc(doc(db, "students", user.uid));
+        if (snap.exists()) {
+          const d = snap.data();
+          currentStudentProfile = { uid: user.uid, ...d };
+          ['Name', 'Roll', 'Batch', 'Course', 'Email', 'TTC'].forEach(k => {
+            const el = document.getElementById('side' + k);
+            if (el) el.innerText = d[k === 'Course' ? 'tradeCourse' : k === 'TTC' ? 'districtTTC' : k === 'Roll' ? 'rollNumber' : k.toLowerCase()] || '-';
+          });
+          try { await loadWrongAnswers(user.uid); } catch (err) { console.error('Wrong-answer load failed:', err); }
+          try { await loadStudentResults(user.uid); } catch (err) { console.error('Student-results load failed:', err); }
+          if (d.tradeCourse) await window.loadCourseContent(d.tradeCourse);
+        } else {
+          ['sideName','sideRoll','sideBatch','sideCourse','sideEmail','sideTTC'].forEach(id => {
+            const el = document.getElementById(id); if (el) el.innerText = '-';
+          });
+          if (isAdminUser) {
+            document.getElementById('guestCourseBox').style.display = 'block';
+            await window.loadCourseContent(document.getElementById('previewCourseSelect').value);
+          }
         }
+      } catch (err) {
+        console.error('Dashboard profile/content load failed:', err);
+        showAppToast('Sign in হয়েছে, কিন্তু প্রোফাইল/কোর্স ডেটা লোড হয়নি। Firestore Security Rules ও internet connection পরীক্ষা করুন।', true);
       }
 
       document.getElementById('authOuter').style.display = 'none';
@@ -1782,13 +1919,36 @@ window.openFullScreenExam = (ch) => {
 
     onAuthStateChanged(auth, u => {
       currentAuthUser = u || null;
-      if (u) loadDashboard(u);
+      if (u) loadDashboard(u).catch(err => {
+        console.error('Dashboard initialization failed:', err);
+        showAppToast('Dashboard চালু করতে সমস্যা হয়েছে: ' + (err.message || err), true);
+      });
       else if (!isGuest) {
         isAdminUser = false;
         document.getElementById('dashboardLayout').style.display = 'none';
         document.getElementById('authOuter').style.display = 'flex';
+        document.getElementById('studentLoginForm').reset();
+        document.getElementById('studentSignupForm').reset();
+        checkLogin();
       }
     });
+
+    function friendlyAuthError(err) {
+      const code = err && err.code ? err.code : '';
+      const messages = {
+        'auth/invalid-email': 'সঠিক Gmail address লিখুন।',
+        'auth/user-not-found': 'এই Gmail দিয়ে কোনো অ্যাকাউন্ট পাওয়া যায়নি।',
+        'auth/wrong-password': 'পাসওয়ার্ড সঠিক নয়।',
+        'auth/invalid-credential': 'Gmail অথবা পাসওয়ার্ড সঠিক নয়।',
+        'auth/email-already-in-use': 'এই Gmail দিয়ে আগে থেকেই অ্যাকাউন্ট তৈরি আছে। Sign In করুন।',
+        'auth/weak-password': 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।',
+        'auth/too-many-requests': 'অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
+        'auth/network-request-failed': 'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
+        'auth/unauthorized-domain': 'এই টেস্টিং সাইটের ডোমেইন Firebase Authentication → Settings → Authorized domains-এ যোগ করতে হবে।',
+        'auth/operation-not-allowed': 'Firebase Console-এ Email/Password sign-in provider চালু করুন।'
+      };
+      return messages[code] || (err && err.message) || 'অনুরোধটি সম্পন্ন হয়নি।';
+    }
 
     document.getElementById('studentSignupForm').addEventListener('submit', async e => {
       e.preventDefault();
@@ -1802,9 +1962,11 @@ window.openFullScreenExam = (ch) => {
           districtTTC: document.getElementById('ttcDistrict').value.trim(),
           email: document.getElementById('studentEmail').value.trim()
         });
+        document.getElementById('studentSignupForm').reset();
         await loadDashboard(cred.user);
       } catch (err) {
-        showStatus(err.message || "Sign up failed.", true);
+        console.error('Create account failed:', err);
+        showStatus(friendlyAuthError(err), true);
       }
     });
 
@@ -1812,8 +1974,11 @@ window.openFullScreenExam = (ch) => {
       e.preventDefault();
       try {
         await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value);
+        document.getElementById('studentLoginForm').reset();
+        checkLogin();
       } catch (err) {
-        showStatus(err.message || "Invalid Gmail or Password.", true);
+        console.error('Sign in failed:', err);
+        showStatus(friendlyAuthError(err), true);
       }
     });
 
@@ -1823,7 +1988,7 @@ window.openFullScreenExam = (ch) => {
     window.resetSectionForm = () => {
       document.getElementById('addSectionForm').reset();
       document.getElementById('editSecId').value = "";
-      document.getElementById('saveSecBtn').innerText = "Save Section & Sub-sections";
+      document.getElementById('saveSecBtn').innerText = "Save Section";
       document.getElementById('cancelSecEditBtn').style.display = "none";
     };
 
@@ -1899,34 +2064,10 @@ window.openFullScreenExam = (ch) => {
               </div>
             </div>
 
- <div class="sub-manager-box">
-              <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
-                <input type="text" id="newSubInput_${esc(s.id)}" placeholder="Add new sub-section / chapter (e.g. Chapter-2)" style="flex:1; min-width:200px; padding:6px 10px; font-size:12.5px;">
-                <button type="button" class="action-btn" onclick="window.addSubToSection('${esc(s.id)}')">+ Add</button>
-              </div>
-              <div class="sub-sortable-list" data-sec-id="${esc(s.id)}">
-                ${subs.length ? subs.map((sub, i) => `
-                  <div class="sub-row-item" draggable="true" data-sub-name="${esc(sub)}">
-                    <span><span class="drag-handle">☰</span> <strong>#${i + 1}</strong> ${esc(sub)}</span>
-                    <div class="btn-group">
-                      <button type="button" class="ghost-btn" onclick="window.editSubInSection('${esc(s.id)}', ${i})">Edit</button>
-                      <button type="button" class="danger-btn" onclick="window.removeSubFromSection('${esc(s.id)}', ${i})">Remove</button>
-                    </div>
-                  </div>
-                `).join('') : `<p style="font-size:12px; color:#64748b;">No sub-sections yet.</p>`}
-              </div>
-            </div>
           </div>
         `;
       }).join('');
 
-      box.querySelectorAll('.sub-sortable-list').forEach(subList => {
-        const secId = subList.dataset.secId;
-        enableDragReorder(subList, '.sub-row-item', async () => {
-          const newOrder = [...subList.querySelectorAll('.sub-row-item')].map(el => el.dataset.subName);
-          await persistSectionSubs(secId, newOrder);
-        });
-      });
     };
 
     window.editSection = (id) => {
@@ -1936,7 +2077,6 @@ window.openFullScreenExam = (ch) => {
       document.getElementById('secCourse').value = s.course || "";
       document.getElementById('secTargetArea').value = s.targetArea || "Study Materials";
       document.getElementById('secName').value = s.name || "";
-      document.getElementById('secSubs').value = (s.subCategories || []).join(", ");
       document.getElementById('saveSecBtn').innerText = "Update Section";
       document.getElementById('cancelSecEditBtn').style.display = "inline-block";
     };
@@ -1955,7 +2095,7 @@ window.openFullScreenExam = (ch) => {
         course: document.getElementById('secCourse').value.trim(),
         targetArea: document.getElementById('secTargetArea').value,
         name: document.getElementById('secName').value.trim(),
-        subCategories: document.getElementById('secSubs').value.split(',').map(s => s.trim()).filter(Boolean)
+        subCategories: []
       };
       if (id) await setDoc(doc(db, "study_sections", id), payload);
       else await addDoc(collection(db, "study_sections"), payload);
@@ -2031,7 +2171,7 @@ window.openFullScreenExam = (ch) => {
         source: document.getElementById('matSource').value.trim()
       };
       if (id) await setDoc(doc(db, "study_materials", id), payload);
-      else await addDoc(collection(db, "study_materials"), payload);
+      else await addDoc(collection(db, "study_materials"), { ...payload, createdAt: Date.now() });
       window.resetMatForm();
       showStatus(id ? "Material updated!" : "Material saved!", false, 'adminStatusMsg');
       window.renderAdminMaterialsList();
@@ -2109,7 +2249,7 @@ window.openFullScreenExam = (ch) => {
         correct: document.getElementById('qCorrect').value
       };
       if (id) await setDoc(doc(db, "questions", id), payload);
-      else await addDoc(collection(db, "questions"), payload);
+      else await addDoc(collection(db, "questions"), { ...payload, createdAt: Date.now() });
       window.resetQuestionForm();
       showStatus(id ? "MCQ updated!" : "MCQ saved!", false, 'adminStatusMsg');
       window.renderAdminMcqList();
@@ -2180,7 +2320,7 @@ window.openFullScreenExam = (ch) => {
         answer: document.getElementById('wAnswer').value.trim()
       };
       if (id) await setDoc(doc(db, "written_questions", id), payload);
-      else await addDoc(collection(db, "written_questions"), payload);
+      else await addDoc(collection(db, "written_questions"), { ...payload, createdAt: Date.now() });
       window.resetWrittenForm();
       showStatus(id ? "Written Q&A updated!" : "Written Q&A saved!", false, 'adminStatusMsg');
       window.renderAdminWrittenList();
