@@ -5,6 +5,93 @@
     const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail } = await import(base + "firebase-auth.js");
     const { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, addDoc, getDocs, query, where } = await import(base + "firebase-firestore.js");
 
+    // PDF.js is loaded only when an administrator starts a PDF import.
+    let pdfJsPromise = null;
+    let pendingMcqPdfRows = [];
+    let pendingWrittenPdfRows = [];
+    async function getPdfJs() {
+      if (!pdfJsPromise) pdfJsPromise = import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');
+      const pdfjs = await pdfJsPromise;
+      pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
+      return pdfjs;
+    }
+    async function extractPdfText(file) {
+      if (!file || file.type !== 'application/pdf') throw new Error('Please select a valid PDF file.');
+      const pdfjs = await getPdfJs();
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const pdf = await pdfjs.getDocument({ data: bytes }).promise;
+      const pages = [];
+      for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
+        const page = await pdf.getPage(pageNo);
+        const content = await page.getTextContent();
+        const rows = []; let currentY = null; let line = '';
+        for (const item of content.items) {
+          if (!item.str) continue;
+          const y = Math.round(item.transform?.[5] || 0);
+          if (currentY !== null && Math.abs(y - currentY) > 3) { if (line.trim()) rows.push(line.trim()); line = ''; }
+          line += (line ? ' ' : '') + item.str; currentY = y;
+        }
+        if (line.trim()) rows.push(line.trim());
+        pages.push(rows.join('\n'));
+      }
+      return pages.join('\n');
+    }
+    function cleanPdfLine(line) { return String(line || '').replace(/\s+/g, ' ').trim(); }
+    function parseMcqPdfText(raw) {
+      const lines = String(raw || '').replace(/\r/g, '').split('\n').map(cleanPdfLine).filter(Boolean);
+      const rows = []; let current = null;
+      const flush = () => { if (current && current.question && current.optA && current.optB && current.optC && current.optD && current.correct) rows.push(current); current = null; };
+      for (const line of lines) {
+        if (/^chapter\s+\d+\s*:/i.test(line) || /^mcq question bank$/i.test(line) || /^correct answer key/i.test(line)) continue;
+        const q = line.match(/^\d{1,4}[.)]\s+(.+)$/);
+        if (q) { flush(); current = { question: q[1], optA:'', optB:'', optC:'', optD:'', correct:'' }; continue; }
+        if (!current) continue;
+        const opt = line.match(/^([A-D])[.)]\s*(.+)$/i);
+        if (opt) { current['opt' + opt[1].toUpperCase()] = (current['opt' + opt[1].toUpperCase()] + ' ' + opt[2]).trim(); continue; }
+        const ans = line.match(/^(?:correct\s*answer|answer)\s*:\s*([A-D])(?:\s*[.)-]?\s*(.*))?$/i);
+        if (ans) { current.correct = ans[1].toUpperCase(); if (ans[2]) current.answerText = ans[2].trim(); continue; }
+        if (/^[A-D][.)]\s*/i.test(line)) continue;
+        if (current.correct) continue;
+        // Continuation lines in wrapped questions/options are appended conservatively.
+        if (!current.optA) current.question += ' ' + line;
+        else { const last = ['D','C','B','A'].find(k => current['opt'+k]); if (last) current['opt'+last] += ' ' + line; }
+      }
+      flush();
+      return rows;
+    }
+    function parseWrittenPdfText(raw) {
+      const lines = String(raw || '').replace(/\r/g, '').split('\n').map(cleanPdfLine).filter(Boolean);
+      const rows = []; let current = null; let inAnswer = false;
+      const flush = () => { if (current && current.question && current.answer) rows.push(current); current = null; inAnswer = false; };
+      for (const line of lines) {
+        if (/^chapter\s+\d+\s*:/i.test(line) || /^written question bank$/i.test(line) || /^total\s+\d+/i.test(line)) continue;
+        const q = line.match(/^\d{1,4}[.)]\s+(.+)$/);
+        if (q) { flush(); current = { question: q[1], answer: '' }; inAnswer = false; continue; }
+        if (!current) continue;
+        const ans = line.match(/^(?:ans(?:wer)?\s*:)\s*(.*)$/i);
+        if (ans) { current.answer = ans[1] || ''; inAnswer = true; continue; }
+        if (inAnswer) current.answer += (current.answer ? ' ' : '') + line;
+        else current.question += ' ' + line;
+      }
+      flush(); return rows;
+    }
+    function renderPdfImportPreview(kind) {
+      const isMcq = kind === 'mcq';
+      const rows = isMcq ? pendingMcqPdfRows : pendingWrittenPdfRows;
+      const box = document.getElementById(isMcq ? 'mcqPdfPreview' : 'writtenPdfPreview');
+      const save = document.getElementById(isMcq ? 'saveMcqPdfImportBtn' : 'saveWrittenPdfImportBtn');
+      if (!rows.length) { box.innerHTML = ''; save.style.display = 'none'; return; }
+      box.innerHTML = rows.map((r,i) => `<div class="pdf-import-row" data-import-index="${i}"><div class="pdf-import-row-head"><strong>Question ${i+1}</strong><button type="button" class="danger-btn" data-remove-import="${i}" data-import-kind="${kind}">Remove</button></div><label>Question</label><textarea data-import-field="question" data-import-kind="${kind}" data-import-index="${i}">${esc(r.question)}</textarea>${isMcq ? `<div class="form-row">${['A','B','C','D'].map(k=>`<div><label>Option ${k}</label><input data-import-field="opt${k}" data-import-kind="mcq" data-import-index="${i}" value="${esc(r['opt'+k])}"></div>`).join('')}</div><label>Correct Answer</label><select data-import-field="correct" data-import-kind="mcq" data-import-index="${i}">${['A','B','C','D'].map(k=>`<option value="${k}" ${r.correct===k?'selected':''}>${k}</option>`).join('')}</select>` : `<label>Answer</label><textarea data-import-field="answer" data-import-kind="written" data-import-index="${i}">${esc(r.answer)}</textarea>`}</div>`).join('');
+      save.style.display = 'inline-block';
+    }
+    function syncPdfImportPreview(kind) {
+      const rows = kind === 'mcq' ? pendingMcqPdfRows : pendingWrittenPdfRows;
+      document.querySelectorAll(`[data-import-kind="${kind}"][data-import-index]`).forEach(el => {
+        const i = Number(el.dataset.importIndex), field = el.dataset.importField;
+        if (rows[i] && field) rows[i][field] = el.value.trim();
+      });
+    }
+
     const app = initializeApp({
       apiKey: "AIzaSyBFqcV_3i47Nb5tOgjLtqQ2KO0EciKWtvk",
       authDomain: "ttc-practice-exam.firebaseapp.com",
@@ -1281,6 +1368,66 @@ let pendingExamPreview = null;
       window.resetWrittenForm();
       showStatus(id ? "Written Q&A updated!" : "Written Q&A saved!", false, 'adminStatusMsg');
       window.renderAdminWrittenList();
+    });
+
+    async function handlePdfImport(kind) {
+      const isMcq = kind === 'mcq';
+      const file = document.getElementById(isMcq ? 'mcqPdfFile' : 'writtenPdfFile').files[0];
+      const chapter = document.getElementById(isMcq ? 'mcqImportChapter' : 'writtenImportChapter').value.trim();
+      const status = document.getElementById(isMcq ? 'mcqPdfImportStatus' : 'writtenPdfImportStatus');
+      try {
+        if (!chapter) throw new Error('Enter the chapter name before importing.');
+        if (!file) throw new Error('Choose a PDF file first.');
+        status.textContent = 'Reading PDF… please wait.'; status.className = 'import-status';
+        const textContent = await extractPdfText(file);
+        const rows = isMcq ? parseMcqPdfText(textContent) : parseWrittenPdfText(textContent);
+        if (!rows.length) throw new Error('No complete questions were detected. Check that the PDF contains selectable text and follows the expected question format.');
+        if (isMcq) pendingMcqPdfRows = rows; else pendingWrittenPdfRows = rows;
+        renderPdfImportPreview(kind);
+        status.textContent = `${rows.length} question(s) detected in PDF order. Review the fields below, remove any incorrect rows, then save.`; status.className = 'import-status success';
+      } catch (err) { status.textContent = err.message || String(err); status.className = 'import-status error'; }
+    }
+    document.getElementById('parseMcqPdfBtn')?.addEventListener('click', () => handlePdfImport('mcq'));
+    document.getElementById('parseWrittenPdfBtn')?.addEventListener('click', () => handlePdfImport('written'));
+    document.getElementById('mcqPdfPreview')?.addEventListener('click', e => { const b=e.target.closest('[data-remove-import]'); if(!b)return; pendingMcqPdfRows.splice(Number(b.dataset.removeImport),1); renderPdfImportPreview('mcq'); });
+    document.getElementById('writtenPdfPreview')?.addEventListener('click', e => { const b=e.target.closest('[data-remove-import]'); if(!b)return; pendingWrittenPdfRows.splice(Number(b.dataset.removeImport),1); renderPdfImportPreview('written'); });
+    document.getElementById('mcqPdfPreview')?.addEventListener('input', () => syncPdfImportPreview('mcq'));
+    document.getElementById('mcqPdfPreview')?.addEventListener('change', () => syncPdfImportPreview('mcq'));
+    document.getElementById('writtenPdfPreview')?.addEventListener('input', () => syncPdfImportPreview('written'));
+    document.getElementById('writtenPdfPreview')?.addEventListener('change', () => syncPdfImportPreview('written'));
+    document.getElementById('saveMcqPdfImportBtn')?.addEventListener('click', async () => {
+      const btn=document.getElementById('saveMcqPdfImportBtn'); const course=document.getElementById('qCourse').value.trim(); const chapter=document.getElementById('mcqImportChapter').value.trim();
+      syncPdfImportPreview('mcq');
+      if(!course || !chapter) return showStatus('Select a course and enter a chapter name first.', true, 'adminStatusMsg');
+      const rows=pendingMcqPdfRows.filter(r=>r.question&&r.optA&&r.optB&&r.optC&&r.optD&&r.correct);
+      if(!rows.length) return showStatus('No complete MCQs are ready to save.', true, 'adminStatusMsg');
+      btn.disabled=true; btn.textContent='Saving…';
+      try {
+        const snap=await getDocs(query(collection(db,'questions'),where('course','==',course),where('chapter','==',chapter)));
+        let orderBase= snap.size;
+        for(let i=0;i<rows.length;i++) await addDoc(collection(db,'questions'),{course,chapter,target:document.getElementById('qTarget').value.trim()||'Both (Practice Exam & MCQ Bank)',question:rows[i].question,optA:rows[i].optA,optB:rows[i].optB,optC:rows[i].optC,optD:rows[i].optD,correct:rows[i].correct,createdAt:Date.now()+i,chapterOrder:orderBase+i+1,importSource:'pdf'});
+        pendingMcqPdfRows=[]; renderPdfImportPreview('mcq'); document.getElementById('mcqPdfFile').value=''; document.getElementById('mcqPdfImportStatus').textContent=`Saved ${rows.length} MCQ(s).`;
+        showStatus(`Successfully imported ${rows.length} MCQs. They are now available in the MCQ Bank and Practice Exam according to the selected target.`,false,'adminStatusMsg');
+        await window.renderAdminMcqList(); if(currentStudentProfile?.tradeCourse===course) await window.loadCourseContent(course);
+      } catch(err) { showStatus('Import failed: '+(err.message||err),true,'adminStatusMsg'); }
+      finally { btn.disabled=false; btn.textContent='Save All Imported MCQs'; }
+    });
+    document.getElementById('saveWrittenPdfImportBtn')?.addEventListener('click', async () => {
+      const btn=document.getElementById('saveWrittenPdfImportBtn'); const course=document.getElementById('wCourse').value.trim(); const chapter=document.getElementById('writtenImportChapter').value.trim();
+      syncPdfImportPreview('written');
+      if(!course || !chapter) return showStatus('Select a course and enter a chapter name first.', true, 'adminStatusMsg');
+      const rows=pendingWrittenPdfRows.filter(r=>r.question&&r.answer);
+      if(!rows.length) return showStatus('No complete written questions are ready to save.', true, 'adminStatusMsg');
+      btn.disabled=true; btn.textContent='Saving…';
+      try {
+        const snap=await getDocs(query(collection(db,'written_questions'),where('course','==',course),where('chapter','==',chapter)));
+        let orderBase=snap.size;
+        for(let i=0;i<rows.length;i++) await addDoc(collection(db,'written_questions'),{course,chapter,section:document.getElementById('wSection').value.trim()||'Written Question Bank',question:rows[i].question,answer:rows[i].answer,createdAt:Date.now()+i,chapterOrder:orderBase+i+1,importSource:'pdf'});
+        pendingWrittenPdfRows=[]; renderPdfImportPreview('written'); document.getElementById('writtenPdfFile').value=''; document.getElementById('writtenPdfImportStatus').textContent=`Saved ${rows.length} written question(s).`;
+        showStatus(`Successfully imported ${rows.length} written questions. They are now available in the Written Bank and Practice Exam.`,false,'adminStatusMsg');
+        await window.renderAdminWrittenList(); if(currentStudentProfile?.tradeCourse===course) await window.loadCourseContent(course);
+      } catch(err) { showStatus('Import failed: '+(err.message||err),true,'adminStatusMsg'); }
+      finally { btn.disabled=false; btn.textContent='Save All Imported Written Q&A'; }
     });
 
     window.loadAllResultsForAdmin = async () => {
