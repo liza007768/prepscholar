@@ -396,3 +396,17 @@
 .admin-subcategory-row .btn-group { flex-shrink:0; display:flex; gap:6px; }
 .admin-subcategory-row button { padding:6px 10px; font-size:12px; }
 @media (max-width:600px) { .admin-subcategory-row { align-items:flex-start; flex-direction:column; } }
+
+
+/* PDF import Save controls: keep visible even before preview is ready. */
+.pdf-import-save-btn {
+  display: inline-block !important;
+  margin-top: 12px;
+  min-height: 42px;
+  white-space: normal;
+}
+.pdf-import-save-btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  filter: grayscale(.2);
+}

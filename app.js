@@ -178,9 +178,13 @@
       const rows = isMcq ? pendingMcqPdfRows : pendingWrittenPdfRows;
       const box = document.getElementById(isMcq ? 'mcqPdfPreview' : 'writtenPdfPreview');
       const save = document.getElementById(isMcq ? 'saveMcqPdfImportBtn' : 'saveWrittenPdfImportBtn');
-      if (!rows.length) { box.innerHTML = ''; save.style.display = 'none'; return; }
+      if (!rows.length) {
+        box.innerHTML = '<p class="import-help">এখনো কোনো Preview তৈরি হয়নি। PDF নির্বাচন করে Read/Preview বাটনে চাপো।</p>';
+        save.disabled = true;
+        return;
+      }
       box.innerHTML = rows.map((r,i) => `<div class="pdf-import-row" data-import-index="${i}"><div class="pdf-import-row-head"><strong>Question ${i+1}</strong><button type="button" class="danger-btn" data-remove-import="${i}" data-import-kind="${kind}">Remove</button></div><label>Question</label><textarea data-import-field="question" data-import-kind="${kind}" data-import-index="${i}">${esc(r.question)}</textarea>${isMcq ? `<div class="form-row">${['A','B','C','D'].map(k=>`<div><label>Option ${k}</label><input data-import-field="opt${k}" data-import-kind="mcq" data-import-index="${i}" value="${esc(r['opt'+k])}"></div>`).join('')}</div><label>Correct Answer</label><select data-import-field="correct" data-import-kind="mcq" data-import-index="${i}">${['A','B','C','D'].map(k=>`<option value="${k}" ${r.correct===k?'selected':''}>${k}</option>`).join('')}</select>` : `<label>Detected Chapter</label><input data-import-field="chapter" data-import-kind="written" data-import-index="${i}" value="${esc(r.chapter || '')}" placeholder="Chapter not detected — enter exact saved chapter name"><label>Answer</label><textarea data-import-field="answer" data-import-kind="written" data-import-index="${i}">${esc(r.answer)}</textarea>`}</div>`).join('');
-      save.style.display = 'inline-block';
+      save.disabled = false;
     }
     function syncPdfImportPreview(kind) {
       const rows = kind === 'mcq' ? pendingMcqPdfRows : pendingWrittenPdfRows;

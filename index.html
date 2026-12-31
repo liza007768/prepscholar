@@ -378,7 +378,7 @@
             <button type="button" class="ghost-btn" id="parseMcqPdfBtn">Read PDF & Preview MCQs</button>
             <div id="mcqPdfImportStatus" class="import-status" aria-live="polite"></div>
             <div id="mcqPdfPreview" class="pdf-import-preview"></div>
-            <button type="button" class="submit-btn" id="saveMcqPdfImportBtn" style="display:none;max-width:240px">Save All Imported MCQs</button>
+            <button type="button" class="submit-btn pdf-import-save-btn" id="saveMcqPdfImportBtn" disabled style="max-width:260px">Save All Imported MCQs</button><p class="import-help">প্রথমে PDF পড়িয়ে Preview তৈরি করো। প্রশ্ন পাওয়া গেলে এই Save বাটনটি সক্রিয় হবে।</p>
           </div>
           <button type="button" class="danger-btn" onclick="window.removeObsoleteMcqChapters()" style="margin:12px 0">Permanently Delete Old MCQ Chapters & Questions</button>
           <div class="admin-sub-box">
@@ -418,7 +418,7 @@
             <p class="import-help">একটি সম্পূর্ণ ১১ Chapter-এর PDF দিলেই হবে। প্রশ্নের আগে Chapter heading থাকতে হবে এবং heading-গুলো Admin-এর saved chapter নামের সঙ্গে মিলতে হবে। Preview-তে Chapter শনাক্ত না হলে ঠিক নামটি লিখে দিতে পারবে। একই প্রশ্ন আগে থাকলে দ্বিতীয়বার সেভ হবে না।</p>
             <div id="writtenPdfImportStatus" class="import-status" aria-live="polite"></div>
             <div id="writtenPdfPreview" class="pdf-import-preview"></div>
-            <button type="button" class="submit-btn" id="saveWrittenPdfImportBtn" style="display:none;max-width:300px">Save All New Written Questions (Skip Duplicates)</button>
+            <button type="button" class="submit-btn pdf-import-save-btn" id="saveWrittenPdfImportBtn" disabled style="max-width:330px">Save All New Written Questions (Skip Duplicates)</button><p class="import-help">প্রথমে সম্পূর্ণ PDF পড়িয়ে Preview তৈরি করো। প্রশ্ন পাওয়া গেলে এই Save বাটনটি সক্রিয় হবে।</p>
             <button type="button" class="danger-btn" onclick="window.removeObsoleteWrittenSubsections()" style="margin-top:12px">Delete Old Written Chapters & Questions</button>
           </div>
           <div class="admin-sub-box">
