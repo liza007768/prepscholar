@@ -295,3 +295,95 @@
 .pdf-import-row-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
 .pdf-import-row label { margin-top:7px; }
 .pdf-import-row textarea { min-height:54px; }
+
+/* ADMIN PANEL SCROLL FIX — keep every admin tab and its lower content reachable */
+.admin-outer {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1000 !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  display: none;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 12px !important;
+  box-sizing: border-box !important;
+}
+.admin-wrapper {
+  overflow: visible !important;
+  height: auto !important;
+  min-height: min-content;
+  flex: 0 0 auto;
+  margin: 0 auto 18px;
+}
+.admin-tabs {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 20 !important;
+  background: #fff !important;
+}
+#adminOuter .dash-panel.active,
+#adminOuter .pdf-import-box,
+#adminOuter .admin-sub-box,
+#adminOuter #adminMaterialsList,
+#adminOuter #adminMcqList,
+#adminOuter #adminWrittenList,
+#adminOuter #adminChapterOrderList {
+  overflow: visible !important;
+  max-height: none !important;
+}
+#adminOuter #adminChapterOrderList + button,
+#adminOuter button[data-action="save-chapter-order"] {
+  position: sticky !important;
+  bottom: 8px !important;
+  z-index: 15 !important;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, .18);
+}
+.pdf-import-box {
+  display: block !important;
+  width: 100%;
+  box-sizing: border-box;
+  scroll-margin-top: 70px;
+}
+.pdf-import-box .form-row {
+  align-items: flex-end;
+}
+.pdf-import-preview {
+  max-width: 100%;
+  overflow-x: auto;
+}
+@media (max-width: 768px) {
+  .admin-outer {
+    padding: 8px !important;
+    justify-content: stretch !important;
+  }
+  .admin-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-bottom: 12px;
+  }
+  #adminOuter > .admin-wrapper > div[style*="padding:18px 20px"] {
+    padding: 12px !important;
+  }
+  .admin-tabs {
+    padding: 8px !important;
+  }
+  .pdf-import-box {
+    padding: 11px !important;
+  }
+  .pdf-import-box .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pdf-import-box .form-group {
+    width: 100%;
+    min-width: 0;
+  }
+}
