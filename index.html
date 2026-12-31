@@ -369,11 +369,12 @@
           </form>
           <div class="pdf-import-box">
             <h4>Or Import MCQs from PDF</h4>
-            <p class="import-help">Upload a chapter PDF. Questions, A/B/C/D options and Correct Answer will be extracted in PDF order. Review and edit before saving.</p>
+            <p class="import-help">PDF বা Word (.docx) ফাইল আপলোড করো, অথবা Public Google Drive link দাও। স্ক্যান করা PDF হলে OCR ছবির লেখা পড়ার চেষ্টা করবে। Preview দেখে তারপর Save করবে।</p>
             <div class="form-row">
               <div class="form-group"><label>Chapter for imported MCQs</label><input id="mcqImportChapter" type="text" placeholder="Enter/select chapter name"></div>
-              <div class="form-group"><label>PDF file</label><input id="mcqPdfFile" type="file" accept="application/pdf,.pdf"></div>
+              <div class="form-group"><label>PDF / Word (.docx) file</label><input id="mcqPdfFile" type="file" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div>
             </div>
+            <div class="form-group"><label>Or paste public Google Drive PDF / Google Docs link</label><input id="mcqDriveLink" type="url" placeholder="https://drive.google.com/file/d/.../view"></div>
             <button type="button" class="ghost-btn" id="parseMcqPdfBtn">Read PDF & Preview MCQs</button>
             <div id="mcqPdfImportStatus" class="import-status" aria-live="polite"></div>
             <div id="mcqPdfPreview" class="pdf-import-preview"></div>
@@ -409,11 +410,12 @@
           </form>
           <div class="pdf-import-box">
             <h4>Or Import Written Questions from PDF</h4>
-            <p class="import-help">Upload a chapter PDF containing numbered questions and “Ans:” answers. Review and edit before saving.</p>
+            <p class="import-help">PDF বা Word (.docx) ফাইল আপলোড করো, অথবা Public Google Drive link দাও। স্ক্যান করা PDF হলে OCR ছবির লেখা পড়ার চেষ্টা করবে। Preview দেখে তারপর Save করবে।</p>
             <div class="form-row">
               <div class="form-group"><label>Chapter for imported written questions</label><input id="writtenImportChapter" type="text" placeholder="Enter/select chapter name"></div>
-              <div class="form-group"><label>PDF file</label><input id="writtenPdfFile" type="file" accept="application/pdf,.pdf"></div>
+              <div class="form-group"><label>PDF / Word (.docx) file</label><input id="writtenPdfFile" type="file" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div>
             </div>
+            <div class="form-group"><label>Or paste public Google Drive PDF / Google Docs link</label><input id="writtenDriveLink" type="url" placeholder="https://drive.google.com/file/d/.../view"></div>
             <button type="button" class="ghost-btn" id="parseWrittenPdfBtn">Read PDF & Preview Written Q&A</button>
             <div id="writtenPdfImportStatus" class="import-status" aria-live="polite"></div>
             <div id="writtenPdfPreview" class="pdf-import-preview"></div>

@@ -15,8 +15,73 @@
       pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
       return pdfjs;
     }
-    async function extractPdfText(file) {
-      if (!file || file.type !== 'application/pdf') throw new Error('Please select a valid PDF file.');
+    let tesseractPromise = null;
+    async function getTesseract() {
+      if (!tesseractPromise) tesseractPromise = import('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js');
+      return tesseractPromise;
+    }
+    let mammothPromise = null;
+    async function getMammoth() {
+      if (!mammothPromise) mammothPromise = import('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/+esm');
+      return mammothPromise;
+    }
+    function driveDownloadUrl(input) {
+      const url = new URL(String(input || '').trim());
+      if (!['drive.google.com', 'docs.google.com'].includes(url.hostname)) throw new Error('Please paste a Google Drive or Google Docs sharing link.');
+      let id = url.searchParams.get('id');
+      const match = url.pathname.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (!id && match) id = match[1];
+      if (!id) throw new Error('Could not find a file ID in that Google Drive link.');
+      if (url.hostname === 'docs.google.com' && url.pathname.includes('/document/')) return `https://docs.google.com/document/d/${id}/export?format=docx`;
+      return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`;
+    }
+    async function fileFromDriveLink(link) {
+      let response;
+      try { response = await fetch(driveDownloadUrl(link), { mode: 'cors', credentials: 'omit' }); }
+      catch (_) { throw new Error('Google Drive linkটি ব্রাউজার থেকে পড়া যাচ্ছে না (CORS/permission বাধা)। ফাইলটি Anyone with the link → Viewer করে Download করে এখানে Choose File দিয়ে আপলোড করো।'); }
+      if (!response.ok) throw new Error(`Google Drive download failed (${response.status}). Check that sharing is set to Anyone with the link → Viewer.`);
+      const blob = await response.blob();
+      const type = (response.headers.get('content-type') || blob.type || '').toLowerCase();
+      if (type.includes('text/html')) throw new Error('Drive একটি preview/permission page দিয়েছে, আসল ফাইল নয়। ফাইলটি public Viewer করে Download করে Choose File দিয়ে আপলোড করো।');
+      const head = new Uint8Array(await blob.slice(0, 8).arrayBuffer());
+      const headText = String.fromCharCode(...head);
+      const isPdf = type.includes('pdf') || headText.startsWith('%PDF-');
+      const isZip = head[0] === 0x50 && head[1] === 0x4b;
+      const isDocx = type.includes('wordprocessingml') || (isZip && !isPdf);
+      if (!isPdf && !isDocx) throw new Error('এই Drive link থেকে PDF বা DOCX ফাইল শনাক্ত করা যায়নি। PDF/DOCX ফাইলটি Download করে Choose File দিয়ে আপলোড করো।');
+      return new File([blob], isPdf ? 'drive-import.pdf' : 'drive-import.docx', { type: isPdf ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    }
+    async function extractImportFileText(file, status) {
+      const name = (file.name || '').toLowerCase();
+      if (file.type === 'application/pdf' || name.endsWith('.pdf')) return extractPdfText(file, status);
+      if (name.endsWith('.docx') || file.type.includes('wordprocessingml')) {
+        if (status) status.textContent = 'Reading Word document…';
+        const mammothModule = await getMammoth();
+        const mammoth = mammothModule.default || mammothModule;
+        const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+        return result.value || '';
+      }
+      throw new Error('শুধু PDF অথবা Word .docx ফাইল ব্যবহার করো। পুরোনো .doc ফাইল আগে .docx বা PDF হিসেবে Save করো।');
+    }
+    async function ocrPdfPage(page, status, pageNo, totalPages) {
+      const Tesseract = await getTesseract();
+      const viewport = page.getViewport({ scale: 2.4 });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      if (status) status.textContent = `Scanned PDF detected. OCR reading page ${pageNo}/${totalPages}…`;
+      const worker = await Tesseract.createWorker('eng', 1, {
+        workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
+        corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js',
+        langPath: 'https://tessdata.projectnaptha.com/4.0.0',
+        logger: m => { if (status && m.status === 'recognizing text') status.textContent = `OCR page ${pageNo}/${totalPages}: ${Math.round((m.progress || 0) * 100)}%`; }
+      });
+      try { const result = await worker.recognize(canvas); return result.data.text || ''; }
+      finally { await worker.terminate(); canvas.width = 1; canvas.height = 1; }
+    }
+    async function extractPdfText(file, status) {
+      if (!file || (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf'))) throw new Error('Please select a valid PDF file.');
       const pdfjs = await getPdfJs();
       const bytes = new Uint8Array(await file.arrayBuffer());
       const pdf = await pdfjs.getDocument({ data: bytes }).promise;
@@ -32,7 +97,10 @@
           line += (line ? ' ' : '') + item.str; currentY = y;
         }
         if (line.trim()) rows.push(line.trim());
-        pages.push(rows.join('\n'));
+        let pageText = rows.join('\n');
+        // CamScanner/photo PDFs usually contain no selectable text. OCR those pages automatically.
+        if (pageText.replace(/\s/g, '').length < 100 || !/(?:^|\n)\s*(?:q(?:uestion)?\s*)?\d{1,3}[.)\-:]/im.test(pageText)) pageText = await ocrPdfPage(page, status, pageNo, pdf.numPages);
+        pages.push(pageText);
       }
       return pages.join('\n');
     }
@@ -43,21 +111,18 @@
       const flush = () => { if (current && current.question && current.optA && current.optB && current.optC && current.optD && current.correct) rows.push(current); current = null; };
       for (const line of lines) {
         if (/^chapter\s+\d+\s*:/i.test(line) || /^mcq question bank$/i.test(line) || /^correct answer key/i.test(line)) continue;
-        const q = line.match(/^\d{1,4}[.)]\s+(.+)$/);
+        const q = line.match(/^(?:q(?:uestion)?\s*)?\d{1,4}[.)\-:]\s+(.+)$/i);
         if (q) { flush(); current = { question: q[1], optA:'', optB:'', optC:'', optD:'', correct:'' }; continue; }
         if (!current) continue;
-        const opt = line.match(/^([A-D])[.)]\s*(.+)$/i);
-        if (opt) { current['opt' + opt[1].toUpperCase()] = (current['opt' + opt[1].toUpperCase()] + ' ' + opt[2]).trim(); continue; }
-        const ans = line.match(/^(?:correct\s*answer|answer)\s*:\s*([A-D])(?:\s*[.)-]?\s*(.*))?$/i);
-        if (ans) { current.correct = ans[1].toUpperCase(); if (ans[2]) current.answerText = ans[2].trim(); continue; }
-        if (/^[A-D][.)]\s*/i.test(line)) continue;
+        const opt = line.match(/^\s*([A-D])[.)\]:\-]\s*(.+)$/i);
+        if (opt) { const k=opt[1].toUpperCase(); current['opt'+k] = (current['opt'+k] + ' ' + opt[2]).trim(); continue; }
+        const ans = line.match(/^(?:correct\s*answer|ans(?:wer)?)\s*[:.\-]?\s*([A-D])\b/i);
+        if (ans) { current.correct = ans[1].toUpperCase(); continue; }
         if (current.correct) continue;
-        // Continuation lines in wrapped questions/options are appended conservatively.
         if (!current.optA) current.question += ' ' + line;
         else { const last = ['D','C','B','A'].find(k => current['opt'+k]); if (last) current['opt'+last] += ' ' + line; }
       }
-      flush();
-      return rows;
+      flush(); return rows;
     }
     function parseWrittenPdfText(raw) {
       const lines = String(raw || '').replace(/\r/g, '').split('\n').map(cleanPdfLine).filter(Boolean);
@@ -65,10 +130,10 @@
       const flush = () => { if (current && current.question && current.answer) rows.push(current); current = null; inAnswer = false; };
       for (const line of lines) {
         if (/^chapter\s+\d+\s*:/i.test(line) || /^written question bank$/i.test(line) || /^total\s+\d+/i.test(line)) continue;
-        const q = line.match(/^\d{1,4}[.)]\s+(.+)$/);
+        const q = line.match(/^(?:q(?:uestion)?\s*)?\d{1,4}[.)\-:]\s+(.+)$/i);
         if (q) { flush(); current = { question: q[1], answer: '' }; inAnswer = false; continue; }
         if (!current) continue;
-        const ans = line.match(/^(?:ans(?:wer)?\s*:)\s*(.*)$/i);
+        const ans = line.match(/^(?:ans(?:wer)?|a\s*n\s*s)\s*[:.\-]?\s*(.*)$/i);
         if (ans) { current.answer = ans[1] || ''; inAnswer = true; continue; }
         if (inAnswer) current.answer += (current.answer ? ' ' : '') + line;
         else current.question += ' ' + line;
@@ -1133,7 +1198,9 @@ let pendingExamPreview = null;
                 <button type="button" class="danger-btn" onclick="window.deleteSection('${esc(s.id)}')">Delete Section</button>
               </div>
             </div>
-
+            <div class="admin-subcategories">
+              ${subs.length ? subs.map((sub, i) => `<div class="admin-subcategory-row"><span>${esc(sub)}</span><div class="btn-group"><button type="button" class="ghost-btn" onclick="window.editSubInSection('${esc(s.id)}', ${i})">Edit</button><button type="button" class="danger-btn" onclick="window.removeSubFromSection('${esc(s.id)}', ${i})">Delete</button></div></div>`).join('') : '<small>No sub-sections added.</small>'}
+            </div>
           </div>
         `;
       }).join('');
@@ -1398,16 +1465,18 @@ let pendingExamPreview = null;
 
     async function handlePdfImport(kind) {
       const isMcq = kind === 'mcq';
-      const file = document.getElementById(isMcq ? 'mcqPdfFile' : 'writtenPdfFile').files[0];
+      let file = document.getElementById(isMcq ? 'mcqPdfFile' : 'writtenPdfFile').files[0];
+      const driveLink = document.getElementById(isMcq ? 'mcqDriveLink' : 'writtenDriveLink').value.trim();
       const chapter = document.getElementById(isMcq ? 'mcqImportChapter' : 'writtenImportChapter').value.trim();
       const status = document.getElementById(isMcq ? 'mcqPdfImportStatus' : 'writtenPdfImportStatus');
       try {
         if (!chapter) throw new Error('Enter the chapter name before importing.');
-        if (!file) throw new Error('Choose a PDF file first.');
-        status.textContent = 'Reading PDF… please wait.'; status.className = 'import-status';
-        const textContent = await extractPdfText(file);
+        if (!file && !driveLink) throw new Error('Choose a PDF/Word file or paste a public Google Drive link.');
+        status.textContent = 'Reading file… please wait.'; status.className = 'import-status';
+        if (!file && driveLink) file = await fileFromDriveLink(driveLink);
+        const textContent = await extractImportFileText(file, status);
         const rows = isMcq ? parseMcqPdfText(textContent) : parseWrittenPdfText(textContent);
-        if (!rows.length) throw new Error('No complete questions were detected. Check that the PDF contains selectable text and follows the expected question format.');
+        if (!rows.length) throw new Error('No complete questions were detected. OCR was attempted for scanned PDFs. Check the document format: numbered questions; Written answers should start with Ans:/Answer:, and MCQs need A-D options plus a correct answer.');
         if (isMcq) pendingMcqPdfRows = rows; else pendingWrittenPdfRows = rows;
         renderPdfImportPreview(kind);
         status.textContent = `${rows.length} question(s) detected in PDF order. Review the fields below, remove any incorrect rows, then save.`; status.className = 'import-status success';
@@ -1432,7 +1501,7 @@ let pendingExamPreview = null;
         const snap=await getDocs(query(collection(db,'questions'),where('course','==',course),where('chapter','==',chapter)));
         let orderBase= snap.size;
         for(let i=0;i<rows.length;i++) await addDoc(collection(db,'questions'),{course,chapter,target:document.getElementById('qTarget').value.trim()||'Both (Practice Exam & MCQ Bank)',question:rows[i].question,optA:rows[i].optA,optB:rows[i].optB,optC:rows[i].optC,optD:rows[i].optD,correct:rows[i].correct,createdAt:Date.now()+i,chapterOrder:orderBase+i+1,importSource:'pdf'});
-        pendingMcqPdfRows=[]; renderPdfImportPreview('mcq'); document.getElementById('mcqPdfFile').value=''; document.getElementById('mcqPdfImportStatus').textContent=`Saved ${rows.length} MCQ(s).`;
+        pendingMcqPdfRows=[]; renderPdfImportPreview('mcq'); document.getElementById('mcqPdfFile').value=''; document.getElementById('mcqDriveLink').value=''; document.getElementById('mcqPdfImportStatus').textContent=`Saved ${rows.length} MCQ(s).`;
         showStatus(`Successfully imported ${rows.length} MCQs. They are now available in the MCQ Bank and Practice Exam according to the selected target.`,false,'adminStatusMsg');
         await window.renderAdminMcqList(); if(currentStudentProfile?.tradeCourse===course) await window.loadCourseContent(course);
       } catch(err) { showStatus('Import failed: '+(err.message||err),true,'adminStatusMsg'); }
@@ -1449,7 +1518,7 @@ let pendingExamPreview = null;
         const snap=await getDocs(query(collection(db,'written_questions'),where('course','==',course),where('chapter','==',chapter)));
         let orderBase=snap.size;
         for(let i=0;i<rows.length;i++) await addDoc(collection(db,'written_questions'),{course,chapter,section:document.getElementById('wSection').value.trim()||'Written Question Bank',question:rows[i].question,answer:rows[i].answer,createdAt:Date.now()+i,chapterOrder:orderBase+i+1,importSource:'pdf'});
-        pendingWrittenPdfRows=[]; renderPdfImportPreview('written'); document.getElementById('writtenPdfFile').value=''; document.getElementById('writtenPdfImportStatus').textContent=`Saved ${rows.length} written question(s).`;
+        pendingWrittenPdfRows=[]; renderPdfImportPreview('written'); document.getElementById('writtenPdfFile').value=''; document.getElementById('writtenDriveLink').value=''; document.getElementById('writtenPdfImportStatus').textContent=`Saved ${rows.length} written question(s).`;
         showStatus(`Successfully imported ${rows.length} written questions. They are now available in the Written Bank and Practice Exam.`,false,'adminStatusMsg');
         await window.renderAdminWrittenList(); if(currentStudentProfile?.tradeCourse===course) await window.loadCourseContent(course);
       } catch(err) { showStatus('Import failed: '+(err.message||err),true,'adminStatusMsg'); }
