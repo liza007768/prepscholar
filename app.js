@@ -253,14 +253,16 @@
 
   if (isBank && !activeBankChapterOpen) {
     const sourceItems = isMcqBank ? allCourseQuestions : allCourseWritten;
-    const chaptersFromItems = [...new Set(sourceItems.map(item => (item.chapter || "General Chapter").trim()))];
-    const chapterList = [...new Set(chaptersFromItems)].sort((a, b) => {
-      const ai = orderedChapters.indexOf(a), bi = orderedChapters.indexOf(b);
-      if (ai < 0 && bi < 0) return a.localeCompare(b);
-      if (ai < 0) return 1;
-      if (bi < 0) return -1;
-      return ai - bi;
-    });
+    const bankType = isMcqBank ? 'mcq' : 'written';
+    const practiceType = isMcqBank ? 'practice-mcq' : 'practice-written';
+    const chaptersFromItems = sourceItems.map(item => String(item.chapter || '').trim()).filter(Boolean);
+    const catalogNames = (window._chapterCatalog || [])
+      .filter(item => item.type === bankType || item.type === practiceType)
+      .map(item => String(item.name || '').trim()).filter(Boolean);
+    const sectionNames = getSubsForSection(currentStudentProfile?.tradeCourse || document.getElementById('previewCourseSelect')?.value || '', isMcqBank ? 'MCQ Question Bank' : 'Written Question Bank');
+    const order = (window._chapterOrders || {})[bankType] || (window._chapterOrders || {})[practiceType] || [];
+    const allNames = [...new Set([...sectionNames, ...catalogNames, ...chaptersFromItems])];
+    const chapterList = [...order.filter(name => allNames.includes(name)), ...allNames.filter(name => !order.includes(name))];
 
     bar.style.display = 'block';
     bar.className = 'chapter-list-vertical';
@@ -399,8 +401,16 @@ window.renderPracticeExamArea = () => {
   const mcqPool = (allCourseQuestions || []).filter(q => (q.target || 'Both (Practice Exam & MCQ Bank)') !== 'MCQ Question Bank Only');
   const writtenPool = allCourseWritten || [];
   const getChapters = (items, type) => {
-    const names = [...new Set(items.map(x => String(x.chapter || 'Uncategorized').trim()).filter(x => x && !/^uncategorized$/i.test(x)))];
-    const order = (window._chapterOrders || {})[type] || (type === 'mcq' ? orderedChapters : []);
+    const bankType = type === 'practice-mcq' ? 'mcq' : 'written';
+    const namesFromData = items.map(x => String(x.chapter || '').trim()).filter(x => x && !/^uncategorized$/i.test(x));
+    const catalogNames = (window._chapterCatalog || [])
+      .filter(x => x.type === type || x.type === bankType)
+      .map(x => String(x.name || '').trim()).filter(Boolean);
+    const course = currentStudentProfile?.tradeCourse || document.getElementById('previewCourseSelect')?.value || '';
+    const sectionNames = getSubsForSection(course, type === 'practice-mcq' ? 'MCQ Question Bank' : 'Written Question Bank');
+    const names = [...new Set([...sectionNames, ...catalogNames, ...namesFromData])];
+    const orders = window._chapterOrders || {};
+    const order = orders[type] || orders[bankType] || (type === 'practice-mcq' ? orderedChapters : []);
     return [...order.filter(x => names.includes(x)), ...names.filter(x => !order.includes(x))];
   };
   const mcqChapters = getChapters(mcqPool, 'practice-mcq');
@@ -570,11 +580,20 @@ window.renderPracticeExamArea = () => {
       const existing = await getDoc(ref);
       const orders = existing.exists() && existing.data().orders ? existing.data().orders : {};
       orders[type] = order;
+      // Bank chapter order and its matching Practice Exam order always stay in sync.
+      if (type === 'mcq' || type === 'practice-mcq') {
+        orders.mcq = [...order];
+        orders['practice-mcq'] = [...order];
+      } else if (type === 'written' || type === 'practice-written') {
+        orders.written = [...order];
+        orders['practice-written'] = [...order];
+      }
       await setDoc(ref, { course, orders }, { merge: true });
       window._chapterOrders = orders;
       if (type === 'mcq' || type === 'practice-mcq') orderedChapters = order;
       showStatus('Chapter order saved!', false, 'adminStatusMsg');
       window.renderPracticeExamArea();
+      renderMaterialSections();
     };
     window.renameManagedChapter = async (oldName) => {
       const newName = prompt('New chapter name:', oldName);
@@ -589,7 +608,8 @@ window.renderPracticeExamArea = () => {
       snap.forEach(d => { const data = d.data(); if (String(data[field] || '').trim() === oldName) batchUpdates.push(setDoc(doc(db, coll, d.id), { [field]: name }, { merge: true })); });
       await Promise.all(batchUpdates);
       const catSnap = await getDocs(query(collection(db, 'chapter_catalog'), where('course', '==', course)));
-      const matches = []; catSnap.forEach(d => { const x=d.data(); if (x.type===type && x.name===oldName) matches.push(d.id); });
+      const pairedType = type === 'mcq' ? 'practice-mcq' : type === 'practice-mcq' ? 'mcq' : type === 'written' ? 'practice-written' : type === 'practice-written' ? 'written' : null;
+      const matches = []; catSnap.forEach(d => { const x=d.data(); if ((x.type===type || (pairedType && x.type===pairedType)) && x.name===oldName) matches.push(d.id); });
       await Promise.all(matches.map(id => setDoc(doc(db, 'chapter_catalog', id), { name }, { merge: true })));
       const orderRef = doc(db, 'chapter_orders', course.replace(/[^a-zA-Z0-9]/g, '_'));
       const od = await getDoc(orderRef); const orders = od.exists() && od.data().orders ? od.data().orders : {};
@@ -609,7 +629,8 @@ window.renderPracticeExamArea = () => {
       snap.forEach(d => { if (String(d.data()[cfg.field] || '').trim() === name) updates.push(setDoc(doc(db, cfg.collection, d.id), { [cfg.field]: 'Uncategorized' }, { merge: true })); });
       await Promise.all(updates);
       const catSnap = await getDocs(query(collection(db, 'chapter_catalog'), where('course', '==', course)));
-      const ids=[]; catSnap.forEach(d=>{const x=d.data(); if(x.type===type && x.name===name) ids.push(d.id);});
+      const pairedType = type === 'mcq' ? 'practice-mcq' : type === 'practice-mcq' ? 'mcq' : type === 'written' ? 'practice-written' : type === 'practice-written' ? 'written' : null;
+      const ids=[]; catSnap.forEach(d=>{const x=d.data(); if((x.type===type || (pairedType && x.type===pairedType)) && x.name===name) ids.push(d.id);});
       await Promise.all(ids.map(id=>deleteDoc(doc(db,'chapter_catalog',id))));
       const orderRef=doc(db,'chapter_orders',course.replace(/[^a-zA-Z0-9]/g,'_')); const od=await getDoc(orderRef); const orders=od.exists()&&od.data().orders?od.data().orders:{};
       for(const k of Object.keys(orders)) orders[k]=(orders[k]||[]).filter(x=>x!==name);
@@ -626,11 +647,16 @@ window.renderPracticeExamArea = () => {
       const { type } = chapterTypeConfig();
       const exists = chapterItemsForType(type).some(x => x.toLowerCase() === name.toLowerCase());
       if (exists) return alert('This chapter already exists.');
+      const pairedType = type === 'mcq' ? 'practice-mcq' : type === 'practice-mcq' ? 'mcq' : type === 'written' ? 'practice-written' : type === 'practice-written' ? 'written' : null;
       await addDoc(collection(db, 'chapter_catalog'), { course, type, name, createdAt: Date.now() });
+      if (pairedType) {
+        const pairedExists = (window._chapterCatalog || []).some(x => x.type === pairedType && String(x.name || '').trim().toLowerCase() === name.toLowerCase());
+        if (!pairedExists) await addDoc(collection(db, 'chapter_catalog'), { course, type: pairedType, name, createdAt: Date.now() });
+      }
       document.getElementById('chapterManagerName').value = '';
       const snap = await getDocs(query(collection(db, 'chapter_catalog'), where('course', '==', course)));
       window._chapterCatalog=[]; snap.forEach(d=>window._chapterCatalog.push({id:d.id,...d.data()}));
-      window.renderAdminChapterOrder(); showStatus('Chapter added!', false, 'adminStatusMsg');
+      window.renderAdminChapterOrder(); window.refreshAdminDropdowns(); window.renderPracticeExamArea(); renderMaterialSections(); showStatus('Chapter added!', false, 'adminStatusMsg');
     });
 
     function launchExamUI(title, qs, mins, mode, mixedIds = []) {
