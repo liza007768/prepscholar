@@ -411,15 +411,14 @@
           <div class="pdf-import-box">
             <h4>Or Import Written Questions from PDF</h4>
             <p class="import-help">PDF বা Word (.docx) ফাইল আপলোড করো, অথবা Public Google Drive link দাও। স্ক্যান করা PDF হলে OCR ছবির লেখা পড়ার চেষ্টা করবে। Preview দেখে তারপর Save করবে।</p>
-            <div class="form-row">
-              <div class="form-group"><label>Chapter for imported written questions</label><input id="writtenImportChapter" type="text" placeholder="Enter/select chapter name"></div>
-              <div class="form-group"><label>PDF / Word (.docx) file</label><input id="writtenPdfFile" type="file" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div>
-            </div>
+            <div class="form-group"><label>Complete Written Question Bank PDF / Word (.docx)</label><input id="writtenPdfFile" type="file" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div>
             <div class="form-group"><label>Or paste public Google Drive PDF / Google Docs link</label><input id="writtenDriveLink" type="url" placeholder="https://drive.google.com/file/d/.../view"></div>
-            <button type="button" class="ghost-btn" id="parseWrittenPdfBtn">Read PDF & Preview Written Q&A</button>
+            <button type="button" class="ghost-btn" id="parseWrittenPdfBtn">Read Complete PDF & Auto-detect Chapters</button>
+            <p class="import-help">একটি সম্পূর্ণ ১১ Chapter-এর PDF দিলেই হবে। প্রশ্নের আগে Chapter heading থাকতে হবে এবং heading-গুলো Admin-এর saved chapter নামের সঙ্গে মিলতে হবে। Preview-তে Chapter শনাক্ত না হলে ঠিক নামটি লিখে দিতে পারবে। একই প্রশ্ন আগে থাকলে দ্বিতীয়বার সেভ হবে না।</p>
             <div id="writtenPdfImportStatus" class="import-status" aria-live="polite"></div>
             <div id="writtenPdfPreview" class="pdf-import-preview"></div>
-            <button type="button" class="submit-btn" id="saveWrittenPdfImportBtn" style="display:none;max-width:260px">Save All Imported Written Q&A</button>
+            <button type="button" class="submit-btn" id="saveWrittenPdfImportBtn" style="display:none;max-width:300px">Save All New Written Questions (Skip Duplicates)</button>
+            <button type="button" class="danger-btn" onclick="window.removeObsoleteWrittenSubsections()" style="margin-top:12px">Remove 3 Old Sub-sections</button>
           </div>
           <div class="admin-sub-box">
             <h4>Last Added & All Written Q&A (Edit / Delete)</h4>

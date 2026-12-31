@@ -3,7 +3,7 @@
     const base = "https://" + host + "/firebasejs/10.8.0/";
     const { initializeApp } = await import(base + "firebase-app.js");
     const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail } = await import(base + "firebase-auth.js");
-    const { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, addDoc, getDocs, query, where } = await import(base + "firebase-firestore.js");
+    const { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, addDoc, getDocs, query, where, writeBatch } = await import(base + "firebase-firestore.js");
 
     // PDF.js is loaded only when an administrator starts a PDF import.
     let pdfJsPromise = null;
@@ -124,14 +124,36 @@
       }
       flush(); return rows;
     }
-    function parseWrittenPdfText(raw) {
+    function normalizeChapterLabel(value) {
+      return String(value || '').toLowerCase()
+        .replace(/^\s*(?:chapter\s*)?\d{1,3}\s*[.)\-:]\s*/, '')
+        .replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+    function detectChapterHeading(line, chapterNames) {
+      const raw = cleanPdfLine(line);
+      const candidates = [raw, raw.replace(/^chapter\s*\d*\s*[:.)\-]?\s*/i, '')];
+      const normalized = candidates.map(normalizeChapterLabel).filter(Boolean);
+      for (const name of chapterNames) {
+        const key = normalizeChapterLabel(name);
+        if (key && normalized.some(x => x === key || (x.length > 12 && (x.includes(key) || key.includes(x))))) return name;
+      }
+      return '';
+    }
+    function parseWrittenPdfText(raw, chapterNames = []) {
       const lines = String(raw || '').replace(/\r/g, '').split('\n').map(cleanPdfLine).filter(Boolean);
-      const rows = []; let current = null; let inAnswer = false;
+      const rows = []; let current = null; let inAnswer = false; let activeChapter = '';
       const flush = () => { if (current && current.question && current.answer) rows.push(current); current = null; inAnswer = false; };
       for (const line of lines) {
-        if (/^chapter\s+\d+\s*:/i.test(line) || /^written question bank$/i.test(line) || /^total\s+\d+/i.test(line)) continue;
+        const chapter = detectChapterHeading(line, chapterNames);
+        if (chapter) { flush(); activeChapter = chapter; continue; }
+        const chapterOnly = line.match(/^chapter\s*(\d{1,3})\s*[:.)-]?\s*$/i);
+        if (chapterOnly) { flush(); continue; }
+        if (/^written question bank$/i.test(line) || /^total\s+\d+/i.test(line) || /^page\s+\d+(?:\s+of\s+\d+)?$/i.test(line) || /^\d{1,3}$/.test(line)) continue;
         const q = line.match(/^(?:q(?:uestion)?\s*)?\d{1,4}[.)\-:]\s+(.+)$/i);
-        if (q) { flush(); current = { question: q[1], answer: '' }; inAnswer = false; continue; }
+        if (q) {
+          // A numbered line matching a saved chapter label is a heading, not a question.
+          flush(); current = { question: q[1], answer: '', chapter: activeChapter }; inAnswer = false; continue;
+        }
         if (!current) continue;
         const ans = line.match(/^(?:ans(?:wer)?|a\s*n\s*s)\s*[:.\-]?\s*(.*)$/i);
         if (ans) { current.answer = ans[1] || ''; inAnswer = true; continue; }
@@ -140,13 +162,24 @@
       }
       flush(); return rows;
     }
+    async function getWrittenImportChapterNames(course) {
+      const names = [];
+      const catSnap = await getDocs(query(collection(db, 'chapter_catalog'), where('course', '==', course)));
+      catSnap.forEach(d => { const x=d.data(); if (!x.type || ['written','practice-written'].includes(x.type)) if (x.name) names.push(String(x.name).trim()); });
+      const secSnap = await getDocs(query(collection(db, 'study_sections'), where('course', '==', course)));
+      secSnap.forEach(d => {
+        const x=d.data();
+        if (/written/i.test(String(x.targetArea || '') + ' ' + String(x.name || ''))) (Array.isArray(x.subCategories) ? x.subCategories : []).forEach(n => names.push(String(n).trim()));
+      });
+      return [...new Set(names.filter(Boolean))].sort((a,b)=>b.length-a.length);
+    }
     function renderPdfImportPreview(kind) {
       const isMcq = kind === 'mcq';
       const rows = isMcq ? pendingMcqPdfRows : pendingWrittenPdfRows;
       const box = document.getElementById(isMcq ? 'mcqPdfPreview' : 'writtenPdfPreview');
       const save = document.getElementById(isMcq ? 'saveMcqPdfImportBtn' : 'saveWrittenPdfImportBtn');
       if (!rows.length) { box.innerHTML = ''; save.style.display = 'none'; return; }
-      box.innerHTML = rows.map((r,i) => `<div class="pdf-import-row" data-import-index="${i}"><div class="pdf-import-row-head"><strong>Question ${i+1}</strong><button type="button" class="danger-btn" data-remove-import="${i}" data-import-kind="${kind}">Remove</button></div><label>Question</label><textarea data-import-field="question" data-import-kind="${kind}" data-import-index="${i}">${esc(r.question)}</textarea>${isMcq ? `<div class="form-row">${['A','B','C','D'].map(k=>`<div><label>Option ${k}</label><input data-import-field="opt${k}" data-import-kind="mcq" data-import-index="${i}" value="${esc(r['opt'+k])}"></div>`).join('')}</div><label>Correct Answer</label><select data-import-field="correct" data-import-kind="mcq" data-import-index="${i}">${['A','B','C','D'].map(k=>`<option value="${k}" ${r.correct===k?'selected':''}>${k}</option>`).join('')}</select>` : `<label>Answer</label><textarea data-import-field="answer" data-import-kind="written" data-import-index="${i}">${esc(r.answer)}</textarea>`}</div>`).join('');
+      box.innerHTML = rows.map((r,i) => `<div class="pdf-import-row" data-import-index="${i}"><div class="pdf-import-row-head"><strong>Question ${i+1}</strong><button type="button" class="danger-btn" data-remove-import="${i}" data-import-kind="${kind}">Remove</button></div><label>Question</label><textarea data-import-field="question" data-import-kind="${kind}" data-import-index="${i}">${esc(r.question)}</textarea>${isMcq ? `<div class="form-row">${['A','B','C','D'].map(k=>`<div><label>Option ${k}</label><input data-import-field="opt${k}" data-import-kind="mcq" data-import-index="${i}" value="${esc(r['opt'+k])}"></div>`).join('')}</div><label>Correct Answer</label><select data-import-field="correct" data-import-kind="mcq" data-import-index="${i}">${['A','B','C','D'].map(k=>`<option value="${k}" ${r.correct===k?'selected':''}>${k}</option>`).join('')}</select>` : `<label>Detected Chapter</label><input data-import-field="chapter" data-import-kind="written" data-import-index="${i}" value="${esc(r.chapter || '')}" placeholder="Chapter not detected — enter exact saved chapter name"><label>Answer</label><textarea data-import-field="answer" data-import-kind="written" data-import-index="${i}">${esc(r.answer)}</textarea>`}</div>`).join('');
       save.style.display = 'inline-block';
     }
     function syncPdfImportPreview(kind) {
@@ -1467,16 +1500,18 @@ let pendingExamPreview = null;
       const isMcq = kind === 'mcq';
       let file = document.getElementById(isMcq ? 'mcqPdfFile' : 'writtenPdfFile').files[0];
       const driveLink = document.getElementById(isMcq ? 'mcqDriveLink' : 'writtenDriveLink').value.trim();
-      const chapter = document.getElementById(isMcq ? 'mcqImportChapter' : 'writtenImportChapter').value.trim();
+      const chapter = isMcq ? document.getElementById('mcqImportChapter').value.trim() : '';
       const status = document.getElementById(isMcq ? 'mcqPdfImportStatus' : 'writtenPdfImportStatus');
       try {
-        if (!chapter) throw new Error('Enter the chapter name before importing.');
+        if (isMcq && !chapter) throw new Error('Enter the chapter name before importing MCQs.');
         if (!file && !driveLink) throw new Error('Choose a PDF/Word file or paste a public Google Drive link.');
         status.textContent = 'Reading file… please wait.'; status.className = 'import-status';
         if (!file && driveLink) file = await fileFromDriveLink(driveLink);
         const textContent = await extractImportFileText(file, status);
-        const rows = isMcq ? parseMcqPdfText(textContent) : parseWrittenPdfText(textContent);
-        if (!rows.length) throw new Error('No complete questions were detected. OCR was attempted for scanned PDFs. Check the document format: numbered questions; Written answers should start with Ans:/Answer:, and MCQs need A-D options plus a correct answer.');
+        const writtenChapterNames = isMcq ? [] : await getWrittenImportChapterNames(document.getElementById('wCourse').value.trim());
+        const rows = isMcq ? parseMcqPdfText(textContent) : parseWrittenPdfText(textContent, writtenChapterNames);
+        if (!rows.length) throw new Error('কোনো সম্পূর্ণ প্রশ্ন শনাক্ত হয়নি। Written PDF-এ প্রতিটি প্রশ্ন নম্বর দিয়ে শুরু এবং উত্তরের আগে Ans: বা Answer: থাকতে হবে। Chapter heading-গুলো Admin-এর Written chapter নামের সঙ্গে মিলতে হবে।');
+        if (!isMcq) { const mapped = rows.filter(r=>r.chapter).length; status.textContent = `${rows.length}টি প্রশ্ন পাওয়া গেছে; ${mapped}টি Chapter স্বয়ংক্রিয়ভাবে শনাক্ত হয়েছে।`; }
         if (isMcq) pendingMcqPdfRows = rows; else pendingWrittenPdfRows = rows;
         renderPdfImportPreview(kind);
         status.textContent = `${rows.length} question(s) detected in PDF order. Review the fields below, remove any incorrect rows, then save.`; status.className = 'import-status success';
@@ -1508,22 +1543,79 @@ let pendingExamPreview = null;
       finally { btn.disabled=false; btn.textContent='Save All Imported MCQs'; }
     });
     document.getElementById('saveWrittenPdfImportBtn')?.addEventListener('click', async () => {
-      const btn=document.getElementById('saveWrittenPdfImportBtn'); const course=document.getElementById('wCourse').value.trim(); const chapter=document.getElementById('writtenImportChapter').value.trim();
+      const btn=document.getElementById('saveWrittenPdfImportBtn');
+      const course=document.getElementById('wCourse').value.trim();
       syncPdfImportPreview('written');
-      if(!course || !chapter) return showStatus('Select a course and enter a chapter name first.', true, 'adminStatusMsg');
-      const rows=pendingWrittenPdfRows.filter(r=>r.question&&r.answer);
-      if(!rows.length) return showStatus('No complete written questions are ready to save.', true, 'adminStatusMsg');
-      btn.disabled=true; btn.textContent='Saving…';
+      if(!course) return showStatus('আগে Course নির্বাচন করো।', true, 'adminStatusMsg');
+      const rows=pendingWrittenPdfRows.filter(r=>r.question&&r.answer&&r.chapter);
+      const unmapped=pendingWrittenPdfRows.filter(r=>r.question&&r.answer&&!r.chapter).length;
+      if(unmapped) return showStatus(`${unmapped}টি প্রশ্নের Chapter শনাক্ত হয়নি। Preview-তে প্রতিটির Detected Chapter ঘরে সঠিক saved chapter name লিখে দাও।`,true,'adminStatusMsg');
+      if(!rows.length) return showStatus('Save করার মতো Written Question পাওয়া যায়নি।', true, 'adminStatusMsg');
+      btn.disabled=true; btn.textContent='Checking duplicates…';
       try {
-        const snap=await getDocs(query(collection(db,'written_questions'),where('course','==',course),where('chapter','==',chapter)));
-        let orderBase=snap.size;
-        for(let i=0;i<rows.length;i++) await addDoc(collection(db,'written_questions'),{course,chapter,section:document.getElementById('wSection').value.trim()||'Written Question Bank',question:rows[i].question,answer:rows[i].answer,createdAt:Date.now()+i,chapterOrder:orderBase+i+1,importSource:'pdf'});
-        pendingWrittenPdfRows=[]; renderPdfImportPreview('written'); document.getElementById('writtenPdfFile').value=''; document.getElementById('writtenDriveLink').value=''; document.getElementById('writtenPdfImportStatus').textContent=`Saved ${rows.length} written question(s).`;
-        showStatus(`Successfully imported ${rows.length} written questions. They are now available in the Written Bank and Practice Exam.`,false,'adminStatusMsg');
+        const snap=await getDocs(query(collection(db,'written_questions'),where('course','==',course)));
+        const existing=new Set();
+        snap.forEach(d=>{const x=d.data(); const key=normalizeQuestionForDedup(x.question); if(key) existing.add(key);});
+        const seenImport=new Set();
+        const unique=rows.filter(r=>{const key=normalizeQuestionForDedup(r.question); if(!key||existing.has(key)||seenImport.has(key)) return false; seenImport.add(key); return true;});
+        const duplicateCount=rows.length-unique.length;
+        if(!unique.length) { pendingWrittenPdfRows=[]; renderPdfImportPreview('written'); return showStatus(`নতুন প্রশ্ন নেই। ${duplicateCount}টি প্রশ্ন আগে থেকেই ছিল বা একই PDF-এ ডুপ্লিকেট ছিল।`,false,'adminStatusMsg'); }
+        btn.textContent=`Saving ${unique.length} new questions…`;
+        const batchLimit=450;
+        for(let offset=0;offset<unique.length;offset+=batchLimit){
+          const batch=writeBatch(db);
+          unique.slice(offset,offset+batchLimit).forEach((r,i)=>{
+            const ref=doc(collection(db,'written_questions'));
+            batch.set(ref,{course,chapter:r.chapter,section:'Written Question Bank',question:r.question,answer:r.answer,createdAt:Date.now()+offset+i,chapterOrder:offset+i+1,importSource:'whole-book-pdf'});
+          });
+          await batch.commit();
+        }
+        pendingWrittenPdfRows=[]; renderPdfImportPreview('written');
+        document.getElementById('writtenPdfFile').value=''; document.getElementById('writtenDriveLink').value='';
+        document.getElementById('writtenPdfImportStatus').textContent=`Saved ${unique.length} new questions; skipped ${duplicateCount} duplicates.`;
+        showStatus(`সফলভাবে ${unique.length}টি নতুন Written Question সেভ হয়েছে। ${duplicateCount}টি ডুপ্লিকেট বাদ দেওয়া হয়েছে।`,false,'adminStatusMsg');
         await window.renderAdminWrittenList(); if(currentStudentProfile?.tradeCourse===course) await window.loadCourseContent(course);
-      } catch(err) { showStatus('Import failed: '+(err.message||err),true,'adminStatusMsg'); }
+      } catch(err) { showStatus('Import save failed: '+(err.message||err),true,'adminStatusMsg'); }
       finally { btn.disabled=false; btn.textContent='Save All Imported Written Q&A'; }
     });
+
+    function normalizeQuestionForDedup(value) {
+      return String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\s+/g,' ').trim();
+    }
+
+    // One-click cleanup for the three obsolete sub-section labels. Existing Q&A text is preserved.
+    window.removeObsoleteWrittenSubsections = async () => {
+      const course = document.getElementById('wCourse').value.trim() || document.getElementById('secCourse').value.trim();
+      if (!course) return alert('আগে Course নির্বাচন করো।');
+      const obsolete = new Set([
+        'abbreviation and full forms','abbreviations and full forms',
+        'communicate in the workplace',
+        'competency standard and course structure'
+      ]);
+      const isObsolete = value => obsolete.has(normalizeChapterLabel(value));
+      if (!confirm('এই Course-এর তিনটি পুরোনো Sub-section label মুছে ফেলা হবে। Written question-এর লেখা মুছবে না; সংশ্লিষ্ট প্রশ্ন Uncategorized হবে। চালিয়ে যাবে?')) return;
+      const secSnap=await getDocs(query(collection(db,'study_sections'),where('course','==',course)));
+      let removed=0;
+      for(const d of secSnap.docs){
+        const data=d.data(); const subs=Array.isArray(data.subCategories)?data.subCategories:[];
+        const kept=subs.filter(x=>!isObsolete(x)); removed += subs.length-kept.length;
+        if(kept.length!==subs.length) await setDoc(doc(db,'study_sections',d.id),{subCategories:kept},{merge:true});
+      }
+      const catSnap=await getDocs(query(collection(db,'chapter_catalog'),where('course','==',course)));
+      for(const d of catSnap.docs){const data=d.data(); if(isObsolete(data.name)) await deleteDoc(doc(db,'chapter_catalog',d.id));}
+      const wSnap=await getDocs(query(collection(db,'written_questions'),where('course','==',course)));
+      for(const d of wSnap.docs){const data=d.data(); if(isObsolete(data.chapter)) await setDoc(doc(db,'written_questions',d.id),{chapter:'Uncategorized'},{merge:true});}
+      const orderRef=doc(db,'chapter_orders',course.replace(/[^a-zA-Z0-9]/g,'_'));
+      const orderSnap=await getDoc(orderRef);
+      if(orderSnap.exists()){
+        const orders=orderSnap.data().orders||{};
+        for(const key of Object.keys(orders)) orders[key]=(orders[key]||[]).filter(x=>!isObsolete(x));
+        await setDoc(orderRef,{orders},{merge:true});
+      }
+      await window.renderAdminSectionsList(); await window.renderAdminWrittenList();
+      if(currentStudentProfile?.tradeCourse===course) await window.loadCourseContent(course);
+      showStatus(`তিনটি পুরোনো Sub-section পরিষ্কার করা হয়েছে। ${removed}টি Sub-section entry সরানো হয়েছে; প্রশ্নের লেখা রাখা হয়েছে।`,false,'adminStatusMsg');
+    };
 
     window.loadAllResultsForAdmin = async () => {
       const snap = await getDocs(collection(db, "exam_results"));
