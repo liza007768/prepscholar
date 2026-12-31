@@ -1583,38 +1583,105 @@ let pendingExamPreview = null;
       return String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\s+/g,' ').trim();
     }
 
-    // One-click cleanup for the three obsolete sub-section labels. Existing Q&A text is preserved.
+    // Safe, course-scoped cleanup helpers for obsolete chapter labels.
+    function cleanupKey(value) {
+      return String(value || '').toLowerCase().replace(/&/g, 'and')
+        .replace(/^\s*\d{1,3}(?:\.\d{1,3})?\s*[.)\-:]?\s*/, '')
+        .replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+    function cleanupIsOneOf(value, labels) {
+      const key = cleanupKey(value);
+      return labels.some(label => key === cleanupKey(label));
+    }
+    async function deleteDocsInBatches(refs) {
+      for (let i = 0; i < refs.length; i += 450) {
+        const batch = writeBatch(db);
+        refs.slice(i, i + 450).forEach(ref => batch.delete(ref));
+        await batch.commit();
+      }
+    }
+    async function removeChapterLabelsFromCourse({ course, labels, questionCollection, questionField, message }) {
+      const keys = labels.map(cleanupKey);
+      const matches = value => keys.includes(cleanupKey(value));
+      let deletedQuestions = 0, deletedCatalog = 0, removedSubsections = 0;
+
+      // Delete matching question records only for the selected course.
+      const qSnap = await getDocs(query(collection(db, questionCollection), where('course', '==', course)));
+      const questionRefs = [];
+      qSnap.forEach(d => { if (matches(d.data()[questionField])) questionRefs.push(doc(db, questionCollection, d.id)); });
+      await deleteDocsInBatches(questionRefs);
+      deletedQuestions = questionRefs.length;
+
+      // Remove matching catalog entries for this course (both bank and paired practice types).
+      const catSnap = await getDocs(query(collection(db, 'chapter_catalog'), where('course', '==', course)));
+      const catalogRefs = [];
+      catSnap.forEach(d => { if (matches(d.data().name)) catalogRefs.push(doc(db, 'chapter_catalog', d.id)); });
+      await deleteDocsInBatches(catalogRefs);
+      deletedCatalog = catalogRefs.length;
+
+      // Remove matching subsection labels from section documents, without deleting the parent section.
+      const secSnap = await getDocs(query(collection(db, 'study_sections'), where('course', '==', course)));
+      for (const d of secSnap.docs) {
+        const data = d.data();
+        const subs = Array.isArray(data.subCategories) ? data.subCategories : [];
+        const kept = subs.filter(x => !matches(x));
+        removedSubsections += subs.length - kept.length;
+        if (kept.length !== subs.length) await setDoc(doc(db, 'study_sections', d.id), { subCategories: kept }, { merge: true });
+      }
+
+      // Remove labels from every saved order group for this course.
+      const orderRef = doc(db, 'chapter_orders', course.replace(/[^a-zA-Z0-9]/g, '_'));
+      const orderSnap = await getDoc(orderRef);
+      if (orderSnap.exists()) {
+        const orders = orderSnap.data().orders || {};
+        let changed = false;
+        for (const key of Object.keys(orders)) {
+          const old = Array.isArray(orders[key]) ? orders[key] : [];
+          const next = old.filter(x => !matches(x));
+          if (next.length !== old.length) { orders[key] = next; changed = true; }
+        }
+        if (changed) await setDoc(orderRef, { orders }, { merge: true });
+      }
+      return { deletedQuestions, deletedCatalog, removedSubsections };
+    }
+
+    // Removes the two obsolete Written Bank chapters requested by the site owner.
     window.removeObsoleteWrittenSubsections = async () => {
       const course = document.getElementById('wCourse').value.trim() || document.getElementById('secCourse').value.trim();
-      if (!course) return alert('আগে Course নির্বাচন করো।');
-      const obsolete = new Set([
-        'abbreviation and full forms','abbreviations and full forms',
-        'communicate in the workplace',
-        'competency standard and course structure'
-      ]);
-      const isObsolete = value => obsolete.has(normalizeChapterLabel(value));
-      if (!confirm('এই Course-এর তিনটি পুরোনো Sub-section label মুছে ফেলা হবে। Written question-এর লেখা মুছবে না; সংশ্লিষ্ট প্রশ্ন Uncategorized হবে। চালিয়ে যাবে?')) return;
-      const secSnap=await getDocs(query(collection(db,'study_sections'),where('course','==',course)));
-      let removed=0;
-      for(const d of secSnap.docs){
-        const data=d.data(); const subs=Array.isArray(data.subCategories)?data.subCategories:[];
-        const kept=subs.filter(x=>!isObsolete(x)); removed += subs.length-kept.length;
-        if(kept.length!==subs.length) await setDoc(doc(db,'study_sections',d.id),{subCategories:kept},{merge:true});
-      }
-      const catSnap=await getDocs(query(collection(db,'chapter_catalog'),where('course','==',course)));
-      for(const d of catSnap.docs){const data=d.data(); if(isObsolete(data.name)) await deleteDoc(doc(db,'chapter_catalog',d.id));}
-      const wSnap=await getDocs(query(collection(db,'written_questions'),where('course','==',course)));
-      for(const d of wSnap.docs){const data=d.data(); if(isObsolete(data.chapter)) await setDoc(doc(db,'written_questions',d.id),{chapter:'Uncategorized'},{merge:true});}
-      const orderRef=doc(db,'chapter_orders',course.replace(/[^a-zA-Z0-9]/g,'_'));
-      const orderSnap=await getDoc(orderRef);
-      if(orderSnap.exists()){
-        const orders=orderSnap.data().orders||{};
-        for(const key of Object.keys(orders)) orders[key]=(orders[key]||[]).filter(x=>!isObsolete(x));
-        await setDoc(orderRef,{orders},{merge:true});
-      }
-      await window.renderAdminSectionsList(); await window.renderAdminWrittenList();
-      if(currentStudentProfile?.tradeCourse===course) await window.loadCourseContent(course);
-      showStatus(`তিনটি পুরোনো Sub-section পরিষ্কার করা হয়েছে। ${removed}টি Sub-section entry সরানো হয়েছে; প্রশ্নের লেখা রাখা হয়েছে।`,false,'adminStatusMsg');
+      if (!course) return alert('আগে Written Q&A-এর Course নির্বাচন করো।');
+      const labels = [
+        '12.3 Communicate in the Workplace',
+        '13.1 Competency Standard and Course Structure'
+      ];
+      if (!confirm('এই Course-এর এই দুইটি Written chapter এবং ওই chapter-এর সব Written প্রশ্ন স্থায়ীভাবে ডিলিট হবে। অন্য chapter-এর প্রশ্ন থাকবে। নিশ্চিত?')) return;
+      try {
+        const result = await removeChapterLabelsFromCourse({ course, labels, questionCollection: 'written_questions', questionField: 'chapter' });
+        await window.renderAdminSectionsList();
+        await window.renderAdminWrittenList();
+        if (currentStudentProfile?.tradeCourse === course) await window.loadCourseContent(course);
+        showStatus(`Written cleanup complete: ${result.deletedQuestions}টি প্রশ্ন, ${result.deletedCatalog}টি chapter entry এবং ${result.removedSubsections}টি subsection entry ডিলিট হয়েছে।`, false, 'adminStatusMsg');
+      } catch (err) { showStatus('Written cleanup failed: ' + (err.message || err), true, 'adminStatusMsg'); }
+    };
+
+    // Removes the four obsolete MCQ groups and all MCQs stored under those exact chapter names.
+    window.removeObsoleteMcqChapters = async () => {
+      const course = document.getElementById('qCourse').value.trim() || document.getElementById('secCourse').value.trim();
+      if (!course) return alert('আগে MCQ Bank-এর Course নির্বাচন করো।');
+      const labels = [
+        'Uncategorized',
+        'Abbreviation and Full Form',
+        'Abbreviations and Full Forms',
+        'Chapter 1',
+        'Chapter One',
+        'Foundation of Competency Standard and Core Structure'
+      ];
+      if (!confirm('এই Course-এর Uncategorized, Abbreviation & Full Form, Chapter 1 এবং Foundation of Competency Standard and Core Structure—এই চারটি MCQ chapter এবং এদের সব MCQ স্থায়ীভাবে ডিলিট হবে। অন্য chapter-এর প্রশ্ন থাকবে। নিশ্চিত?')) return;
+      try {
+        const result = await removeChapterLabelsFromCourse({ course, labels, questionCollection: 'questions', questionField: 'chapter' });
+        await window.renderAdminMcqList();
+        if (currentStudentProfile?.tradeCourse === course) await window.loadCourseContent(course);
+        showStatus(`MCQ cleanup complete: ${result.deletedQuestions}টি MCQ, ${result.deletedCatalog}টি chapter entry এবং ${result.removedSubsections}টি subsection entry ডিলিট হয়েছে।`, false, 'adminStatusMsg');
+      } catch (err) { showStatus('MCQ cleanup failed: ' + (err.message || err), true, 'adminStatusMsg'); }
     };
 
     window.loadAllResultsForAdmin = async () => {

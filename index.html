@@ -380,6 +380,7 @@
             <div id="mcqPdfPreview" class="pdf-import-preview"></div>
             <button type="button" class="submit-btn" id="saveMcqPdfImportBtn" style="display:none;max-width:240px">Save All Imported MCQs</button>
           </div>
+          <button type="button" class="danger-btn" onclick="window.removeObsoleteMcqChapters()" style="margin:12px 0">Permanently Delete Old MCQ Chapters & Questions</button>
           <div class="admin-sub-box">
             <h4>Last Added & All MCQs (Edit / Delete)</h4>
             <div id="adminMcqList">Loading...</div>
@@ -418,7 +419,7 @@
             <div id="writtenPdfImportStatus" class="import-status" aria-live="polite"></div>
             <div id="writtenPdfPreview" class="pdf-import-preview"></div>
             <button type="button" class="submit-btn" id="saveWrittenPdfImportBtn" style="display:none;max-width:300px">Save All New Written Questions (Skip Duplicates)</button>
-            <button type="button" class="danger-btn" onclick="window.removeObsoleteWrittenSubsections()" style="margin-top:12px">Remove 3 Old Sub-sections</button>
+            <button type="button" class="danger-btn" onclick="window.removeObsoleteWrittenSubsections()" style="margin-top:12px">Delete Old Written Chapters & Questions</button>
           </div>
           <div class="admin-sub-box">
             <h4>Last Added & All Written Q&A (Edit / Delete)</h4>
