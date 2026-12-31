@@ -369,16 +369,17 @@
           </form>
           <div class="pdf-import-box">
             <h4>Or Import MCQs from PDF</h4>
-            <p class="import-help">PDF বা Word (.docx) ফাইল আপলোড করো, অথবা Public Google Drive link দাও। স্ক্যান করা PDF হলে OCR ছবির লেখা পড়ার চেষ্টা করবে। Preview দেখে তারপর Save করবে।</p>
+            <p class="import-help">Course select kore PDF/Word file din. File dilei proshno gulo nije theke preview te sajbe. Edit, add, remove kore tarpor Save korun.</p>
             <div class="form-row">
-              <div class="form-group"><label>Chapter for imported MCQs</label><input id="mcqImportChapter" type="text" placeholder="Enter/select chapter name"></div>
+              <div class="form-group"><label>Chapter for imported MCQs</label><input id="mcqImportChapter" type="text" list="chapterOptions" placeholder="Enter/select chapter name"></div>
               <div class="form-group"><label>PDF / Word (.docx) file</label><input id="mcqPdfFile" type="file" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div>
             </div>
             <div class="form-group"><label>Or paste public Google Drive PDF / Google Docs link</label><input id="mcqDriveLink" type="url" placeholder="https://drive.google.com/file/d/.../view"></div>
+            <div class="form-group"><label><input type="checkbox" id="mcqForceOcr" style="width:auto"> Force OCR (scan PDF ba Bangla lekha vanga ashle tick din)</label></div>
             <button type="button" class="ghost-btn" id="parseMcqPdfBtn">Read PDF & Preview MCQs</button>
             <div id="mcqPdfImportStatus" class="import-status" aria-live="polite"></div>
             <div id="mcqPdfPreview" class="pdf-import-preview"></div>
-            <button type="button" class="submit-btn pdf-import-save-btn" id="saveMcqPdfImportBtn" disabled style="max-width:260px">Save All Imported MCQs</button><p class="import-help">প্রথমে PDF পড়িয়ে Preview তৈরি করো। প্রশ্ন পাওয়া গেলে এই Save বাটনটি সক্রিয় হবে।</p>
+            <button type="button" class="submit-btn pdf-import-save-btn" id="saveMcqPdfImportBtn" disabled style="max-width:260px">Save All New MCQs (Skip Duplicates)</button>
           </div>
           <button type="button" class="danger-btn" onclick="window.removeObsoleteMcqChapters()" style="margin:12px 0">Permanently Delete Old MCQ Chapters & Questions</button>
           <div class="admin-sub-box">
@@ -411,14 +412,16 @@
           </form>
           <div class="pdf-import-box">
             <h4>Or Import Written Questions from PDF</h4>
-            <p class="import-help">PDF বা Word (.docx) ফাইল আপলোড করো, অথবা Public Google Drive link দাও। স্ক্যান করা PDF হলে OCR ছবির লেখা পড়ার চেষ্টা করবে। Preview দেখে তারপর Save করবে।</p>
+            <p class="import-help">Course select kore PDF/Word file din. File dilei proshno gulo nije theke preview te sajbe. Edit, add, remove kore tarpor Save korun.</p>
             <div class="form-group"><label>Complete Written Question Bank PDF / Word (.docx)</label><input id="writtenPdfFile" type="file" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div>
             <div class="form-group"><label>Or paste public Google Drive PDF / Google Docs link</label><input id="writtenDriveLink" type="url" placeholder="https://drive.google.com/file/d/.../view"></div>
+            <div class="form-group"><label>Default chapter (PDF e chapter heading na thakle)</label><input id="writtenImportChapter" type="text" list="chapterOptions"></div>
+            <div class="form-group"><label><input type="checkbox" id="writtenForceOcr" style="width:auto"> Force OCR (scan PDF ba Bangla lekha vanga ashle tick din)</label></div>
             <button type="button" class="ghost-btn" id="parseWrittenPdfBtn">Read Complete PDF & Auto-detect Chapters</button>
-            <p class="import-help">একটি সম্পূর্ণ ১১ Chapter-এর PDF দিলেই হবে। প্রশ্নের আগে Chapter heading থাকতে হবে এবং heading-গুলো Admin-এর saved chapter নামের সঙ্গে মিলতে হবে। Preview-তে Chapter শনাক্ত না হলে ঠিক নামটি লিখে দিতে পারবে। একই প্রশ্ন আগে থাকলে দ্বিতীয়বার সেভ হবে না।</p>
+            
             <div id="writtenPdfImportStatus" class="import-status" aria-live="polite"></div>
             <div id="writtenPdfPreview" class="pdf-import-preview"></div>
-            <button type="button" class="submit-btn pdf-import-save-btn" id="saveWrittenPdfImportBtn" disabled style="max-width:330px">Save All New Written Questions (Skip Duplicates)</button><p class="import-help">প্রথমে সম্পূর্ণ PDF পড়িয়ে Preview তৈরি করো। প্রশ্ন পাওয়া গেলে এই Save বাটনটি সক্রিয় হবে।</p>
+            <button type="button" class="submit-btn pdf-import-save-btn" id="saveWrittenPdfImportBtn" disabled style="max-width:330px">Save All New Written Questions (Skip Duplicates)</button>
             <button type="button" class="danger-btn" onclick="window.removeObsoleteWrittenSubsections()" style="margin-top:12px">Delete Old Written Chapters & Questions</button>
           </div>
           <div class="admin-sub-box">
@@ -522,8 +525,7 @@ if (document.getElementById('panelNotes')?.classList.contains('active') && isBan
   if (
     panelQuiz &&
     panelQuiz.classList.contains('active') &&
-    typeof practiceExamMode !== "undefined" &&
-    practiceExamMode
+    window.getPracticeExamMode?.()
   ) {
     if (typeof window.openPracticeExamMode === "function") {
       window.openPracticeExamMode(null);
@@ -625,7 +627,7 @@ if (document.getElementById('panelNotes')?.classList.contains('active') && isBan
           if (window.refreshAdminDropdowns) window.refreshAdminDropdowns();
           if (window.renderAdminWrittenList) await window.renderAdminWrittenList();
         }
-        if (tab === 'order' && window.renderAdminChapterOrder) { const course = currentStudentProfile?.tradeCourse || document.getElementById('secCourse')?.value || document.getElementById('previewCourseSelect')?.value; if (course) { const od = await getDoc(doc(db, 'chapter_orders', course.replace(/[^a-zA-Z0-9]/g, '_'))); window._chapterOrders = od.exists() && od.data().orders ? od.data().orders : {}; } window.renderAdminChapterOrder(); }
+        if (tab === 'order' && window.renderAdminChapterOrder) { const course = currentStudentProfile?.tradeCourse || document.getElementById('secCourse')?.value || document.getElementById('previewCourseSelect')?.value; if (course) { await window.loadChapterOrders(course); } window.renderAdminChapterOrder(); }
         if (tab === 'scores' && window.loadAllResultsForAdmin) await window.loadAllResultsForAdmin();
       } catch (err) {
         showAdminNotice("Failed to load tab data: " + (err.message || err), true);
