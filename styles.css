@@ -413,3 +413,27 @@
 
 /* Exam page: own scroll area on desktop and mobile */
 #examFullscreenPage { position: fixed; inset: 0; z-index: 500; height: 100vh; height: 100dvh; min-height: 0 !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
+
+/* Home (landing) page */
+#landingOuter { background: linear-gradient(180deg, #e0f2fe, #f0f9ff 40%, #ffffff); color: #0f172a; min-height: 100vh; }
+.lp-nav { position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 5%; background: rgba(255,255,255,.95); border-bottom: 1px solid #bae6fd; }
+.lp-nav nav { display: flex; gap: 18px; }
+.lp-nav nav button, .lp-link, .lp-home { background: none; border: 0; cursor: pointer; color: #0369a1; font-weight: 600; font-size: 14px; }
+.lp-home { margin: 10px 12px 0; }
+.lp-btn { padding: 10px 20px; border-radius: 8px; border: 1.5px solid #0284c7; background: #0284c7; color: #fff; font-weight: 700; cursor: pointer; }
+.lp-btn.alt { background: #fff; color: #0369a1; }
+#landingOuter section { max-width: 980px; margin: 0 auto; padding: 40px 20px; scroll-margin-top: 60px; }
+#landingOuter h2 { text-align: center; margin-bottom: 20px; }
+.lp-hero, .lp-cta { text-align: center; }
+.lp-hero h1 { font-size: clamp(28px, 6vw, 46px); line-height: 1.2; margin: 24px 0 14px; }
+.lp-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 22px 0 14px; }
+.lp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.lp-grid article { background: #fff; border: 1px solid #bae6fd; border-radius: 12px; padding: 18px; }
+.lp-grid span { font-size: 26px; }
+#landingOuter details { background: #fff; color: #0f172a; border: 1px solid #bae6fd; border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; text-align: left; }
+#landingOuter summary { cursor: pointer; font-weight: 600; }
+#landingOuter details p { margin-top: 8px; }
+.lp-footer { background: #0c4a6e; color: #fff; padding: 28px 20px; text-align: center; }
+.lp-footer details { max-width: 700px; margin: 12px auto !important; }
+.guest-cards { border: 0; min-width: 0; }
+@media (max-width: 600px) { .lp-nav nav { display: none; } }

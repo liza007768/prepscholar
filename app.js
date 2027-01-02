@@ -589,7 +589,6 @@ window.openPracticeChapterExam = (type, chapterName) => {
   try { chapterName = decodeURIComponent(chapterName); } catch (_) {}
   const qs = chapterQuestions(type, chapterName);
   if (!qs.length) return alert(`"${chapterName}" chapter e kono proshno nei.`);
-  if (isGuest) return showGuestExamPreview(chapterName, qs, type === 'written');
   practiceExamMode = 'setup';
   practiceSelectedType = type;
   practiceSelectedChapter = chapterName;
@@ -600,6 +599,7 @@ function chapterQuestions(type, chapter) {
   return pool.filter(q => (q.chapter || 'General Chapter').trim() === chapter.trim());
 }
 window.startChapterExam = () => {
+  if (isGuest) return window.exitGuestPreviewToSignup();
   const qs = chapterQuestions(practiceSelectedType, practiceSelectedChapter);
   const count = Math.min(qs.length, Math.max(1, parseInt(document.getElementById('setupCount').value, 10) || qs.length));
   const minutes = Math.min(600, Math.max(1, parseInt(document.getElementById('setupMinutes').value, 10) || count));
@@ -649,7 +649,7 @@ window.renderPracticeExamArea = () => {
       <p>${practiceSelectedType === 'written' ? 'Written' : 'MCQ'} exam. Total proshno: <strong>${total}</strong></p>
       <div class="form-row"><div class="form-group"><label>Proshner songkha</label><input id="setupCount" type="number" min="1" max="${total}" value="${total}" oninput="document.getElementById('setupMinutes').value = Math.max(1, Math.min(${total}, Number(this.value) || 1))"></div>
       <div class="form-group"><label>Time (minute)</label><input id="setupMinutes" type="number" min="1" max="600" value="${total}"></div></div>
-      <button type="button" class="submit-btn" onclick="window.startChapterExam()">Start Exam</button></div>`;
+      <button type="button" class="submit-btn" onclick="window.startChapterExam()">Start Exam</button></div>${isGuest ? `<p style="margin:12px 0">Preview. Create an account to answer these questions.</p>${window.guestCards(chapterQuestions(practiceSelectedType, practiceSelectedChapter), practiceSelectedType === 'written')}` : ''}`;
     return;
   }
   if (practiceExamMode === 'mcq_chapters' || practiceExamMode === 'written_chapters') {
@@ -933,21 +933,20 @@ window.renderPracticeExamArea = () => {
       window.scrollTo(0, 0);
     }
 
+    window.guestCards = (qs, isWritten) => '<fieldset disabled class="guest-cards">' + qs.map((q, i) => `<div class="mcq-card"><p class="q-title">${i + 1}. ${esc(q.question)}</p>` +
+      ((isWritten || q._kind === 'written')
+        ? '<textarea rows="3" placeholder="Type your answer here..."></textarea>'
+        : ['A', 'B', 'C', 'D'].map(k => `<label class="mcq-option"><input type="radio" name="guest_${i}"> ${k}) ${esc(q['opt' + k])}</label>`).join('')) + '</div>').join('') + '</fieldset>';
     function showGuestExamPreview(title, qs, isWritten) {
       document.getElementById('dashboardLayout').style.display = 'none';
-      const page = document.getElementById('examFullscreenPage');
-      page.style.display = 'block';
+      document.getElementById('examFullscreenPage').style.display = 'block';
       document.getElementById('examHeaderTitle').innerText = title;
-      document.getElementById('examHeaderSub').innerText = `${qs.length} Questions • Preview only`;
-      document.getElementById('liveExamTimer').style.display = 'none';
+      document.getElementById('examHeaderSub').innerText = `${qs.length} Questions • Preview`;
+      ['liveExamTimer', 'submitFullExamBtn', 'examSummaryDivider'].forEach(id => { document.getElementById(id).style.display = 'none'; });
       document.getElementById('customMinutesInput').parentElement.style.display = 'none';
-      document.getElementById('submitFullExamBtn').style.display = 'none';
-      document.getElementById('examSummaryDivider').style.display = 'none';
-      document.getElementById('fullQuestionsList').innerHTML = qs.map((q, i) => (isWritten || q._kind === 'written')
-        ? `<div class="mcq-card"><p class="q-title">${i + 1}. ${esc(q.question)}</p></div>`
-        : `<div class="mcq-card"><p class="q-title">${i + 1}. ${esc(q.question)}</p><div>A) ${esc(q.optA)}</div><div>B) ${esc(q.optB)}</div><div>C) ${esc(q.optC)}</div><div>D) ${esc(q.optD)}</div><div class="mcq-ans-bottom">Answer: ${esc(q.correct)}</div></div>`).join('') +
-        `<div class="mcq-card" style="text-align:center"><p style="margin-bottom:10px">Preview only. Create an account or sign in to take this exam.</p><button type="button" class="submit-btn" onclick="window.exitGuestPreviewToSignup()">Start Exam</button></div>`;
-      window.scrollTo(0, 0);
+      const start = '<div class="mcq-card" style="text-align:center"><p style="margin-bottom:10px">Create an account or sign in to take this exam.</p><button type="button" class="submit-btn" onclick="window.exitGuestPreviewToSignup()">Start Exam</button></div>';
+      document.getElementById('fullQuestionsList').innerHTML = start + window.guestCards(qs, isWritten) + start;
+      document.getElementById('examFullscreenPage').scrollTop = 0;
     }
     window.exitGuestPreviewToSignup = () => {
       document.getElementById('examFullscreenPage').style.display = 'none';
@@ -1195,20 +1194,25 @@ window.renderPracticeExamArea = () => {
       }
 
       document.getElementById('authOuter').style.display = 'none';
+      document.getElementById('landingOuter').style.display = 'none';
       document.getElementById('dashboardLayout').style.display = 'flex';
       resetDashboardToWelcome(true);
     }
 
+    let wasSignedIn = false;
     onAuthStateChanged(auth, u => {
       currentAuthUser = u || null;
+      if (u) wasSignedIn = true;
       if (u) loadDashboard(u).catch(err => {
         console.error('Dashboard initialization failed:', err);
         showAppToast('Dashboard চালু করতে সমস্যা হয়েছে: ' + (err.message || err), true);
       });
       else if (!isGuest) {
         isAdminUser = false;
-        document.getElementById('dashboardLayout').style.display = 'none';
-        document.getElementById('authOuter').style.display = 'flex';
+        // Signed out: go to the home page, unless the visitor already opened the sign-in form.
+        if (!shown('authOuter')) showScreen('landingOuter');
+        else if (wasSignedIn) showScreen('landingOuter');
+        wasSignedIn = false;
         document.getElementById('studentLoginForm').reset();
         document.getElementById('studentSignupForm').reset();
         checkLogin();
@@ -1760,6 +1764,7 @@ window.renderPracticeExamArea = () => {
     function viewNow() {
       if (shown('examFullscreenPage')) return { screen: 'exam' };
       if (shown('adminOuter')) return { screen: 'admin', adminTab: document.querySelector('#adminOuter .dash-panel.active')?.id.replace('admPanel', '').toLowerCase() };
+      if (shown('landingOuter')) return { screen: 'landing' };
       if (!shown('dashboardLayout')) return { screen: 'auth' };
       const tab = document.querySelector('#dashboardLayout .dash-panel.active')?.id.replace('panel', '').toLowerCase() || '';
       const v = { screen: 'dash', tab };
@@ -1773,7 +1778,8 @@ window.renderPracticeExamArea = () => {
       if (restoring) return;
       const v = viewNow(), old = history.state;
       if (old && JSON.stringify(old) === JSON.stringify(v)) return;
-      if (!old || !old.screen || old.screen === 'auth' || v.screen === 'auth') history.replaceState(v, '');
+      const outside = x => x === 'auth' || x === 'landing';
+      if (!old?.screen || (outside(old.screen) && !outside(v.screen)) || (!outside(old.screen) && outside(v.screen))) history.replaceState(v, '');
       else history.pushState(v, '');
     }
     new MutationObserver(() => { if (!queued) { queued = true; setTimeout(recordView, 50); } })
@@ -1782,9 +1788,16 @@ window.renderPracticeExamArea = () => {
     window.addEventListener('popstate', e => {
       const v = e.state, now = viewNow();
       if (!v || !v.screen) return;
-      if (now.screen === 'auth') return history.replaceState(now, '');
+      if (now.screen === 'auth' && v.screen === 'landing') return showScreen('landingOuter');
+      if (now.screen === 'auth' || now.screen === 'landing') return history.replaceState(now, '');
+      if (v.screen === 'landing' || v.screen === 'auth') {
+        if (!isGuest) return history.back();
+        isGuest = false;
+        exitFullScreenExam();
+        return showScreen('landingOuter');
+      }
       if (now.screen === 'exam') {
-        if (!examSubmitted && !isGuest && shown('liveExamTimer') && !confirm('Exam theke ber hoye jaben? Answer save hobe na.')) return history.pushState(now, '');
+        if (!examSubmitted && !isGuest && shown('liveExamTimer') && !confirm('Do you want to leave the exam? Your exam answers will not be saved.')) return history.pushState(now, '');
         exitFullScreenExam();
       }
       restoring = true;

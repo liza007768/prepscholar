@@ -3,22 +3,47 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PrepScholar - TTC Practice Exam & Study Portal</title>
+  <title>TTC Study Hub - Practice Exam & Study Portal</title>
+  <meta name="description" content="TTC Study Hub: study materials, MCQ and written question banks and practice exams for Technical Training Center trainees.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
+  <div id="landingOuter">
+    <header class="lp-nav"><strong>🎓 TTC Study Hub</strong>
+      <nav><button type="button" onclick="document.getElementById('lp-features').scrollIntoView({behavior:'smooth'})">Features</button><button type="button" onclick="document.getElementById('lp-how').scrollIntoView({behavior:'smooth'})">How it works</button><button type="button" onclick="document.getElementById('lp-faq').scrollIntoView({behavior:'smooth'})">FAQ</button></nav>
+      <button type="button" class="lp-btn" onclick="openAuth('login')">Sign In</button></header>
+    <section class="lp-hero"><h1>Learn, practise and pass with confidence</h1>
+      <p>Study materials and practice exams for Technical Training Center trainees, in one place.</p>
+      <div class="lp-actions"><button type="button" class="lp-btn" onclick="openAuth('signup')">Create Account</button><button type="button" class="lp-btn alt" onclick="openAuth('login')">Sign In</button></div>
+      <button type="button" class="lp-link" onclick="enterGuestMode()">Explore as Guest →</button></section>
+    <section id="lp-features"><h2>What you can do</h2><div class="lp-grid"><article><span>📚</span><h3>Study Materials</h3><p>Read course notes and PDF materials arranged by chapter.</p></article><article><span>✅</span><h3>MCQ Exams</h3><p>Timed chapter-wise and full question bank exams with instant results.</p></article><article><span>✍️</span><h3>Written Practice</h3><p>Answer written questions, then compare with model answers after submitting.</p></article><article><span>🎯</span><h3>Custom Exam</h3><p>Pick your own chapters, number of questions and time.</p></article><article><span>🔁</span><h3>Fix Your Mistakes</h3><p>Retake incorrect questions until you get them right.</p></article><article><span>🏆</span><h3>Leaderboard</h3><p>See your scores and how you rank in your course.</p></article></div></section>
+    <section id="lp-how"><h2>How it works</h2><div class="lp-grid"><article><h3>1. Create your account</h3><p>Sign up with your Gmail and choose your trade or course.</p></article><article><h3>2. Study</h3><p>Go through materials and question banks at your own pace.</p></article><article><h3>3. Take exams</h3><p>Practise with a timer and review what you got wrong.</p></article></div></section>
+    <section id="lp-faq"><h2>Frequently asked questions</h2><details id="faq0"><summary>Do I need an account to look around?</summary><p>No. Choose “Explore as Guest” to see materials and exam layouts. An account is needed to take exams and save results.</p></details><details id="faq1"><summary>Which devices can I use?</summary><p>Any phone, tablet or computer with a modern web browser.</p></details><details id="faq2"><summary>I forgot my password.</summary><p>Open Sign In and choose “Forgot Password?” to receive a reset email.</p></details></section>
+    <section class="lp-cta"><h2>Ready to start?</h2><div class="lp-actions"><button type="button" class="lp-btn" onclick="openAuth('signup')">Create Account</button><button type="button" class="lp-btn alt" onclick="openAuth('login')">Sign In</button></div></section>
+    <footer class="lp-footer"><strong>TTC Study Hub</strong><details id="lp-privacy"><summary>Privacy Policy</summary><p>When you create an account we store your name, email, course, roll number, batch, training center details, exam results and incorrect answers, to run the portal and show your progress. Passwords are handled by Google Firebase Authentication. Other students may see your name and score on the leaderboard. To correct or delete your data, contact your course administrator.</p></details><details id="lp-terms"><summary>Terms of Use</summary><p>This portal is for study and practice. Keep your password private, do not try to disrupt the service or copy other users’ data, and check important answers with your instructor. Practice scores are not official certification results.</p></details><p>© <span id="lpYear"></span> TTC Study Hub. All rights reserved.</p></footer>
+  </div>
+  <script>
+    document.getElementById('lpYear').textContent = new Date().getFullYear();
+    function showScreen(id) {
+      ['landingOuter', 'authOuter', 'dashboardLayout', 'adminOuter'].forEach(x => { const el = document.getElementById(x); if (el) el.style.display = x === id ? (x === 'landingOuter' ? 'block' : 'flex') : 'none'; });
+      window.scrollTo(0, 0);
+    }
+    function openAuth(tab) { showScreen('authOuter'); switchTab(tab); }
+  </script>
+
   <!-- 1. AUTH -->
-  <div class="auth-outer" id="authOuter">
+  <div class="auth-outer" id="authOuter" style="display:none">
     <div class="auth-wrapper">
+      <button type="button" class="lp-home" onclick="showScreen('landingOuter')">← Home</button>
       <div class="brand-header">
         <div class="brand-icon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
           </svg>
         </div>
-        <h1>PrepScholar TTC Portal</h1>
-        <p>Technical Training Center Online Exam & Study Hub</p>
+        <h1>TTC Study Hub</h1>
+        <p>Technical Training Center Online Exam & Study Platform</p>
       </div>
 
       <div class="guest-preview-box">
@@ -619,6 +644,7 @@
     function enterGuestMode() {
       isGuest = true; isAdminUser = false; currentStudentProfile = null;
       document.getElementById('openAdminBtn').style.display = 'none';
+      document.getElementById('landingOuter').style.display = 'none';
       document.getElementById('authOuter').style.display = 'none';
       document.getElementById('adminOuter').style.display = 'none';
       document.getElementById('dashboardLayout').style.display = 'flex';
@@ -641,7 +667,7 @@
 
     function handleLogoutClick() {
       clearInterval(timerInterval);
-      if (isGuest) { isGuest = false; document.getElementById('dashboardLayout').style.display = 'none'; document.getElementById('authOuter').style.display = 'flex'; }
+      if (isGuest) { isGuest = false; showScreen('landingOuter'); }
       else if (window.firebaseSignOutUser) window.firebaseSignOutUser();
     }
 
