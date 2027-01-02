@@ -49,9 +49,9 @@
       if (!isPdf && !isDocx) throw new Error('এই Drive link থেকে PDF বা DOCX ফাইল শনাক্ত করা যায়নি। PDF/DOCX ফাইলটি Download করে Choose File দিয়ে আপলোড করো।');
       return new File([blob], isPdf ? 'drive-import.pdf' : 'drive-import.docx', { type: isPdf ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
     }
-    async function extractImportFileText(file, status, forceOcr = false) {
+    async function extractImportFileText(file, status, forceOcr = false, markAnswers = false) {
       const name = (file.name || '').toLowerCase();
-      if (file.type === 'application/pdf' || name.endsWith('.pdf')) return extractPdfText(file, status, forceOcr);
+      if (file.type === 'application/pdf' || name.endsWith('.pdf')) return extractPdfText(file, status, forceOcr, markAnswers);
       if (name.endsWith('.docx') || file.type.includes('wordprocessingml')) {
         if (status) status.textContent = 'Reading Word document…';
         const mammothModule = await getMammoth();
@@ -61,41 +61,87 @@
       }
       throw new Error('শুধু PDF অথবা Word .docx ফাইল ব্যবহার করো। পুরোনো .doc ফাইল আগে .docx বা PDF হিসেবে Save করো।');
     }
-    async function extractPdfText(file, status, forceOcr = false) {
+    // Marks options that are highlighted / coloured / bold so the parser can pick the correct answer.
+    function markLine(parts, ctx) {
+      let line = '';
+      const spans = parts.map(p => { if (line) line += ' '; const s = line.length; line += p.text; return { ...p, s, e: line.length }; });
+      if (!ctx) return line;
+      const marks = [...line.matchAll(/(^|\s)(?:[✓✔√☑*]\s*)?(?:\([A-Da-dকখগঘ]\)|[A-Da-dকখগঘ]\s*[)\]}.।])/g)].map(m => m.index + m[1].length);
+      for (let i = marks.length - 1; i >= 0; i--) {
+        const from = marks[i], to = marks[i + 1] ?? line.length;
+        let coloured = 0, total = 0, bold = true, any = false;
+        spans.filter(p => p.s < to && p.e > from).forEach(p => {
+          const len = Math.max(1, p.e - p.s), w = p.box.x1 - p.box.x0, h = p.box.y1 - p.box.y0;
+          let x0 = p.box.x0 + w * Math.max(0, from - p.s) / len;
+          const x1 = p.box.x0 + w * Math.min(len, to - p.s) / len;
+          if (p.s <= from) x0 -= h * 0.6; // room for a circle or tick around the letter
+          x0 = Math.max(0, Math.floor(x0));
+          const width = Math.min(ctx.canvas.width, Math.ceil(x1)) - x0;
+          if (width < 1 || h < 1) return;
+          const px = ctx.getImageData(x0, Math.max(0, Math.floor(p.box.y0)), width, Math.ceil(h)).data;
+          for (let k = 0; k < px.length; k += 4) {
+            const max = Math.max(px[k], px[k + 1], px[k + 2]);
+            if (max > 60 && max - Math.min(px[k], px[k + 1], px[k + 2]) > 50) coloured++;
+            total++;
+          }
+          any = true; if (!p.bold) bold = false;
+        });
+        const flags = (total && coloured / total > 0.05 ? '\uE001' : '') + (any && bold ? '\uE002' : '');
+        if (flags) line = line.slice(0, to).trimEnd() + flags + ' ' + line.slice(to);
+      }
+      return line.trim();
+    }
+    async function extractPdfText(file, status, forceOcr = false, markAnswers = false) {
       const pdfjs = await getPdfJs();
       const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
-      const pages = []; let worker = null, pageNo = 0;
+      const pages = []; let worker = null;
       try {
-        for (pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
+        for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
           if (status) status.textContent = `Reading page ${pageNo}/${pdf.numPages}…`;
           const page = await pdf.getPage(pageNo);
-          const content = await page.getTextContent();
-          const rows = []; let currentY = null, line = '';
-          for (const item of content.items) {
-            if (!item.str) continue;
-            const y = Math.round(item.transform?.[5] || 0);
-            if (currentY !== null && Math.abs(y - currentY) > 3) { if (line.trim()) rows.push(line.trim()); line = ''; }
-            line += (line ? ' ' : '') + item.str; currentY = y;
+          const items = (await page.getTextContent()).items.filter(i => i.str && i.str.trim());
+          const ocr = forceOcr || items.map(i => i.str).join('').replace(/scanned (with|by) camscanner|camscanner|\s/gi, '').length < 60;
+          let canvas = null, ctx = null, viewport = null;
+          if (ocr || markAnswers) {
+            const base = page.getViewport({ scale: 1 });
+            viewport = page.getViewport({ scale: Math.min(3, 2400 / Math.max(base.width, base.height)) });
+            canvas = document.createElement('canvas');
+            canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+            ctx = canvas.getContext('2d', { willReadFrequently: true });
+            await page.render({ canvasContext: ctx, viewport }).promise;
           }
-          if (line.trim()) rows.push(line.trim());
-          let text = rows.join('\n');
-          // CamScanner / photo pages have (almost) no selectable text except the watermark.
-          if (forceOcr || text.replace(/scanned (with|by) camscanner|camscanner|\s/gi, '').length < 60) {
+          let lines = [];
+          if (ocr) {
             if (!worker) {
               if (status) status.textContent = 'OCR load hocche (prothom bar ektu shomoy lage)…';
               const mod = await getTesseract();
               worker = await (mod.default || mod).createWorker(['eng', 'ben']);
             }
-            const base = page.getViewport({ scale: 1 });
-            const viewport = page.getViewport({ scale: Math.min(3, 2600 / Math.max(base.width, base.height)) });
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
-            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
             if (status) status.textContent = `OCR reading page ${pageNo}/${pdf.numPages}…`;
-            text = (await worker.recognize(canvas)).data.text || '';
-            canvas.width = canvas.height = 1;
+            const { data } = await worker.recognize(canvas);
+            lines = data.lines?.length
+              ? data.lines.map(l => markLine(l.words.map(w => ({ text: w.text, box: w.bbox, bold: false })), markAnswers ? ctx : null))
+              : String(data.text || '').split('\n');
+          } else {
+            let row = [], lastY = null;
+            const flush = () => { if (row.length) lines.push(markLine(row, markAnswers ? ctx : null)); row = []; };
+            for (const item of items) {
+              const x = item.transform[4], y = item.transform[5], h = item.height || Math.abs(item.transform[3]) || 10;
+              if (lastY !== null && Math.abs(y - lastY) > 3) flush();
+              lastY = y;
+              let box = null, bold = false;
+              if (ctx) {
+                const [ax, ay] = viewport.convertToViewportPoint(x, y - h * 0.2);
+                const [bx, by] = viewport.convertToViewportPoint(x + item.width, y + h);
+                box = { x0: Math.min(ax, bx), x1: Math.max(ax, bx), y0: Math.min(ay, by), y1: Math.max(ay, by) };
+                try { bold = /bold|black|heavy/i.test(page.commonObjs.get(item.fontName)?.name || ''); } catch (_) {}
+              }
+              row.push({ text: item.str, box, bold });
+            }
+            flush();
           }
-          pages.push(text);
+          if (canvas) canvas.width = canvas.height = 1;
+          pages.push(lines.join('\n'));
         }
       } finally { if (worker) await worker.terminate(); }
       return pages.join('\n');
@@ -105,7 +151,7 @@
     const toNumber = s => Number(String(s).replace(/[০-৯]/g, d => BN_DIGITS.indexOf(d)));
     const toLetter = s => ({ 'ক': 'A', 'খ': 'B', 'গ': 'C', 'ঘ': 'D' })[s] || String(s).toUpperCase();
     const Q_RE = /^(?:(?:question|ques|q|প্রশ্ন)\s*[.:\-]?\s*)?([0-9০-৯]{1,4})\s*[.):।\-](?![0-9০-৯])\s*(.+)$/i;
-    const ANS_LINE = /^(?:correct\s*(?:answer|option)?|answer|ans|সঠিক\s*উত্তর|উত্তর|উঃ)(?![\p{L}])\s*[:：.\-=>ঃ]*\s*(.*)$/iu;
+    const ANS_LINE = /^(?:(?:correct|right)\s*(?:answer|option|ans)|correct(?=\s*[:：=\-])|answer|ans|সঠিক\s*উত্তর|উত্তর|উঃ)(?![\p{L}])\s*[:：.\-=>ঃ]*\s*(.*)$/iu;
     const KEY_HEAD = /^(?:correct\s+)?answers?\s*(?:key|sheet)\b|^উত্তর\s*(?:মালা|পত্র)/i;
 
     function cleanPdfLine(line) { return String(line || '').normalize('NFC').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ').trim(); }
@@ -137,7 +183,7 @@
     }
     // Splits "A) x  B) y  C) z" into question text before it and the options.
     function splitOptions(line) {
-      const re = /(^|\s)([✓✔*]\s*)?(?:\(([A-Da-dকখগঘ])\)|([A-Da-dকখগঘ])\s*[)\]}.।](?![A-Za-z]\.))\s*/g;
+      const re = /(^|\s)([✓✔√☑*]\s*)?(?:\(([A-Da-dকখগঘ])\)|([A-Da-dকখগঘ])\s*[)\]}.।](?![A-Za-z]\.))\s*/g;
       const marks = [...line.matchAll(re)].map(m => ({ start: m.index, end: m.index + m[0].length, key: toLetter(m[3] || m[4]), tick: !!m[2] }));
       const first = marks.findIndex((m, i) => m.start === 0 || (m.key === 'A' && marks[i + 1]?.key === 'B'));
       if (first < 0) return null;
@@ -146,38 +192,59 @@
       return { before: line.slice(0, run[0].start).trim(), options: run.map((m, i) => ({ key: m.key, tick: m.tick, text: line.slice(m.end, run[i + 1]?.start ?? line.length).trim() })) };
     }
     function answerLetter(text, row) {
-      const m = String(text).match(/^[(\[]?\s*([A-Da-dকখগঘ])(?![\p{L}\p{M}])/u);
+      text = String(text).replace(/^\s*(?:is\b|option\b|অপশন)\s*[:\-]?\s*/i, '').replace(/^(?:option\b|অপশন)\s*/i, '');
+      const m = text.match(/^[(\[]?\s*([A-Da-dকখগঘ])(?![\p{L}\p{M}])/u);
       if (m) return toLetter(m[1]);
       const t = normalizeQuestionForDedup(text);
       return (t && ['A', 'B', 'C', 'D'].find(k => normalizeQuestionForDedup(row['opt' + k]) === t)) || '';
     }
     function parseMcqPdfText(raw, chapterNames = [], defaultChapter = '') {
       const rows = []; let cur = null, chapter = defaultChapter, last = '', inKey = false, keyStart = 0;
-      const flush = () => { if (cur && cur.question && (cur.optA || cur.optB)) rows.push(cur); cur = null; last = ''; };
+      const clean = s => String(s).replace(/[\uE001\uE002]/g, '').trim();
+      const flush = () => {
+        if (cur && cur.question && (cur.optA || cur.optB)) {
+          // Priority: written "Answer:" line, then tick, colour/highlight, bold (only if exactly one option has it).
+          for (const kind of ['tick', 'colour', 'bold']) {
+            const hit = ['A', 'B', 'C', 'D'].filter(k => cur.marks[k]?.[kind]);
+            if (!cur.correct && hit.length === 1) cur.correct = hit[0];
+          }
+          ['question', 'optA', 'optB', 'optC', 'optD'].forEach(f => { cur[f] = clean(cur[f]); });
+          delete cur.marks; rows.push(cur);
+        }
+        cur = null; last = '';
+      };
       for (let line of toLines(raw)) {
         if (KEY_HEAD.test(line)) { flush(); inKey = true; continue; }
+        // A line holding only "1. B  2. C" is an answer table even without a heading.
+        if (!inKey && /^(?:[0-9০-৯]{1,4}\s*[.):\-=]?\s*[(\[]?[A-Da-dকখগঘ][)\]]?[\s,;|]*)+$/.test(line)) { flush(); inKey = true; }
         if (inKey) {
           const pairs = [...line.matchAll(/([0-9০-৯]{1,4})\s*[.):।\-=]*\s*[(\[]?([A-Da-dকখগঘ])[)\]]?(?![\p{L}\p{M}\p{N}])/gu)];
           if (pairs.length) { pairs.forEach(p => { const r = rows.slice(keyStart).find(x => x.no === toNumber(p[1]) && !x.correct); if (r) r.correct = toLetter(p[2]); }); continue; }
           inKey = false; keyStart = rows.length;
         }
-        const isOption = /^[✓✔*\s]*(?:\([A-Da-dকখগঘ]\)|[A-Da-dকখগঘ]\s*[)\]}.।])/.test(line);
+        const isOption = /^[✓✔√☑*\s]*(?:\([A-Da-dকখগঘ]\)|[A-Da-dকখগঘ]\s*[)\]}.।])/.test(line);
         const heading = !isOption && detectChapterHeading(line, chapterNames);
         if (heading) { flush(); chapter = heading; continue; }
         let inlineAns = '';
-        const tail = line.match(/^(.+?)\s+(?:correct\s*answer|answer|ans|উত্তর)\s*[:：\-=ঃ.]\s*(.+)$/i);
+        line = line.replace(/[(\[]\s*((?:correct\s*answer|answer|ans|উত্তর)(?![\p{L}])[^)\]]*[)]?)[\])]/iu, ' $1').trim();
+        const tail = !ANS_LINE.test(line) && line.match(/^(.+?)\s+(?:correct\s*answer|answer|ans|উত্তর)\s*[:：\-=ঃ.]\s*(.+)$/i);
         if (tail) { line = tail[1]; inlineAns = tail[2]; }
         const ans = line.match(ANS_LINE);
+        if (!ans && cur) { const bare = line.match(/^(.+?)\s+(?:answer|ans|উত্তর)\s*[(\[]?([A-Da-dকখগঘ])[)\]]?$/i); if (bare) { line = bare[1]; inlineAns = bare[2]; } }
         if (ans && cur) { cur.correct = answerLetter(ans[1], cur) || cur.correct; last = 'ans'; continue; }
         const q = line.match(Q_RE);
-        if (q) { flush(); cur = { no: toNumber(q[1]), question: '', optA: '', optB: '', optC: '', optD: '', correct: '', chapter }; line = q[2]; last = 'question'; }
+        if (q) { flush(); cur = { no: toNumber(q[1]), question: '', optA: '', optB: '', optC: '', optD: '', correct: '', chapter, marks: {} }; line = q[2]; last = 'question'; }
         if (cur) {
           const split = splitOptions(line);
           if (split) {
             if (split.before) cur.question = (cur.question + ' ' + split.before).trim();
             split.options.forEach(o => {
               let text = o.text;
-              if (o.tick || /[✓✔*]\s*$/.test(text)) { cur.correct = o.key; text = text.replace(/[✓✔*]\s*$/, '').trim(); }
+              const mark = { colour: text.includes('\uE001'), bold: text.includes('\uE002') };
+              text = text.replace(/[\uE001\uE002]/g, '').trim();
+              mark.tick = o.tick || /[✓✔√☑*]\s*$/.test(text);
+              cur.marks[o.key] = mark;
+              text = text.replace(/\s*[✓✔√☑*]+$/, '');
               cur['opt' + o.key] = text; last = o.key;
             });
           } else if (last === 'question') cur.question = (cur.question + ' ' + line).trim();
@@ -500,6 +567,7 @@ window.closeBankChapterView = () => {
    let practiceExamMode = null; // null | 'mcq_chapters' | 'written_chapters' | 'combined_mcq' | 'combined_written' | 'custom' | 'wrong_review'
 let practiceExamChapterOpen = false;
 let practiceSelectedChapter = "";
+let practiceSelectedType = "mcq";
 
 function shuffleArray(arr) {
   const copy = [...arr];
@@ -519,13 +587,31 @@ window.openPracticeExamMode = (mode) => {
 
 window.openPracticeChapterExam = (type, chapterName) => {
   try { chapterName = decodeURIComponent(chapterName); } catch (_) {}
-  practiceExamMode = type === "written" ? "written_chapters" : "mcq_chapters";
+  const qs = chapterQuestions(type, chapterName);
+  if (!qs.length) return alert(`"${chapterName}" chapter e kono proshno nei.`);
+  if (isGuest) return showGuestExamPreview(chapterName, qs, type === 'written');
+  practiceExamMode = 'setup';
+  practiceSelectedType = type;
   practiceSelectedChapter = chapterName;
-  practiceExamChapterOpen = true;
-  if (type === "written") window.openWrittenChapterExam(chapterName);
-  else window.openFullScreenExam(chapterName);
+  window.renderPracticeExamArea();
+};
+function chapterQuestions(type, chapter) {
+  const pool = type === 'written' ? allCourseWritten : allCourseQuestions.filter(q => (q.target || 'Both (Practice Exam & MCQ Bank)') !== 'MCQ Question Bank Only');
+  return pool.filter(q => (q.chapter || 'General Chapter').trim() === chapter.trim());
+}
+window.startChapterExam = () => {
+  const qs = chapterQuestions(practiceSelectedType, practiceSelectedChapter);
+  const count = Math.min(qs.length, Math.max(1, parseInt(document.getElementById('setupCount').value, 10) || qs.length));
+  const minutes = Math.min(600, Math.max(1, parseInt(document.getElementById('setupMinutes').value, 10) || count));
+  const picked = count < qs.length ? shuffleArray(qs).slice(0, count) : qs;
+  const written = practiceSelectedType === 'written';
+  launchExamUI(written ? `Written: ${practiceSelectedChapter}` : practiceSelectedChapter, picked, minutes, written ? 'written_chapter' : 'chapter');
 };
 
+window.syncCustomTime = () => {
+  const n = id => Math.max(0, parseInt(document.getElementById(id)?.value, 10) || 0);
+  document.getElementById('customExamTimer2').value = Math.min(600, Math.max(1, n('customMcqCount2') + n('customWrittenCount2')));
+};
 window.renderPracticeExamArea = () => {
   const box = document.getElementById('chaptersContainer'); if (!box) return;
   const mcqPool = (allCourseQuestions || []).filter(q => (q.target || 'Both (Practice Exam & MCQ Bank)') !== 'MCQ Question Bank Only');
@@ -556,7 +642,16 @@ window.renderPracticeExamArea = () => {
       ].map(([mode,title,sub])=>`<button type="button" class="exam-hub-card" onclick="window.openPracticeExamMode('${mode}')"><div><div class="exam-hub-title">${title}</div><div class="exam-hub-sub">${sub}</div></div><span>→</span></button>`).join('')}
     </div>`; return;
   }
-  const back = `<button type="button" class="ghost-btn" style="margin-bottom:12px;" onclick="window.openPracticeExamMode(null)">← Back to Practice Exam</button>`;
+  const back = '';
+  if (practiceExamMode === 'setup') {
+    const total = chapterQuestions(practiceSelectedType, practiceSelectedChapter).length;
+    box.innerHTML = `<h3>${esc(practiceSelectedChapter)}</h3><div class="list-card" style="display:block">
+      <p>${practiceSelectedType === 'written' ? 'Written' : 'MCQ'} exam. Total proshno: <strong>${total}</strong></p>
+      <div class="form-row"><div class="form-group"><label>Proshner songkha</label><input id="setupCount" type="number" min="1" max="${total}" value="${total}" oninput="document.getElementById('setupMinutes').value = Math.max(1, Math.min(${total}, Number(this.value) || 1))"></div>
+      <div class="form-group"><label>Time (minute)</label><input id="setupMinutes" type="number" min="1" max="600" value="${total}"></div></div>
+      <button type="button" class="submit-btn" onclick="window.startChapterExam()">Start Exam</button></div>`;
+    return;
+  }
   if (practiceExamMode === 'mcq_chapters' || practiceExamMode === 'written_chapters') {
     const isWritten = practiceExamMode === 'written_chapters'; const pool = isWritten ? writtenPool : mcqPool; const chapters = isWritten ? writtenChapters : mcqChapters;
     const fullCount = pool.length;
@@ -574,12 +669,12 @@ window.renderPracticeExamArea = () => {
   }
   if (practiceExamMode === 'custom') {
     box.innerHTML = back + `<h3>Custom Exam</h3><div class="list-card" style="display:block">
-      <div class="form-row"><div class="form-group"><label>MCQ count</label><input id="customMcqCount2" type="number" min="0" max="200" value="20"></div><div class="form-group"><label>Written count</label><input id="customWrittenCount2" type="number" min="0" max="200" value="10"></div><div class="form-group"><label>Timer (minutes)</label><input id="customExamTimer2" type="number" min="1" max="300" value="30"></div></div>
+      <div class="form-row"><div class="form-group"><label>MCQ count</label><input id="customMcqCount2" oninput="window.syncCustomTime()" type="number" min="0" max="200" value="20"></div><div class="form-group"><label>Written count</label><input id="customWrittenCount2" oninput="window.syncCustomTime()" type="number" min="0" max="200" value="10"></div><div class="form-group"><label>Timer (minutes)</label><input id="customExamTimer2" type="number" min="1" max="600" value="30"></div></div>
       <strong>MCQ Chapters</strong>${mcqChapters.map(ch=>`<label style="display:block"><input type="checkbox" class="custom-mcq-ch" value="${esc(ch)}" checked> ${esc(ch)}</label>`).join('')}
       <strong style="display:block;margin-top:12px">Written Chapters</strong>${writtenChapters.map(ch=>`<label style="display:block"><input type="checkbox" class="custom-written-ch" value="${esc(ch)}" checked> ${esc(ch)}</label>`).join('')}
       <button class="primary-btn" style="margin-top:12px" onclick="window.launchCustomPracticeExam()">Start Custom Exam</button></div>`; return;
   }
-  const wrongList = Array.isArray(window.wrongAnswersList) ? window.wrongAnswersList : [];
+  const wrongList = wrongQuestions();
   box.innerHTML = back + `<div class="list-card" style="display:block"><p>Saved Incorrect Questions: <strong>${wrongList.length}</strong></p><button class="primary-btn" ${wrongList.length?'':'disabled'} onclick="window.startWrongAnswersExam()">Start Review Exam</button></div>`;
 };
 
@@ -695,7 +790,7 @@ window.renderPracticeExamArea = () => {
       listEl.innerHTML = items.length ? items.map((ch, i) => `
         <div class="draggable-item" draggable="true" data-ch="${esc(ch)}">
           <span class="chapter-order-label">#${i + 1} ${esc(ch)}</span>
-          <span class="btn-group"><button type="button" class="ghost-btn" onclick="window.renameManagedChapter(this.closest('[data-ch]').dataset.ch)">Edit</button><button type="button" class="danger-btn" onclick="window.deleteManagedChapter(this.closest('[data-ch]').dataset.ch)">Delete</button><span class="drag-handle">☰</span></span>
+          <span class="btn-group"><button type="button" class="ghost-btn" onclick="window.renameManagedChapter(this.closest('[data-ch]').dataset.ch)">Edit</button><button type="button" class="danger-btn" onclick="window.deleteManagedChapter(this.closest('[data-ch]').dataset.ch)">Delete</button>${type === 'materials' ? '' : `<button type="button" class="danger-btn" onclick="window.deleteChapterWithQuestions(this.closest('[data-ch]').dataset.ch)">Delete + Questions</button>`}<span class="drag-handle">☰</span></span>
         </div>`).join('') : '<p style="color:#64748b;">No chapters found for this category yet. Add a chapter above.</p>';
       enableDragReorder(listEl, '.draggable-item', () => {
         listEl.querySelectorAll('.draggable-item').forEach((el, idx) => { const label = el.querySelector('.chapter-order-label'); if (label) label.textContent = `#${idx + 1} ${el.dataset.ch}`; });
@@ -747,6 +842,27 @@ window.renderPracticeExamArea = () => {
       await setDoc(orderRef, { course, orders }, { merge: true }); window._chapterOrders = orders;
       await window.loadCourseContent(course); window.renderAdminChapterOrder();
       showStatus('Chapter renamed. Existing questions/materials were kept.', false, 'adminStatusMsg');
+    };
+    window.deleteChapterWithQuestions = async (name) => {
+      const { type, collection: coll } = chapterTypeConfig();
+      const course = currentStudentProfile?.tradeCourse || document.getElementById('secCourse')?.value || document.getElementById('previewCourseSelect')?.value;
+      if (!course) return alert('Select or load a course first.');
+      if (!confirm(`"${name}" chapter ar er SOB proshno sthayi vabe delete hobe. Nischit?`)) return;
+      try {
+        const kind = type.includes('written') ? 'written' : 'mcq';
+        const same = v => String(v || '').trim() === name;
+        const [qSnap, catSnap, secSnap] = await Promise.all([coll, 'chapter_catalog', 'study_sections'].map(n => getDocs(query(collection(db, n), where('course', '==', course)))));
+        const refs = [];
+        qSnap.forEach(d => { if (same(d.data().chapter)) refs.push(doc(db, coll, d.id)); });
+        catSnap.forEach(d => { const x = d.data(); if (same(x.name) && [kind, 'practice-' + kind].includes(x.type)) refs.push(doc(db, 'chapter_catalog', d.id)); });
+        for (let i = 0; i < refs.length; i += 450) { const batch = writeBatch(db); refs.slice(i, i + 450).forEach(r => batch.delete(r)); await batch.commit(); }
+        for (const d of secSnap.docs) {
+          const x = d.data(), subs = x.subCategories || [];
+          if (String(x.name || '').toLowerCase().includes(kind) && subs.some(same)) await setDoc(doc(db, 'study_sections', d.id), { subCategories: subs.filter(s => !same(s)) }, { merge: true });
+        }
+        await window.loadCourseContent(course); window.renderAdminChapterOrder();
+        showStatus('Chapter ar er proshno delete hoyeche.', false, 'adminStatusMsg');
+      } catch (err) { showStatus('Delete failed: ' + (err.message || err), true, 'adminStatusMsg'); }
     };
     window.deleteManagedChapter = async (name) => {
       const { type } = chapterTypeConfig();
@@ -805,7 +921,7 @@ window.renderPracticeExamArea = () => {
 
       const isWritten = mode.startsWith('written');
       document.getElementById('fullQuestionsList').innerHTML = qs.map((q, idx) => (isWritten || (mode === 'combined' && q._kind === 'written'))
-        ? `<div class="mcq-card"><p class="q-title">${idx + 1}. ${esc(q.question)}</p><textarea rows="3" placeholder="Type your answer here..."></textarea><details style="margin-top:8px;"><summary style="cursor:pointer; color:#2563eb; font-size:13px;">Show Model Answer</summary><p style="margin-top:6px; font-size:13px; color:#14532d;">${esc(q.answer || "")}</p></details></div>`
+        ? `<div class="mcq-card"><p class="q-title">${idx + 1}. ${esc(q.question)}</p><textarea rows="3" placeholder="Type your answer here..."></textarea><div class="model-answer" hidden style="margin-top:8px; font-size:13px; color:#14532d;"><strong>Model Answer:</strong> ${esc(q.answer || "")}</div></div>`
         : `<div class="mcq-card"><p class="q-title">${idx + 1}. ${esc(q.question)}</p>
             <label class="mcq-option" id="lbl_${idx}_A"><input type="radio" name="q_${idx}" value="A"> A) ${esc(q.optA)}</label>
             <label class="mcq-option" id="lbl_${idx}_B"><input type="radio" name="q_${idx}" value="B"> B) ${esc(q.optB)}</label>
@@ -816,31 +932,6 @@ window.renderPracticeExamArea = () => {
       startCountdown(mins);
       window.scrollTo(0, 0);
     }
-
-let pendingExamPreview = null;
-    function showExamPreview(title, qs, minutes, mode) {
-      pendingExamPreview = { title, qs, minutes, mode };
-      document.getElementById('dashboardLayout').style.display = 'none';
-      const page = document.getElementById('examFullscreenPage');
-      page.style.display = 'block';
-      document.getElementById('examHeaderTitle').innerText = title;
-      document.getElementById('examHeaderSub').innerText = `${qs.length} Questions • Preview`;
-      document.getElementById('liveExamTimer').style.display = 'none';
-      document.getElementById('customMinutesInput').parentElement.style.display = 'none';
-      document.getElementById('examSummaryDivider').style.display = 'none';
-      document.getElementById('submitFullExamBtn').style.display = 'none';
-      const written = mode.startsWith('written');
-      document.getElementById('fullQuestionsList').innerHTML = qs.map((q, i) => written
-        ? `<div class="mcq-card"><p class="q-title">${i + 1}. ${esc(q.question)}</p><p style="color:#64748b;font-size:12px">Written question</p></div>`
-        : `<div class="mcq-card"><p class="q-title">${i + 1}. ${esc(q.question)}</p><div>A) ${esc(q.optA)}</div><div>B) ${esc(q.optB)}</div><div>C) ${esc(q.optC)}</div><div>D) ${esc(q.optD)}</div></div>`).join('') +
-        `<div class="mcq-card" style="text-align:center"><button type="button" class="submit-btn" onclick="window.beginExamFromPreview()">Start Exam</button></div>`;
-      window.scrollTo(0, 0);
-    }
-    window.beginExamFromPreview = () => {
-      if (!pendingExamPreview) return;
-      const p = pendingExamPreview; pendingExamPreview = null;
-      launchExamUI(p.title, p.qs, p.minutes, p.mode);
-    };
 
     function showGuestExamPreview(title, qs, isWritten) {
       document.getElementById('dashboardLayout').style.display = 'none';
@@ -853,7 +944,7 @@ let pendingExamPreview = null;
       document.getElementById('submitFullExamBtn').style.display = 'none';
       document.getElementById('examSummaryDivider').style.display = 'none';
       document.getElementById('fullQuestionsList').innerHTML = qs.map((q, i) => (isWritten || q._kind === 'written')
-        ? `<div class="mcq-card"><p class="q-title">${i + 1}. ${esc(q.question)}</p><details><summary>Show Model Answer</summary><p>${esc(q.answer || '')}</p></details></div>`
+        ? `<div class="mcq-card"><p class="q-title">${i + 1}. ${esc(q.question)}</p></div>`
         : `<div class="mcq-card"><p class="q-title">${i + 1}. ${esc(q.question)}</p><div>A) ${esc(q.optA)}</div><div>B) ${esc(q.optB)}</div><div>C) ${esc(q.optC)}</div><div>D) ${esc(q.optD)}</div><div class="mcq-ans-bottom">Answer: ${esc(q.correct)}</div></div>`).join('') +
         `<div class="mcq-card" style="text-align:center"><p style="margin-bottom:10px">Preview only. Create an account or sign in to take this exam.</p><button type="button" class="submit-btn" onclick="window.exitGuestPreviewToSignup()">Start Exam</button></div>`;
       window.scrollTo(0, 0);
@@ -866,25 +957,14 @@ let pendingExamPreview = null;
       switchTab('signup');
     };
 
-    window.openFullScreenExam = (ch) => {
-      const qs = allCourseQuestions.filter(q => (q.chapter || "General Chapter").trim() === ch && (q.target || "Both (Practice Exam & MCQ Bank)") !== "MCQ Question Bank Only");
-      if (!qs.length) return alert(`No MCQ questions found for "${ch}".`);
-      if (isGuest) return showGuestExamPreview(ch, qs, false);
-      showExamPreview(ch, qs, Math.max(1, qs.length), "chapter");
-    };
-
-    window.openWrittenChapterExam = (ch) => {
-      const qs = allCourseWritten.filter(q => (q.chapter || "General Chapter").trim() === ch);
-      if (!qs.length) return alert(`No written questions found for "${ch}".`);
-      if (isGuest) return showGuestExamPreview(`Written: ${ch}`, qs, true);
-      showExamPreview(`Written: ${ch}`, qs, Math.max(5, qs.length * 2), "written_chapter");
-    };
+    window.openFullScreenExam = ch => window.openPracticeChapterExam('mcq', ch);
+    window.openWrittenChapterExam = ch => window.openPracticeChapterExam('written', ch);
 
     window.startFullWrittenBank = () => {
       const qs = shuffleArray(allCourseWritten || []);
       if (!qs.length) return alert('No written questions available.');
       if (isGuest) return showGuestExamPreview('Full Written Question Bank', qs, true);
-      launchExamUI('Full Written Question Bank', qs, Math.max(1, Math.ceil(qs.length * 1.5)), 'written_combined');
+      launchExamUI('Full Written Question Bank', qs, Math.max(1, qs.length), 'written_combined');
     };
     window.startCombinedExam = () => {
       const mcqs = shuffleArray(allCourseQuestions.filter(q => (q.target || 'Both (Practice Exam & MCQ Bank)') !== 'MCQ Question Bank Only')).slice(0,20);
@@ -901,7 +981,7 @@ let pendingExamPreview = null;
       const mixed = shuffleArray(pool);
       const title = isWritten ? 'Combined Full Written Question Bank' : 'Combined Full MCQ Question Bank';
       if (isGuest) return showGuestExamPreview(title, mixed, isWritten);
-      launchExamUI(title, mixed, isWritten ? Math.max(1, Math.ceil(mixed.length * 1.5)) : Math.max(1, mixed.length), isWritten ? 'written_combined' : 'mcq_combined');
+      launchExamUI(title, mixed, isWritten ? Math.max(1, mixed.length) : Math.max(1, mixed.length), isWritten ? 'written_combined' : 'mcq_combined');
     };
 
     window.launchCustomPracticeExam = () => {
@@ -918,15 +998,14 @@ let pendingExamPreview = null;
       launchExamUI('Custom Exam',qs,minutes,'combined');
     };
 
+    const sameQuestion = (w, q) => w.id === q.id || normalizeQuestionForDedup(w.question) === normalizeQuestionForDedup(q.question);
+    function wrongQuestions() {
+      return allCourseQuestions.filter(q => allWrongAnswers.some(w => sameQuestion(w, q)));
+    }
     window.startWrongAnswersExam = () => {
       if (isGuest) return alert("Sign In required");
       if (!allWrongAnswers.length) return alert("Great job! You have no wrong answers to revise.");
-      const wrongIds = new Set(allWrongAnswers.map(w => w.id));
-      let qs = allCourseQuestions.filter(q => wrongIds.has(q.id));
-      if (!qs.length) {
-        const wrongTexts = new Set(allWrongAnswers.map(w => (w.question || "").trim()));
-        qs = allCourseQuestions.filter(q => wrongTexts.has((q.question || "").trim()));
-      }
+      const qs = wrongQuestions();
       if (!qs.length) return alert("No matching MCQ questions found for your wrong answers list.");
       launchExamUI("Wrong Answers Revision Exam", shuffleArray(qs), Math.max(1, qs.length), "wrong_revision");
     };
@@ -958,6 +1037,8 @@ let pendingExamPreview = null;
       const elapsed = Math.max(1, Math.round((Date.now() - examStartTime) / 1000));
       document.getElementById('submitFullExamBtn').style.display = 'none';
 
+      document.querySelectorAll('#fullQuestionsList .model-answer').forEach(el => { el.hidden = false; });
+
       if (activeExamMode.startsWith('written')) {
         document.getElementById('examSummaryDivider').style.display = 'block';
         document.getElementById('examSummaryScoreText').innerText = `Written Test Submitted • Time: ${elapsed}s`;
@@ -979,8 +1060,8 @@ let pendingExamPreview = null;
           score++;
           if (okLbl) okLbl.classList.add('opt-correct');
           fb.innerHTML = `<div class="answer-feedback feedback-correct">✔ Correct</div>`;
-          if (currentStudentProfile && allWrongAnswers.some(w => w.id === q.id)) {
-            await deleteDoc(doc(db, "students", currentStudentProfile.uid, "wrong", q.id));
+          if (currentStudentProfile) {
+            for (const w of allWrongAnswers.filter(w => sameQuestion(w, q))) await deleteDoc(doc(db, "students", currentStudentProfile.uid, "wrong", w.id));
           }
         } else {
           if (val !== "None") document.getElementById(`lbl_${i}_${val}`)?.classList.add('opt-wrong');
@@ -1000,7 +1081,10 @@ let pendingExamPreview = null;
       document.getElementById('examSummaryDivider').style.display = 'block';
       document.getElementById('examSummaryScoreText').innerText = `MCQ Score: ${score}/${total} (${pct}%)${writtenSubmitted ? ` • Written responses submitted: ${writtenSubmitted}` : ''} • ${elapsed}s`;
 
-      if (currentStudentProfile) {
+      if (currentStudentProfile && activeExamMode === 'wrong_revision') {
+        await loadWrongAnswers(currentStudentProfile.uid);
+        window.renderPracticeExamArea();
+      } else if (currentStudentProfile && total) {
         if (activeExamMode === "mcq_set" && activeMixedIds.length) {
           activeMixedIds.forEach(id => seenMixedQuestionIds.add(id));
           await setDoc(doc(db, "students", currentStudentProfile.uid, "mixed_progress", `${currentStudentProfile.uid}_${currentStudentProfile.tradeCourse.replace(/[^a-zA-Z0-9]/g, "_")}`), {
@@ -1016,6 +1100,7 @@ let pendingExamPreview = null;
         await setDoc(doc(db, "leaderboard", boardId, "scores", currentStudentProfile.uid), { name: currentStudentProfile.name, score, total, percentage: pct, seconds: elapsed });
         await loadStudentResults(currentStudentProfile.uid);
         await loadWrongAnswers(currentStudentProfile.uid);
+        window.renderPracticeExamArea();
         await loadLeaderboard(currentStudentProfile.tradeCourse);
       }
     });
@@ -1600,7 +1685,7 @@ let pendingExamPreview = null;
       try {
         setImportStatus(kind, 'Reading file… please wait.');
         if (!file) file = await fileFromDriveLink(link);
-        const text = await extractImportFileText(file, byId(ui.status), byId(ui.ocr).checked);
+        const text = await extractImportFileText(file, byId(ui.status), byId(ui.ocr).checked, kind === 'mcq');
         const names = await getImportChapterNames(kind, course);
         const rows = (kind === 'mcq' ? parseMcqPdfText : parseWrittenPdfText)(text, names, chapter);
         savedKeys[kind] = await findSavedKeys(kind, course);
@@ -1658,107 +1743,6 @@ let pendingExamPreview = null;
       });
     });
 
-    // Safe, course-scoped cleanup helpers for obsolete chapter labels.
-    function cleanupKey(value) {
-      return String(value || '').toLowerCase().replace(/&/g, 'and')
-        .replace(/^\s*\d{1,3}(?:\.\d{1,3})?\s*[.)\-:]?\s*/, '')
-        .replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-    }
-    function cleanupIsOneOf(value, labels) {
-      const key = cleanupKey(value);
-      return labels.some(label => key === cleanupKey(label));
-    }
-    async function deleteDocsInBatches(refs) {
-      for (let i = 0; i < refs.length; i += 450) {
-        const batch = writeBatch(db);
-        refs.slice(i, i + 450).forEach(ref => batch.delete(ref));
-        await batch.commit();
-      }
-    }
-    async function removeChapterLabelsFromCourse({ course, labels, questionCollection, questionField, message }) {
-      const keys = labels.map(cleanupKey);
-      const matches = value => keys.includes(cleanupKey(value));
-      let deletedQuestions = 0, deletedCatalog = 0, removedSubsections = 0;
-
-      // Delete matching question records only for the selected course.
-      const qSnap = await getDocs(query(collection(db, questionCollection), where('course', '==', course)));
-      const questionRefs = [];
-      qSnap.forEach(d => { if (matches(d.data()[questionField])) questionRefs.push(doc(db, questionCollection, d.id)); });
-      await deleteDocsInBatches(questionRefs);
-      deletedQuestions = questionRefs.length;
-
-      // Remove matching catalog entries for this course (both bank and paired practice types).
-      const catSnap = await getDocs(query(collection(db, 'chapter_catalog'), where('course', '==', course)));
-      const catalogRefs = [];
-      catSnap.forEach(d => { if (matches(d.data().name)) catalogRefs.push(doc(db, 'chapter_catalog', d.id)); });
-      await deleteDocsInBatches(catalogRefs);
-      deletedCatalog = catalogRefs.length;
-
-      // Remove matching subsection labels from section documents, without deleting the parent section.
-      const secSnap = await getDocs(query(collection(db, 'study_sections'), where('course', '==', course)));
-      for (const d of secSnap.docs) {
-        const data = d.data();
-        const subs = Array.isArray(data.subCategories) ? data.subCategories : [];
-        const kept = subs.filter(x => !matches(x));
-        removedSubsections += subs.length - kept.length;
-        if (kept.length !== subs.length) await setDoc(doc(db, 'study_sections', d.id), { subCategories: kept }, { merge: true });
-      }
-
-      // Remove labels from every saved order group for this course.
-      const orderRef = doc(db, 'chapter_orders', course.replace(/[^a-zA-Z0-9]/g, '_'));
-      const orderSnap = await getDoc(orderRef);
-      if (orderSnap.exists()) {
-        const orders = orderSnap.data().orders || {};
-        let changed = false;
-        for (const key of Object.keys(orders)) {
-          const old = Array.isArray(orders[key]) ? orders[key] : [];
-          const next = old.filter(x => !matches(x));
-          if (next.length !== old.length) { orders[key] = next; changed = true; }
-        }
-        if (changed) await setDoc(orderRef, { orders }, { merge: true });
-      }
-      return { deletedQuestions, deletedCatalog, removedSubsections };
-    }
-
-    // Removes the two obsolete Written Bank chapters requested by the site owner.
-    window.removeObsoleteWrittenSubsections = async () => {
-      const course = document.getElementById('wCourse').value.trim() || document.getElementById('secCourse').value.trim();
-      if (!course) return alert('আগে Written Q&A-এর Course নির্বাচন করো।');
-      const labels = [
-        '12.3 Communicate in the Workplace',
-        '13.1 Competency Standard and Course Structure'
-      ];
-      if (!confirm('এই Course-এর এই দুইটি Written chapter এবং ওই chapter-এর সব Written প্রশ্ন স্থায়ীভাবে ডিলিট হবে। অন্য chapter-এর প্রশ্ন থাকবে। নিশ্চিত?')) return;
-      try {
-        const result = await removeChapterLabelsFromCourse({ course, labels, questionCollection: 'written_questions', questionField: 'chapter' });
-        await window.renderAdminSectionsList();
-        await window.renderAdminWrittenList();
-        if (currentStudentProfile?.tradeCourse === course) await window.loadCourseContent(course);
-        showStatus(`Written cleanup complete: ${result.deletedQuestions}টি প্রশ্ন, ${result.deletedCatalog}টি chapter entry এবং ${result.removedSubsections}টি subsection entry ডিলিট হয়েছে।`, false, 'adminStatusMsg');
-      } catch (err) { showStatus('Written cleanup failed: ' + (err.message || err), true, 'adminStatusMsg'); }
-    };
-
-    // Removes the four obsolete MCQ groups and all MCQs stored under those exact chapter names.
-    window.removeObsoleteMcqChapters = async () => {
-      const course = document.getElementById('qCourse').value.trim() || document.getElementById('secCourse').value.trim();
-      if (!course) return alert('আগে MCQ Bank-এর Course নির্বাচন করো।');
-      const labels = [
-        'Uncategorized',
-        'Abbreviation and Full Form',
-        'Abbreviations and Full Forms',
-        'Chapter 1',
-        'Chapter One',
-        'Foundation of Competency Standard and Core Structure'
-      ];
-      if (!confirm('এই Course-এর Uncategorized, Abbreviation & Full Form, Chapter 1 এবং Foundation of Competency Standard and Core Structure—এই চারটি MCQ chapter এবং এদের সব MCQ স্থায়ীভাবে ডিলিট হবে। অন্য chapter-এর প্রশ্ন থাকবে। নিশ্চিত?')) return;
-      try {
-        const result = await removeChapterLabelsFromCourse({ course, labels, questionCollection: 'questions', questionField: 'chapter' });
-        await window.renderAdminMcqList();
-        if (currentStudentProfile?.tradeCourse === course) await window.loadCourseContent(course);
-        showStatus(`MCQ cleanup complete: ${result.deletedQuestions}টি MCQ, ${result.deletedCatalog}টি chapter entry এবং ${result.removedSubsections}টি subsection entry ডিলিট হয়েছে।`, false, 'adminStatusMsg');
-      } catch (err) { showStatus('MCQ cleanup failed: ' + (err.message || err), true, 'adminStatusMsg'); }
-    };
-
     window.loadAllResultsForAdmin = async () => {
       const snap = await getDocs(collection(db, "exam_results"));
       const rows = [];
@@ -1771,3 +1755,58 @@ let pendingExamPreview = null;
         : `<p>No results.</p>`;
     };
   
+    // ===== PHONE / BROWSER BACK BUTTON =====
+    const shown = id => { const el = document.getElementById(id); return !!el && getComputedStyle(el).display !== 'none'; };
+    function viewNow() {
+      if (shown('examFullscreenPage')) return { screen: 'exam' };
+      if (shown('adminOuter')) return { screen: 'admin', adminTab: document.querySelector('#adminOuter .dash-panel.active')?.id.replace('admPanel', '').toLowerCase() };
+      if (!shown('dashboardLayout')) return { screen: 'auth' };
+      const tab = document.querySelector('#dashboardLayout .dash-panel.active')?.id.replace('panel', '').toLowerCase() || '';
+      const v = { screen: 'dash', tab };
+      if (tab === 'notes') Object.assign(v, { section: activeSectionName, sub: activeSubFilter, bank: activeBankChapterOpen, pdf: isPdfFullView ? window.currentPdfId : '' });
+      if (tab === 'quiz') Object.assign(v, { mode: practiceExamMode, type: practiceSelectedType, chapter: practiceSelectedChapter });
+      return v;
+    }
+    let restoring = false, queued = false;
+    function recordView() {
+      queued = false;
+      if (restoring) return;
+      const v = viewNow(), old = history.state;
+      if (old && JSON.stringify(old) === JSON.stringify(v)) return;
+      if (!old || !old.screen || old.screen === 'auth' || v.screen === 'auth') history.replaceState(v, '');
+      else history.pushState(v, '');
+    }
+    new MutationObserver(() => { if (!queued) { queued = true; setTimeout(recordView, 50); } })
+      .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'] });
+
+    window.addEventListener('popstate', e => {
+      const v = e.state, now = viewNow();
+      if (!v || !v.screen) return;
+      if (now.screen === 'auth') return history.replaceState(now, '');
+      if (now.screen === 'exam') {
+        if (!examSubmitted && !isGuest && shown('liveExamTimer') && !confirm('Exam theke ber hoye jaben? Answer save hobe na.')) return history.pushState(now, '');
+        exitFullScreenExam();
+      }
+      restoring = true;
+      if (v.screen === 'admin') {
+        document.getElementById('dashboardLayout').style.display = 'none';
+        document.getElementById('adminOuter').style.setProperty('display', 'flex', 'important');
+        switchAdminTab(v.adminTab || 'sections');
+      } else if (v.screen === 'dash') {
+        document.getElementById('adminOuter').style.display = 'none';
+        document.getElementById('dashboardLayout').style.display = 'flex';
+        if (!v.tab) resetDashboardToWelcome(false);
+        else {
+          if (v.tab === 'quiz') { practiceExamMode = v.mode; practiceSelectedType = v.type; practiceSelectedChapter = v.chapter; }
+          switchDashTab(v.tab, false);
+          if (v.tab === 'notes') {
+            activeSectionName = v.section; activeSubFilter = v.sub; activeBankChapterOpen = v.bank;
+            closePdfViewer(); renderMaterialSections();
+            if (v.pdf) openPdfById(v.pdf);
+          }
+        }
+      }
+      setTimeout(() => { restoring = false; history.replaceState(viewNow(), ''); }, 100);
+    });
+    document.getElementById('navQuiz').addEventListener('click', () => window.openPracticeExamMode(null));
+    recordView();

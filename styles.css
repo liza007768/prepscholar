@@ -410,3 +410,6 @@
   cursor: not-allowed;
   filter: grayscale(.2);
 }
+
+/* Exam page: own scroll area on desktop and mobile */
+#examFullscreenPage { position: fixed; inset: 0; z-index: 500; height: 100vh; height: 100dvh; min-height: 0 !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }

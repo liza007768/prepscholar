@@ -166,7 +166,7 @@
             <h4 id="pdfViewerTitle">PDF Preview</h4>
             <div class="btn-group">
               <a id="pdfViewerDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" class="secondary-btn">Download File</a>
-              <button type="button" class="ghost-btn" onclick="closePdfViewer()">✕ Close</button>
+              <button type="button" class="ghost-btn" onclick="navigateBack()">✕ Close</button>
             </div>
           </div>
           <iframe id="pdfViewerFrame" class="pdf-frame" src="" title="PDF Viewer"></iframe>
@@ -219,7 +219,7 @@
   <!-- 3. EXAM PAGE -->
   <div class="exam-fullscreen-page" id="examFullscreenPage">
     <div class="exam-topbar">
-      <button type="button" class="back-arrow-btn" onclick="exitFullScreenExam()">← Back</button>
+      <button type="button" class="back-arrow-btn" onclick="navigateBack()">← Back</button>
       <div>
         <h3 id="examHeaderTitle" style="font-size:15px;">Practice Exam</h3>
         <span id="examHeaderSub" style="font-size:12px; color:#64748b;"></span>
@@ -239,7 +239,7 @@
       <div class="exam-summary-divider" id="examSummaryDivider">
         <h2>Exam Completed!</h2>
         <p id="examSummaryScoreText" style="margin:10px 0 14px; font-weight:600;"></p>
-        <button type="button" class="action-btn" onclick="exitFullScreenExam()">← Return</button>
+        <button type="button" class="action-btn" onclick="navigateBack()">← Return</button>
       </div>
     </div>
   </div>
@@ -249,7 +249,7 @@
     <div class="admin-wrapper">
       <div class="admin-header">
         <div><h2>Admin Control Panel</h2></div>
-        <button type="button" class="logout-side-btn" style="width:auto;" onclick="closeAdminDashboard()">← Back</button>
+        <button type="button" class="logout-side-btn" style="width:auto;" onclick="navigateBack()">← Back</button>
       </div>
       <div class="admin-tabs">
         <button type="button" class="side-nav-btn active" style="width:auto;" id="admTabSections" onclick="switchAdminTab('sections')">Sections & Sub-sections</button>
@@ -381,7 +381,6 @@
             <div id="mcqPdfPreview" class="pdf-import-preview"></div>
             <button type="button" class="submit-btn pdf-import-save-btn" id="saveMcqPdfImportBtn" disabled style="max-width:260px">Save All New MCQs (Skip Duplicates)</button>
           </div>
-          <button type="button" class="danger-btn" onclick="window.removeObsoleteMcqChapters()" style="margin:12px 0">Permanently Delete Old MCQ Chapters & Questions</button>
           <div class="admin-sub-box">
             <h4>Last Added & All MCQs (Edit / Delete)</h4>
             <div id="adminMcqList">Loading...</div>
@@ -422,7 +421,6 @@
             <div id="writtenPdfImportStatus" class="import-status" aria-live="polite"></div>
             <div id="writtenPdfPreview" class="pdf-import-preview"></div>
             <button type="button" class="submit-btn pdf-import-save-btn" id="saveWrittenPdfImportBtn" disabled style="max-width:330px">Save All New Written Questions (Skip Duplicates)</button>
-            <button type="button" class="danger-btn" onclick="window.removeObsoleteWrittenSubsections()" style="margin-top:12px">Delete Old Written Chapters & Questions</button>
           </div>
           <div class="admin-sub-box">
             <h4>Last Added & All Written Q&A (Edit / Delete)</h4>
@@ -489,55 +487,12 @@
       return a;
     }
 
-    function pushAppHistory(state) {
-      if (isHandlingPopState) return;
-      try { history.pushState(state, "", window.location.href); } catch (e) {}
-    }
-
-    window.addEventListener('popstate', (event) => {
-      isHandlingPopState = true;
-      const st = event.state;
-      if (document.getElementById('examFullscreenPage').style.display === 'block') {
-        exitFullScreenExam(false); isHandlingPopState = false; return;
-      }
-      if (isPdfFullView) {
-        closePdfViewer(false); isHandlingPopState = false; return;
-      }
-      if (document.getElementById('adminOuter').style.display === 'flex') {
-        closeAdminDashboard(false); isHandlingPopState = false; return;
-      }
-      if (st && st.view === 'tab' && st.tab) switchDashTab(st.tab, false);
-      else resetDashboardToWelcome(false);
-      isHandlingPopState = false;
-    });
+    function pushAppHistory() {} // history is handled in app.js
 
     function navigateBack() {
-    const secLower = (typeof activeSectionName === "string" ? activeSectionName : "").toLowerCase();
-const isBank = secLower.includes("mcq question bank") || secLower.includes("written question bank");
-if (document.getElementById('panelNotes')?.classList.contains('active') && isBank && typeof activeBankChapterOpen !== "undefined" && activeBankChapterOpen) {
-  if (typeof window.closeBankChapterView === "function") {
-    window.closeBankChapterView();
-    return;
-  }
-}
-
-        const panelQuiz = document.getElementById('panelQuiz');
-  if (
-    panelQuiz &&
-    panelQuiz.classList.contains('active') &&
-    window.getPracticeExamMode?.()
-  ) {
-    if (typeof window.openPracticeExamMode === "function") {
-      window.openPracticeExamMode(null);
-      return;
-    }
-  }
-
-      if (document.getElementById('examFullscreenPage').style.display === 'block') { exitFullScreenExam(); return; }
-      if (isPdfFullView) { closePdfViewer(); return; }
-      if (document.getElementById('adminOuter').style.display === 'flex') { closeAdminDashboard(); return; }
-      if (history.length > 1) history.back();
-      else resetDashboardToWelcome(false);
+      const atHome = document.getElementById('welcomeStudyScreen').style.display !== 'none'
+        && document.getElementById('dashboardLayout').style.display === 'flex';
+      if (!atHome) history.back();
     }
 
     function switchTab(tab) {
@@ -645,6 +600,7 @@ if (document.getElementById('panelNotes')?.classList.contains('active') && isBan
       const item = pdfRegistry.get(pdfId);
       if (!item) return;
       isPdfFullView = true;
+      window.currentPdfId = pdfId;
       document.getElementById('materialsBrowseArea').style.display = 'none';
       document.getElementById('pdfViewerTitle').innerText = item.title;
       document.getElementById('pdfViewerFrame').src = getDrivePreview(item.link);
